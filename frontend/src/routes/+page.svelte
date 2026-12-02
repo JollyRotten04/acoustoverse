@@ -1,2 +1,13 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script>
+    import Authentication from './pages/Authentication/+page.svelte';
+    import MainFeedPage from './pages/MainFeedPage/+page.svelte';
+</script>
+
+
+<div>
+
+    <!-- Main Content -->
+    <!-- <Authentication /> -->
+
+    <MainFeedPage />
+</div>
