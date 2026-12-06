@@ -1,13 +1,13 @@
 <script>
-    import Authentication from './pages/Authentication/+page.svelte';
-    import MainFeedPage from './pages/MainFeedPage/+page.svelte';
+    import Authentication from './Authentication/+page.svelte';
+    import MainFeedPage from './dashboard/+page.svelte';
 </script>
 
 
-<div>
+<div class="box-border flex h-screen w-screen flex-col overflow-hidden dark:bg-stone-900">
 
-    <!-- Main Content -->
-    <!-- <Authentication /> -->
+    <div class="min-h-0 flex-1">
+        <MainFeedPage />
+    </div>
 
-    <MainFeedPage />
 </div>
