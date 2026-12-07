@@ -34,7 +34,7 @@
 <header class="w-full border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
     <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-6 px-6">
         <!-- Logo -->
-        <a href="/" class="flex shrink-0 items-center gap-2.5">
+        <a href="/dashboard" class="flex shrink-0 items-center gap-2.5">
             <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="7" cy="12" r="1.5" fill="currentColor" />
