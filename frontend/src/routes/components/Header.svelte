@@ -1,7 +1,6 @@
 <script>
     import { onMount } from 'svelte';
-
-    let active = 'Home';
+    import { page } from '$app/state';
 
     const navItems = [
         { label: 'Home', href: '/', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
@@ -12,7 +11,12 @@
         { label: 'Alerts', href: '/alerts', icon: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', dot: true }
     ];
 
-    let dark = false;
+    let dark = $state(false);
+
+    // Highlight the section for the current URL, however the user got here.
+    /** @param {string} href */
+    const isActive = (href) =>
+        href === '/' ? page.url.pathname === '/' : page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 
     onMount(() => {
         dark = document.documentElement.classList.contains('dark');
@@ -59,10 +63,9 @@
             {#each navItems as item}
                 <a
                     href={item.href}
-                    on:click={() => (active = item.label)}
-                    aria-current={active === item.label ? 'page' : undefined}
+                    aria-current={isActive(item.href) ? 'page' : undefined}
                     class="relative flex min-w-16 flex-col items-center justify-center gap-1 border-b-[3px] px-2 text-xs transition-colors
-                        {active === item.label
+                        {isActive(item.href)
                             ? 'border-orange-600 text-stone-900 dark:text-stone-100'
                             : 'border-transparent text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
                 >
@@ -91,7 +94,7 @@
             <button type="button" aria-label="Open profile menu" class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-full bg-orange-700 text-xs font-bold text-white">
                 MR
             </button>
-            <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} on:click={toggleTheme} class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
+            <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} onclick={toggleTheme} class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />

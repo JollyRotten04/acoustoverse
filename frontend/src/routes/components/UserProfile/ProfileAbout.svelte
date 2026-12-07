@@ -31,7 +31,9 @@
         {/if}
     </div>
 
-    <p class="mt-4 text-base leading-relaxed text-stone-900 dark:text-stone-100">{about.bio}</p>
+    {#if about.bio}
+        <p class="mt-4 text-base leading-relaxed text-stone-900 dark:text-stone-100">{about.bio}</p>
+    {/if}
 
     {#if groups.length}
         <div class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-3">

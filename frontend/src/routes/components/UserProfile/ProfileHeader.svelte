@@ -22,7 +22,10 @@
         onshare = () => {},
         onviewasvisitor = () => {},
         onedit = () => {},
-        onconnections = () => {}
+        onconnections = () => {},
+        connected = false,
+        onconnect = () => {},
+        onmessage = () => {}
     } = $props();
 
     // Decorative waveform shown when there is no cover photo (heights in %)
@@ -82,7 +85,7 @@
 
     <!-- Avatar and actions -->
     <div class="flex items-start justify-between gap-4 px-6">
-        <div class="relative z-10 -mt-12 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-orange-700 text-3xl font-bold text-white dark:border-stone-900">
+        <div class="relative z-10 -mt-12 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white text-3xl font-bold text-white dark:border-stone-900 {profile.avatarColor ?? 'bg-orange-700'}">
             {#if profile.avatarUrl}
                 <img src={profile.avatarUrl} alt={profile.name} class="h-full w-full object-cover" />
             {:else}
@@ -91,6 +94,19 @@
         </div>
 
         <div class="flex flex-wrap justify-end gap-2 pt-3">
+            {#if !isOwner}
+                <button
+                    type="button"
+                    onclick={onconnect}
+                    aria-pressed={connected}
+                    class="h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold {connected
+                        ? 'border border-stone-300 bg-white text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800'
+                        : 'bg-orange-600 text-white hover:bg-orange-700'}"
+                >
+                    {connected ? 'Request sent' : '+ Connect'}
+                </button>
+                <button type="button" class={outline} onclick={onmessage}>Message</button>
+            {/if}
             <button type="button" class={outline} onclick={onshare}>Share profile</button>
             {#if isOwner}
                 <button type="button" class={outline} onclick={onviewasvisitor}>View as visitor</button>
@@ -119,13 +135,17 @@
                 </svg>
                 {profile.location}
             </span>
-            <span class="flex items-center gap-1.5">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-                </svg>
-                {profile.remote}
-            </span>
-            <span>{profile.languages}</span>
+            {#if profile.remote}
+                <span class="flex items-center gap-1.5">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+                    </svg>
+                    {profile.remote}
+                </span>
+            {/if}
+            {#if profile.languages}
+                <span>{profile.languages}</span>
+            {/if}
             <button type="button" onclick={onconnections} class="cursor-pointer font-semibold text-orange-700 hover:underline dark:text-orange-400">
                 {profile.connections} connections
             </button>
@@ -148,7 +168,7 @@
 
     <!-- Tabs -->
     {#if tabs.length}
-    <div role="tablist" aria-label="Profile sections" class="mt-5 flex gap-1 overflow-x-auto border-b border-stone-200 px-6 dark:border-stone-800">
+    <div role="tablist" aria-label="Profile sections" class="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-stone-200 px-6 dark:border-stone-800">
         {#each tabs as tab}
             <button
                 type="button"

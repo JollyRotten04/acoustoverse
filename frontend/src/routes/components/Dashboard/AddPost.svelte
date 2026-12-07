@@ -1,23 +1,90 @@
 <script>
+    // Identity and audience are chosen in the "Post settings" dialog. They are
+    // only a request: the API must check the user may post as the chosen
+    // identity (e.g. is an admin of that organization) and must enforce the
+    // audience when serving the post.
     let {
         user = { name: 'Mara Reyes', initials: 'MR' },
         identities = ['Mara Reyes', 'The Velvet Static'],
-        onpost = (post) => console.log(post)
+        defaultAudience = 'public',
+        onpost = (/** @type {any} */ post) => console.log(post),
+        ondefaultaudience = (/** @type {string} */ audience) => {}
     } = $props();
 
-    const audiences = ['Public', 'Connections'];
+    /**
+     * Accepts plain names or objects so existing callers keep working.
+     * @param {any} identity
+     * @param {number} i
+     */
+    function normalize(identity, i) {
+        if (typeof identity !== 'string') return identity;
+        const isUser = identity === user.name;
+        return {
+            id: isUser ? 'me' : `identity-${i}`,
+            name: identity,
+            initials: isUser ? user.initials : identity.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(-2).map((w) => w[0]).join(''),
+            kind: isUser ? 'person' : 'organization',
+            color: isUser ? 'bg-orange-700' : 'bg-purple-700'
+        };
+    }
+
+    let options = $derived(identities.map(normalize));
+
+    /** @param {string} kind */
+    const audiencesFor = (kind) => [
+        { id: 'public', label: 'Public', description: 'Anyone on or off Acoustoverse' },
+        kind === 'organization'
+            ? { id: 'followers', label: 'Followers', description: 'People who follow this page' }
+            : { id: 'connections', label: 'Connections', description: 'Your connections on Acoustoverse' },
+        { id: 'only-me', label: 'Only me', description: 'Only visible to you' }
+    ];
 
     let text = $state('');
-    let postAs = $state(user.name);
-    let audience = $state('Public');
+    let identityId = $state('me');
+    let audienceId = $state(defaultAudience);
+    /** @type {File | null} */
     let image = $state(null);
     let link = $state('');
     let work = $state('');
     let open = $state({ link: false, work: false });
+    /** @type {HTMLInputElement} */
     let fileInput;
+
+    let identity = $derived(options.find((o) => o.id === identityId) ?? options[0]);
+    let audiences = $derived(audiencesFor(identity.kind));
+    let audience = $derived(audiences.find((a) => a.id === audienceId) ?? audiences[0]);
 
     let canPost = $derived(Boolean(text.trim() || image || link.trim() || work.trim()));
 
+    // Dialog draft: edits only apply on "Done".
+    /** @type {HTMLDialogElement} */
+    let dialog;
+    let draftIdentityId = $state('me');
+    let draftAudienceId = $state('public');
+    let makeDefault = $state(false);
+    let draftIdentity = $derived(options.find((o) => o.id === draftIdentityId) ?? options[0]);
+    let draftAudiences = $derived(audiencesFor(draftIdentity.kind));
+
+    // Keep the draft audience valid when switching between a person and a page.
+    $effect(() => {
+        if (!draftAudiences.some((a) => a.id === draftAudienceId)) draftAudienceId = 'public';
+    });
+
+    function openSettings() {
+        draftIdentityId = identity.id;
+        draftAudienceId = audience.id;
+        makeDefault = false;
+        dialog.showModal();
+    }
+
+    function applySettings() {
+        identityId = draftIdentityId;
+        audienceId = draftAudienceId;
+        if (makeDefault) ondefaultaudience(draftAudienceId);
+        dialog.close();
+    }
+
+    /** @param {'link' | 'work'} field */
     function toggle(field) {
         open[field] = !open[field];
         if (!open[field]) {
@@ -31,17 +98,18 @@
         fileInput.value = '';
     }
 
+    /** @param {SubmitEvent} event */
     function submit(event) {
         event.preventDefault();
         if (!canPost) return;
 
-        onpost({ text: text.trim(), postAs, audience, image, link: link.trim(), work: work.trim() });
+        onpost({ text: text.trim(), postAs: identity.name, audience: audience.id, image, link: link.trim(), work: work.trim() });
 
         text = '';
         link = '';
         work = '';
         open = { link: false, work: false };
-        removeImage();``
+        removeImage();
     }
 
     const field =
@@ -49,24 +117,79 @@
 
     const action =
         'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800';
+
+    const pill =
+        'inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-stone-100 px-2 text-xs font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700';
+
+    const radioRow =
+        'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-stone-100 has-[:checked]:bg-orange-50 dark:hover:bg-stone-800 dark:has-[:checked]:bg-orange-950/40';
 </script>
 
+{#snippet audienceIcon(/** @type {string} */ id, /** @type {string} */ cls)}
+    <svg class={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {#if id === 'public'}
+            <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+        {:else if id === 'only-me'}
+            <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" />
+        {:else}
+            <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6.5 6.5 0 013.5 6" />
+        {/if}
+    </svg>
+{/snippet}
+
+{#snippet chevron()}
+    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+{/snippet}
+
 <form onsubmit={submit} class="w-full h-fit rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
-    <div class="flex gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white" aria-hidden="true">
-            {user.initials}
+    <!-- Who is posting, and to whom -->
+    <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center text-sm font-bold text-white {identity.kind === 'organization' ? 'rounded-lg' : 'rounded-full'} {identity.color}" aria-hidden="true">
+            {identity.initials}
         </span>
-        <textarea
-            bind:value={text}
-            rows="2"
-            aria-label="Post text"
-            placeholder="Share an update, a release, or something you learned…"
-            class="min-w-0 flex-1 resize-y px-3 py-2.5 {field}"
-        ></textarea>
+        <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-stone-900 dark:text-stone-100">{identity.name}</p>
+            <div class="mt-0.5 flex flex-wrap gap-1.5">
+                {#if options.length > 1}
+                    <button type="button" class={pill} onclick={openSettings} aria-haspopup="dialog" aria-label="Posting as {identity.name}. Change post settings">
+                        Posting as {identity.kind === 'organization' ? 'page' : 'you'}
+                        {@render chevron()}
+                    </button>
+                {/if}
+                <button type="button" class={pill} onclick={openSettings} aria-haspopup="dialog" aria-label="Audience: {audience.label}. Change post settings">
+                    {@render audienceIcon(audience.id, 'h-3.5 w-3.5')}
+                    {audience.label}
+                    {@render chevron()}
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Attachment buttons -->
-    <div class="mt-3 flex flex-wrap gap-1">
+    <textarea
+        bind:value={text}
+        rows="2"
+        aria-label="Post text"
+        placeholder="Share an update, a release, or something you learned…"
+        class="mt-3 w-full resize-y px-3 py-2.5 {field}"
+    ></textarea>
+
+    {#if image}
+        <p class="mt-2 flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
+            <span class="truncate">{image.name}</span>
+            <button type="button" class="cursor-pointer font-medium text-orange-700 dark:text-orange-400" onclick={removeImage}>Remove</button>
+        </p>
+    {/if}
+
+    {#if open.link}
+        <input bind:value={link} type="url" aria-label="Link" placeholder="Paste a link" class="mt-2 w-full px-3 py-2 {field}" />
+    {/if}
+
+    {#if open.work}
+        <input bind:value={work} type="text" aria-label="Creative work" placeholder="Name of the work" class="mt-2 w-full px-3 py-2 {field}" />
+    {/if}
+
+    <!-- Attachments and submit -->
+    <div class="mt-3 flex flex-wrap items-center gap-1">
         <button type="button" class={action} onclick={() => fileInput.click()}>
             <svg class="h-4 w-4 text-emerald-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8.5h.01" />
@@ -92,42 +215,82 @@
             class="hidden"
             onchange={(e) => (image = e.currentTarget.files?.[0] ?? null)}
         />
-    </div>
-
-    {#if image}
-        <p class="mt-2 flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
-            <span class="truncate">{image.name}</span>
-            <button type="button" class="cursor-pointer font-medium text-orange-700 dark:text-orange-400" onclick={removeImage}>Remove</button>
-        </p>
-    {/if}
-
-    {#if open.link}
-        <input bind:value={link} type="url" aria-label="Link" placeholder="Paste a link" class="mt-2 w-full px-3 py-2 {field}" />
-    {/if}
-
-    {#if open.work}
-        <input bind:value={work} type="text" aria-label="Creative work" placeholder="Name of the work" class="mt-2 w-full px-3 py-2 {field}" />
-    {/if}
-
-    <!-- Publishing options -->
-    <div class="mt-3 flex flex-wrap items-center gap-2">
-        <label for="post-as" class="text-sm text-stone-600 dark:text-stone-400">Post as</label>
-        <select id="post-as" bind:value={postAs} class="h-10 cursor-pointer px-3 {field}">
-            {#each identities as identity}
-                <option>{identity}</option>
-            {/each}
-        </select>
-        <select bind:value={audience} aria-label="Audience" class="h-10 cursor-pointer px-3 {field}">
-            {#each audiences as option}
-                <option>{option}</option>
-            {/each}
-        </select>
         <button
             type="submit"
             disabled={!canPost}
-            class="h-10 cursor-pointer rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="ml-auto h-10 cursor-pointer rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
             Post
         </button>
     </div>
 </form>
+
+<!-- Post settings -->
+<dialog
+    bind:this={dialog}
+    aria-labelledby="post-settings-title"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-stone-200 bg-white p-0 text-stone-900 shadow-xl backdrop:bg-stone-950/50 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100"
+>
+    <form method="dialog" onsubmit={(e) => { e.preventDefault(); applySettings(); }}>
+        <header class="flex items-center justify-between border-b border-stone-200 px-5 py-4 dark:border-stone-800">
+            <h2 id="post-settings-title" class="text-base font-semibold">Post settings</h2>
+            <button type="button" onclick={() => dialog.close()} aria-label="Close" class="cursor-pointer rounded-full p-1.5 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </header>
+
+        <div class="max-h-[70vh] space-y-5 overflow-y-auto px-5 py-4">
+            {#if options.length > 1}
+                <fieldset>
+                    <legend class="text-sm font-semibold">Post as</legend>
+                    <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">Choose whether this post comes from you or a page you manage.</p>
+                    <div class="mt-2 space-y-1">
+                        {#each options as option (option.id)}
+                            <label class={radioRow}>
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center text-xs font-bold text-white {option.kind === 'organization' ? 'rounded-lg' : 'rounded-full'} {option.color}" aria-hidden="true">{option.initials}</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-medium">{option.name}</span>
+                                    <span class="block text-xs text-stone-500 dark:text-stone-400">{option.kind === 'organization' ? 'Page you manage' : 'Your profile'}</span>
+                                </span>
+                                <input type="radio" name="post-as" value={option.id} bind:group={draftIdentityId} class="h-4 w-4 accent-orange-600" />
+                            </label>
+                        {/each}
+                    </div>
+                </fieldset>
+            {/if}
+
+            <fieldset>
+                <legend class="text-sm font-semibold">Who can see your post?</legend>
+                <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">Your post will show up in Feed, on your profile and in search results.</p>
+                <div class="mt-2 space-y-1">
+                    {#each draftAudiences as option (option.id)}
+                        <label class={radioRow}>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-200/70 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                                {@render audienceIcon(option.id, 'h-4 w-4')}
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-sm font-medium">{option.label}</span>
+                                <span class="block text-xs text-stone-500 dark:text-stone-400">{option.description}</span>
+                            </span>
+                            <input type="radio" name="audience" value={option.id} bind:group={draftAudienceId} class="h-4 w-4 accent-orange-600" />
+                        </label>
+                    {/each}
+                </div>
+            </fieldset>
+
+            <label class="flex cursor-pointer items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
+                <input type="checkbox" bind:checked={makeDefault} class="h-4 w-4 accent-orange-600" />
+                Set as default audience
+            </label>
+        </div>
+
+        <footer class="flex justify-end gap-2 border-t border-stone-200 px-5 py-3 dark:border-stone-800">
+            <button type="button" onclick={() => dialog.close()} class="h-9 cursor-pointer rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800">
+                Cancel
+            </button>
+            <button type="submit" class="h-9 cursor-pointer rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">
+                Done
+            </button>
+        </footer>
+    </form>
+</dialog>
