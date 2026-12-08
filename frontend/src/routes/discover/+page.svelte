@@ -1,53 +1,34 @@
 <script>
-    const nav = [
-        { href: '/dashboard', label: 'Home', active: false, icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>' },
-        { href: '/network', label: 'Network', active: false, icon: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.3c1.7.8 3 2.7 3 5.7"/>' },
-        { href: '/discover', label: 'Discover', active: true, icon: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>' },
-        { href: '/opportunities', label: 'Opportunities', active: false, icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>' },
-        { href: '/messages', label: 'Messages', active: false, badge: '3', icon: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>' },
-        { href: '/notifications', label: 'Alerts', active: false, dot: true, icon: '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>' }
-    ];
+    import '../layout.css';
+    import Header from '../components/Header.svelte';
+    import Filter from '../components/Discover/Filter.svelte';
 
+    // Sample data. Replace with real data (e.g. from +page.server.js) later.
     const tabs = [
-        { label: 'People', count: 128, active: true },
+        { label: 'People', count: 128 },
         { label: 'Organizations', count: 14 },
         { label: 'Creative works', count: 342 },
         { label: 'Opportunities', count: 27 },
         { label: 'Communities', count: 9 }
     ];
 
-    const roles = [
-        { label: 'Mixing engineer', count: 42, checked: true },
-        { label: 'Mastering engineer', count: 31, checked: true },
-        { label: 'Producer', count: 87, checked: false },
-        { label: 'Recording engineer', count: 38, checked: false }
-    ];
-    const genres = [
-        { label: 'Indie / alternative', checked: true },
-        { label: 'Electronic', checked: false },
-        { label: 'Jazz', checked: false },
-        { label: 'Classical', checked: false }
-    ];
-    const relationships = ['Anyone', '2nd-degree connections', 'Members of my communities'];
-    const chips = ['Mixing engineer', 'Mastering engineer', 'Indie', 'Remote'];
-
     const people = [
         {
-            name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', degree: '2nd', open: true,
+            name: 'Dae-jin Kim', initials: 'DK', color: 'bg-[#0f6b5c]', degree: '2nd', open: true,
             line: 'Mastering engineer · Mixing engineer — Seoul · Remote worldwide',
             bio: 'Stereo and Dolby Atmos masters for indie and electronic releases.',
             tags: ['Dolby Atmos', 'Analog chain', 'Indie', 'Electronic'],
             meta: '4 mutual connections · Credited on 2 works you follow'
         },
         {
-            name: 'Luísa Ferreira', initials: 'LF', color: 'bg-amber-800', degree: '2nd', open: true,
+            name: 'Luísa Ferreira', initials: 'LF', color: 'bg-[#8a5a00]', degree: '2nd', open: true,
             line: 'Mixing engineer · Recording engineer — Lisbon · Remote OK',
             bio: 'Band records, live-room tracking and hybrid mixing.',
             tags: ['Pro Tools', 'SSL', 'Indie rock'],
             meta: '6 mutual connections'
         },
         {
-            name: 'Olu Adeyemi', initials: 'OA', color: 'bg-blue-700', degree: '3rd', open: false,
+            name: 'Olu Adeyemi', initials: 'OA', color: 'bg-[#2f5da8]', degree: '3rd', open: false,
             line: 'Mixing engineer · Producer — Berlin · Remote OK',
             bio: 'Mixing for alt-pop and afro-electronic artists.',
             tags: ['Ableton Live', 'Stem mastering', 'Alt-pop'],
@@ -55,240 +36,165 @@
         }
     ];
 
-    const card = 'rounded-2xl border border-stone-200 bg-white dark:border-stone-700 dark:bg-stone-800';
-    const input = 'w-full rounded-lg border border-stone-300 bg-white py-2.5 text-sm text-[#17161c] outline-none transition placeholder:text-stone-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:ring-orange-900';
-    const heading = 'mb-2 text-[13px] font-semibold text-stone-800 dark:text-stone-200';
-    const row = 'flex cursor-pointer items-center justify-between gap-2 py-1.5 text-sm text-stone-800 dark:text-stone-200';
-    const btnPrimary = 'flex-1 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700';
-    const btnOutline = 'flex-1 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-[#17161c] transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700';
+    let keyword = $state('mixing engineer');
+    let place = $state('Europe');
+    let activeTab = $state('People');
+    let sort = $state('Most relevant');
+    let chips = $state(['Mixing engineer', 'Mastering engineer', 'Indie', 'Remote']);
+
+    function removeChip(chip) {
+        chips = chips.filter((c) => c !== chip);
+    }
+
+    const card = 'rounded-[14px] border border-[#e5e3dd] bg-white dark:border-stone-700 dark:bg-stone-800';
+    const field = 'h-11 rounded-[10px] border border-[#d6d4ce] bg-white px-3.5 text-sm text-[#17161c] outline-none placeholder:text-[#7a7882] focus:border-[var(--accent)] dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100';
+    const outlineButton = 'h-10 cursor-pointer rounded-[10px] border border-[#d6d4ce] bg-white px-4 text-sm font-semibold hover:bg-[#f6f5f1] dark:border-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700';
+    const primaryButton = 'h-10 cursor-pointer rounded-[10px] bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:brightness-110';
+    const muted = 'text-[#6b6973] dark:text-stone-400';
+    const row = 'flex flex-col gap-4 border-b border-[#e5e3dd] p-[18px] last:border-b-0 sm:flex-row sm:items-start dark:border-stone-700';
+    const pill = 'rounded-full bg-[#ecebe6] px-3 py-1 text-xs font-semibold text-[#45434d] dark:bg-stone-700 dark:text-stone-200';
+    const pageButton = 'size-10 cursor-pointer rounded-[10px] border text-sm font-semibold disabled:cursor-default disabled:opacity-40';
+    const pageIdle = 'border-[#d6d4ce] bg-white hover:bg-[#f6f5f1] dark:border-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700';
 </script>
 
-<svelte:head><title>Discover · Acoustoverse</title></svelte:head>
+<svelte:head>
+    <title>Discover · Acoustoverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+</svelte:head>
 
-<div class="min-h-screen bg-[#f6f4f0] font-[Inter,system-ui,sans-serif] text-[#17161c] antialiased dark:bg-stone-900 dark:text-stone-100">
-    <!-- ============ Header ============ -->
-    <header class="sticky top-0 z-20 border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-        <div class="mx-auto flex h-[60px] max-w-6xl items-center gap-4 px-4 sm:px-6">
-            <a href="/dashboard" class="flex shrink-0 items-center gap-2.5">
-                <span class="grid h-8 w-8 place-items-center rounded-lg bg-orange-600">
-                    <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
-                        <circle cx="6" cy="12" r="1.6" fill="white" stroke="none" />
-                        <path d="M10.5 8.5a5 5 0 0 1 0 7" />
-                        <path d="M14 5.5a9 9 0 0 1 0 13" />
-                    </svg>
-                </span>
-                <span class="hidden font-[Space_Grotesk,sans-serif] text-base font-semibold tracking-tight sm:inline">Acoustoverse</span>
-            </a>
+<!-- Change the accent color here -->
+<div class="box-border flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#f6f5f1] font-['Inter',sans-serif] text-[#17161c] [--accent-soft:#fff3ea] [--accent:#c2410c] dark:bg-stone-900 dark:text-stone-100 dark:[--accent-soft:#3b2216] dark:[--accent:#ea580c]">
 
-            <div class="relative hidden w-72 lg:block">
-                <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                <input type="search" placeholder="Search people, organizations, works" aria-label="Search"
-                       class="w-full rounded-lg border border-transparent bg-[#ebe9e4] py-2 pl-9 pr-3 text-sm outline-none transition placeholder:text-stone-500 focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-200 dark:bg-stone-800 dark:focus:ring-orange-900" />
-            </div>
-
-            <nav class="ml-auto flex items-center" aria-label="Main">
-                {#each nav as n}
-                    <a href={n.href} aria-current={n.active ? 'page' : undefined} aria-label={n.label}
-                       class="relative flex h-[60px] flex-col items-center justify-center gap-0.5 px-2.5 text-[11px] font-medium transition lg:px-3
-                              {n.active ? 'text-[#17161c] dark:text-white' : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'}">
-                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{@html n.icon}</svg>
-                        <span class="hidden md:block">{n.label}</span>
-                        {#if n.badge}
-                            <span class="absolute left-1/2 top-2 ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{n.badge}</span>
-                        {/if}
-                        {#if n.dot}
-                            <span class="absolute left-1/2 top-3 ml-1.5 h-2 w-2 rounded-full bg-red-600"></span>
-                        {/if}
-                        {#if n.active}
-                            <span class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-orange-600"></span>
-                        {/if}
-                    </a>
-                {/each}
-            </nav>
-
-            <a href="/profile" aria-label="Your profile" class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange-700 text-xs font-bold text-white">MR</a>
-            <button type="button" onclick={() => document.documentElement.classList.toggle('dark')} aria-label="Toggle theme"
-                    class="hidden shrink-0 text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 sm:block">
-                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-            </button>
-        </div>
-    </header>
-
-    <!-- ============ Title, search, tabs ============ -->
-    <div class="border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-        <div class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-            <h1 class="font-[Space_Grotesk,sans-serif] text-3xl font-bold tracking-tight">Discover</h1>
-
-            <div class="mt-5 grid gap-3 md:grid-cols-[1fr_1fr_auto]" role="search">
-                <div class="relative">
-                    <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                    <input type="text" value="mixing engineer" aria-label="Keywords" class="{input} pl-10 pr-3.5" />
-                </div>
-                <div class="relative">
-                    <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-                    <input type="text" value="Europe" aria-label="Location" class="{input} pl-10 pr-3.5" />
-                </div>
-                <button type="button" class="rounded-lg bg-orange-600 px-7 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700">Search</button>
-            </div>
-
-            <div class="mt-5 flex gap-6 overflow-x-auto" role="tablist">
-                {#each tabs as t}
-                    <button type="button" role="tab" aria-selected={!!t.active}
-                            class="-mb-px shrink-0 border-b-2 pb-3 pt-1 text-sm font-semibold transition
-                                   {t.active ? 'border-orange-600 text-[#17161c] dark:text-white' : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'}">
-                        {t.label} <span class="ml-0.5 font-normal text-stone-400">{t.count}</span>
-                    </button>
-                {/each}
-            </div>
-        </div>
+    <div class="shrink-0">
+        <Header />
     </div>
 
-    <div class="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[250px_1fr]">
-        <!-- ============ Filters ============ -->
-        <aside class="{card} h-fit p-4" aria-label="Filters">
-            <div class="mb-3 flex items-center justify-between">
-                <h2 class="font-[Space_Grotesk,sans-serif] text-base font-semibold">Filters</h2>
-                <button type="button" class="text-[13px] font-semibold text-orange-700 hover:underline dark:text-orange-400">Clear all</button>
+    <main class="min-h-0 flex-1 overflow-y-auto">
+        <div class="mx-auto box-border w-full max-w-[1280px] px-6 pt-7 pb-12">
+
+            <!-- Title -->
+            <div>
+                <h1 class="m-0 font-['Space_Grotesk',sans-serif] text-[28px] leading-9 font-bold">Discover</h1>
+                <p class="m-0 text-[15px] {muted}">People, organizations, creative works and communities.</p>
             </div>
 
-            <fieldset class="mb-5">
-                <legend class={heading}>Professional role</legend>
-                {#each roles as r}
-                    <label class={row}>
-                        <span class="flex items-center gap-2.5">
-                            <input type="checkbox" checked={r.checked} class="h-4 w-4 rounded border-stone-300 accent-orange-600" />
-                            {r.label}
-                        </span>
-                        <span class="text-xs text-stone-400">{r.count}</span>
-                    </label>
-                {/each}
-                <button type="button" class="mt-1 text-[13px] font-semibold text-orange-700 hover:underline dark:text-orange-400">Show all roles</button>
-            </fieldset>
+            <!-- ============ Search and filter container ============ -->
+            <div class="{card} mt-5 p-3.5">
+                <div class="flex flex-col gap-2.5 md:flex-row" role="search">
+                    <input class="{field} min-w-0 flex-1" bind:value={keyword} placeholder="Role, instrument or keyword" aria-label="Keywords" />
+                    <input class="{field} md:w-[372px]" bind:value={place} placeholder="Location" aria-label="Location" />
+                    <button type="button" class="{primaryButton} !h-11 md:w-[192px]">Search</button>
+                </div>
 
-            <fieldset class="mb-5">
-                <legend class={heading}>Genre</legend>
-                {#each genres as g}
-                    <label class={row}>
-                        <span class="flex items-center gap-2.5">
-                            <input type="checkbox" checked={g.checked} class="h-4 w-4 rounded border-stone-300 accent-orange-600" />
-                            {g.label}
-                        </span>
-                    </label>
-                {/each}
-            </fieldset>
-
-            <div class="mb-5">
-                <label for="skills" class={heading}>Skills &amp; tools</label>
-                <input id="skills" type="text" placeholder="e.g. Dolby Atmos, Pro Tools" class="{input} px-3 text-[13px]" />
-            </div>
-
-            <fieldset class="mb-5">
-                <legend class={heading}>Availability</legend>
-                <label class={row}>
-                    <span class="flex items-center gap-2.5">
-                        <input type="checkbox" checked class="h-4 w-4 rounded border-stone-300 accent-orange-600" />
-                        Open to work now
-                    </span>
-                </label>
-                <label class={row}>
-                    <span class="flex items-center gap-2.5">
-                        <input type="checkbox" checked class="h-4 w-4 rounded border-stone-300 accent-orange-600" />
-                        Works remotely
-                    </span>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <legend class={heading}>Relationship</legend>
-                {#each relationships as r, i}
-                    <label class={row}>
-                        <span class="flex items-center gap-2.5">
-                            <input type="radio" name="relationship" checked={i === 0} class="h-4 w-4 accent-orange-600" />
-                            {r}
-                        </span>
-                    </label>
-                {/each}
-            </fieldset>
-        </aside>
-
-        <!-- ============ Results ============ -->
-        <main class="min-w-0">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap gap-2">
-                    {#each chips as c}
-                        <span class="flex items-center gap-1.5 rounded-full bg-orange-100 py-1 pl-3 pr-2 text-[13px] font-medium text-orange-800 dark:bg-orange-950/50 dark:text-orange-200">
-                            {c}
-                            <button type="button" aria-label="Remove filter {c}" class="grid h-4 w-4 place-items-center rounded-full text-orange-700 hover:bg-orange-200 dark:text-orange-300 dark:hover:bg-orange-900">×</button>
-                        </span>
+                <div class="mt-2.5 flex flex-wrap gap-2">
+                    {#each tabs as tab}
+                        <button
+                            type="button"
+                            aria-pressed={activeTab === tab.label}
+                            onclick={() => (activeTab = tab.label)}
+                            class="h-9 cursor-pointer rounded-full border px-4 text-[13px] font-semibold
+                                {activeTab === tab.label
+                                    ? 'border-[#17161c] bg-[#17161c] text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                                    : 'border-[#d6d4ce] bg-white text-[#34323b] hover:bg-[#f6f5f1] dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'}"
+                        >
+                            {tab.label} <span class="ml-1 font-normal opacity-60">{tab.count}</span>
+                        </button>
                     {/each}
                 </div>
-                <label class="flex items-center gap-2 text-[13px] text-stone-500 dark:text-stone-400">
-                    Sort
-                    <select class="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-[#17161c] outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:ring-orange-900">
-                        <option>Most relevant</option>
-                        <option>Most mutual connections</option>
-                        <option>Name (A–Z)</option>
-                    </select>
-                </label>
-            </div>
 
-            <div class="space-y-3">
-                {#each people as p}
-                    <article class="{card} flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
-                        <div class="flex min-w-0 flex-1 gap-4">
-                            <div class="grid h-[50px] w-[50px] shrink-0 place-items-center rounded-full text-base font-bold text-white {p.color}">{p.initials}</div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <h3 class="font-[Space_Grotesk,sans-serif] text-base font-bold">{p.name}</h3>
-                                    <span class="text-xs text-stone-500 dark:text-stone-400">· {p.degree}</span>
-                                    {#if p.open}
-                                        <span class="rounded-full bg-[#dff3ea] px-2.5 py-0.5 text-[11px] font-semibold text-[#1c7a57] dark:bg-emerald-950/50 dark:text-emerald-300">Open to work</span>
-                                    {/if}
-                                </div>
-                                <p class="mt-0.5 text-sm text-stone-500 dark:text-stone-400">{p.line}</p>
-                                <p class="mt-1 text-sm">{p.bio}</p>
-                                <div class="mt-2 flex flex-wrap gap-1.5">
-                                    {#each p.tags as tag}
-                                        <span class="rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-600 dark:bg-stone-700 dark:text-stone-300">{tag}</span>
-                                    {/each}
-                                </div>
-                                {#if p.meta}
-                                    <p class="mt-2 text-xs text-stone-500 dark:text-stone-400">{p.meta}</p>
-                                {/if}
-                            </div>
-                        </div>
-                        <div class="flex gap-2 sm:w-28 sm:shrink-0 sm:flex-col">
-                            <button type="button" class={btnPrimary}>Connect</button>
-                            <button type="button" class={btnOutline}>Follow</button>
-                        </div>
-                    </article>
-                {/each}
-
-                <!-- Organization -->
-                <article class="{card} flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-                    <div class="flex min-w-0 flex-1 gap-4">
-                        <div class="grid h-[50px] w-[50px] shrink-0 place-items-center rounded-xl bg-[#17161c] text-base font-bold text-white">NS</div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="font-[Space_Grotesk,sans-serif] text-base font-bold">Northlight Studio</h3>
-                                <span class="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-700 dark:text-stone-300">Organization</span>
-                            </div>
-                            <p class="mt-0.5 text-sm text-stone-500 dark:text-stone-400">Recording studio — Manchester, UK · Mixing &amp; mastering services</p>
-                            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">You are a member</p>
-                        </div>
+                {#if chips.length}
+                    <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#e5e3dd] pt-3 dark:border-stone-700">
+                        <span class="text-[13px] {muted}">Active filters</span>
+                        {#each chips as chip (chip)}
+                            <span class="flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pr-2 pl-3 text-xs font-semibold text-[var(--accent)]">
+                                {chip}
+                                <button type="button" aria-label="Remove filter {chip}" onclick={() => removeChip(chip)} class="grid size-4 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[var(--accent)]">×</button>
+                            </span>
+                        {/each}
+                        <button type="button" onclick={() => (chips = [])} class="cursor-pointer border-0 bg-transparent p-0 text-[13px] hover:underline {muted}">Clear all</button>
                     </div>
-                    <a href="/organizations/northlight-studio" class="{btnOutline} text-center sm:w-28 sm:flex-none">View</a>
-                </article>
+                {/if}
             </div>
 
-            <!-- Pagination -->
-            <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
-                <button type="button" aria-label="Previous page" disabled class="h-9 w-9 rounded-lg border border-stone-300 bg-white text-sm opacity-40 dark:border-stone-700 dark:bg-stone-800">‹</button>
-                <button type="button" aria-current="page" class="h-9 w-9 rounded-lg border border-orange-600 bg-orange-600 text-sm font-semibold text-white">1</button>
-                <button type="button" class="h-9 w-9 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700">2</button>
-                <button type="button" class="h-9 w-9 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700">3</button>
-                <button type="button" aria-label="Next page" class="h-9 w-9 rounded-lg border border-stone-300 bg-white text-sm hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700">›</button>
-            </nav>
-        </main>
-    </div>
+            <div class="mt-5 flex flex-col items-start gap-5 md:flex-row">
+
+                <!-- ============ Sidebar filters ============ -->
+                <div class="w-full shrink-0 md:w-[340px]">
+                    <Filter />
+                </div>
+
+                <!-- ============ Results ============ -->
+                <div class="w-full min-w-0 flex-1">
+                    <section class="{card} overflow-hidden">
+                        <div class="flex h-11 items-center justify-between border-b border-[#e5e3dd] px-[18px] text-[13px] dark:border-stone-700 {muted}">
+                            <span>{people.length + 1} results</span>
+                            <select bind:value={sort} aria-label="Sort" class="cursor-pointer border-0 bg-transparent text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:bg-stone-800">
+                                <option>Most relevant</option>
+                                <option>Most mutual connections</option>
+                                <option>Name (A–Z)</option>
+                            </select>
+                        </div>
+
+                        {#each people as p (p.name)}
+                            <article class={row}>
+                                <div class="flex min-w-0 flex-1 gap-3.5">
+                                    <span class="{p.color} flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white">{p.initials}</span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                            <h3 class="m-0 text-[15px] leading-5 font-bold">{p.name}</h3>
+                                            <span class="text-xs {muted}">· {p.degree}</span>
+                                            {#if p.open}
+                                                <span class="rounded-full bg-[#e0f3ef] px-2.5 py-0.5 text-xs font-semibold text-[#0f6b5c] dark:bg-teal-950 dark:text-teal-200">Open to work</span>
+                                            {/if}
+                                        </div>
+                                        <p class="m-0 mt-1 text-[13px] leading-6 {muted}">{p.line}</p>
+                                        <p class="m-0 mt-1 text-[15px] leading-6 text-[#34323b] dark:text-stone-300">{p.bio}</p>
+                                        <div class="mt-2.5 flex flex-wrap gap-2">
+                                            {#each p.tags as tag}
+                                                <span class={pill}>{tag}</span>
+                                            {/each}
+                                        </div>
+                                        {#if p.meta}
+                                            <p class="m-0 mt-2.5 text-[13px] {muted}">{p.meta}</p>
+                                        {/if}
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" class={outlineButton}>Follow</button>
+                                    <button type="button" class={primaryButton}>Connect</button>
+                                </div>
+                            </article>
+                        {/each}
+
+                        <!-- Organization -->
+                        <article class={row}>
+                            <div class="flex min-w-0 flex-1 gap-3.5">
+                                <span class="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-[#17161c] text-sm font-bold text-white">NS</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="m-0 text-[15px] leading-5 font-bold">Northlight Studio</h3>
+                                        <span class={pill}>Organization</span>
+                                    </div>
+                                    <p class="m-0 mt-1 text-[13px] leading-6 {muted}">Recording studio — Manchester, UK · Mixing &amp; mastering services</p>
+                                    <p class="m-0 text-[13px] leading-6 {muted}">You are a member</p>
+                                </div>
+                            </div>
+                            <a href="/organizations/northlight-studio" class="{outlineButton} box-border inline-flex items-center justify-center text-inherit no-underline">View</a>
+                        </article>
+                    </section>
+
+                    <!-- Pagination -->
+                    <nav class="mt-5 flex items-center justify-center gap-2" aria-label="Pagination">
+                        <button type="button" aria-label="Previous page" disabled class="{pageButton} {pageIdle}">‹</button>
+                        <button type="button" aria-current="page" class="{pageButton} border-[var(--accent)] bg-[var(--accent)] text-white">1</button>
+                        <button type="button" class="{pageButton} {pageIdle}">2</button>
+                        <button type="button" class="{pageButton} {pageIdle}">3</button>
+                        <button type="button" aria-label="Next page" class="{pageButton} {pageIdle}">›</button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
 </div>

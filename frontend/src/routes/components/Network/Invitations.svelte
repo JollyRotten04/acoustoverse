@@ -20,14 +20,14 @@
     function ignore(person) {
         // TODO: POST to the API.
         received = received.filter((p) => p.id !== person.id);
-        status = `Invitation from ${person.name} ignored.`;
+        status = `Request from ${person.name} ignored.`;
     }
 
     /** @param {any} person */
     function withdraw(person) {
         // TODO: DELETE via the API.
         sent = sent.filter((p) => p.id !== person.id);
-        status = `Invitation to ${person.name} withdrawn.`;
+        status = `Request to ${person.name} cancelled.`;
     }
 
     let list = $derived(tab === 'received' ? received : sent);
@@ -39,8 +39,8 @@
 
 <section class="w-full rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-100">Invitations</h1>
-        <div role="tablist" aria-label="Invitation type" class="flex gap-0.5 rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800">
+        <h1 class="text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-100">Requests</h1>
+        <div role="tablist" aria-label="Request type" class="flex gap-0.5 rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800">
             <button
                 type="button"
                 role="tab"
@@ -70,10 +70,10 @@
                 <li>
                     <PersonRow {person} showProfileLink>
                         {#if tab === 'received'}
-                            <button type="button" class={ghost} onclick={() => ignore(person)}>Ignore</button>
+                            <button type="button" class={ghost} onclick={() => ignore(person)}>Delete</button>
                             <button type="button" class={primary} onclick={() => accept(person)}>Accept</button>
                         {:else}
-                            <button type="button" class={ghost} onclick={() => withdraw(person)}>Withdraw</button>
+                            <button type="button" class={ghost} onclick={() => withdraw(person)}>Cancel</button>
                         {/if}
                     </PersonRow>
                 </li>
@@ -81,7 +81,7 @@
         </ul>
     {:else}
         <p class="mt-4 rounded-lg bg-stone-100 px-4 py-6 text-center text-sm text-stone-500 dark:bg-stone-800 dark:text-stone-400">
-            {tab === 'received' ? 'No pending invitations.' : 'No sent invitations.'}
+            {tab === 'received' ? 'No pending requests.' : 'No sent requests.'}
         </p>
     {/if}
 

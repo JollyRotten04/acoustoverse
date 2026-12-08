@@ -3,12 +3,12 @@
     import { page } from '$app/state';
 
     const navItems = [
-        { label: 'Home', href: '/', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
+        { label: 'Home', href: '/dashboard', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
         { label: 'Network', href: '/network', icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M16 3.5a4 4 0 010 7.5M18 14.5a6 6 0 014 5.5v1' },
         { label: 'Discover', href: '/discover', icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z' },
         { label: 'Opportunities', href: '/opportunities', icon: 'M4 8h16v12H4zM9 8V4h6v4M4 13h16' },
         { label: 'Messages', href: '/messages', icon: 'M4 4h16v12H9l-5 4z', count: 3 },
-        { label: 'Alerts', href: '/alerts', icon: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', dot: true }
+        { label: 'Notifications', href: '/notifications', icon: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', dot: true }
     ];
 
     let dark = $state(false);

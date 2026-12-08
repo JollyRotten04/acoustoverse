@@ -29,13 +29,13 @@
     }
 </script>
 
-<div class="box-border flex h-fit flex-col p-3 bg-white shadow rounded-lg">
+<div class="box-border flex h-fit flex-col rounded-lg border border-stone-200 bg-white p-3 shadow-sm dark:border-stone-800 dark:bg-stone-900">
 
     <div class="flex justify-between">
 
         <h2 class="mb-2 text-sm font-semibold text-stone-900 dark:text-stone-100">People You May Know</h2>
 
-        <a href="/network?view=suggestions" class="text-xs font-bold text-blue-500 hover:underline">See all</a>
+        <a href="/network?view=suggestions" class="text-xs font-bold text-orange-700 hover:underline dark:text-orange-400">See all</a>
     </div>
 
     {#if visible.length === 0}
@@ -44,7 +44,7 @@
 
     <div class="flex flex-col gap-2">
         {#each visible as person (person.name)}
-            <div class="rounded-lg p-1.5 hover:bg-stone-100 dark:hover:bg-stone-800">
+            <div class="rounded-lg p-1.5 hover:bg-stone-100 dark:hover:bg-stone-700/50">
                 <a href={profileHref(person)} class="group flex items-center gap-2">
                     <div class="flex h-8 w-8 shrink-0 items-center justify-center text-xs font-bold text-white {person.type === 'group' ? 'rounded-lg' : 'rounded-full'} {person.color ?? 'bg-orange-700'}" aria-hidden="true">
                         {person.initials}
@@ -68,7 +68,7 @@
                         <button
                             type="button"
                             onclick={() => deleteRequest(person)}
-                            class="h-7 flex-1 cursor-pointer rounded-md border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-200 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-700"
+                            class="h-7 flex-1 cursor-pointer rounded-md border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-200 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-700"
                         >
                             Delete
                         </button>

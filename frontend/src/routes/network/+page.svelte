@@ -17,7 +17,7 @@
     const lists = data.lists;
 
     let items = $derived([
-        { id: 'invitations', label: 'Invitations', count: received.length },
+        { id: 'invitations', label: 'Requests', count: received.length },
         { id: 'connections', label: 'Connections', count: lists.connections.length },
         { id: 'following', label: 'Following', count: lists.following.length },
         { id: 'followers', label: 'Followers', count: lists.followers.length },
@@ -31,7 +31,7 @@
     let title = $derived(data.view === 'suggestions' ? 'People you may know' : (current?.label ?? 'Network'));
 </script>
 
-<div class="flex h-full flex-col">
+<div class="flex h-full flex-col dark:bg-stone-900">
 
     <Header />
 
