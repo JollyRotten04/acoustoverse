@@ -82,6 +82,11 @@
 /* Base text size = the user's choice (Settings → Accessibility) × a device boost.
    Everything sized in rem follows it. Media queries are unaffected (they use the browser default). */
 html { --text-scale: 1; --device-scale: 1; font-size: calc(100% * var(--text-scale) * var(--device-scale)); }
+
+/* Always reserve the scrollbar's space, so pages that don't scroll (e.g. Messages) are the
+   same width as pages that do, and nothing shifts sideways when moving between them.
+   No effect where scrollbars overlay content (phones, macOS default). */
+html { scrollbar-gutter: stable; }
 html[data-text-size='sm'] { --text-scale: 0.875; }
 html[data-text-size='lg'] { --text-scale: 1.125; }
 html[data-text-size='xl'] { --text-scale: 1.25; }

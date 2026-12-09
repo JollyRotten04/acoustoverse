@@ -7,6 +7,7 @@
         DEFAULT_PREFS, loadPrefs, savePrefs, loadTheme, saveTheme
     } from '#lib/preferences.js';
     import { faqs, legalDocs } from '#lib/legal.js';
+    import { useNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
     import Integrations from '../components/Settings/Integrations.svelte';
     import Subscription from '../components/Settings/Subscription.svelte';
 
@@ -82,15 +83,9 @@
     });
 
     // ---- Notifications (preview) ----
-    let notify = $state([
-        { id: 'requests', label: 'Connection requests', app: true, email: true },
-        { id: 'messages', label: 'New messages', app: true, email: false },
-        { id: 'mentions', label: 'Mentions and comments', app: true, email: false },
-        { id: 'opportunities', label: 'Opportunities that match you', app: true, email: true },
-        { id: 'events', label: 'Events from people you follow', app: true, email: false },
-        { id: 'orgs', label: 'Organization activity', app: true, email: false }
-    ]);
-    let digest = $state('weekly');
+    // Shared with the Notifications page side panel (via context), so both stay in sync.
+    const notificationPrefs = useNotificationPrefs();
+    let notify = $derived(notificationPrefs.rows);
 
     // ---- Privacy (preview) ----
     let blocked = $state([
@@ -426,7 +421,7 @@
                                 <h3 id="notif-digest" class={h2}>Email summary</h3>
                                 <p class={sub}>A round-up of what you missed.</p>
                             </div>
-                            <select class={field} aria-labelledby="notif-digest" bind:value={digest} onchange={saved}>
+                            <select class={field} aria-labelledby="notif-digest" bind:value={notificationPrefs.digest} onchange={saved}>
                                 <option value="daily">Daily</option>
                                 <option value="weekly">Weekly</option>
                                 <option value="off">Off</option>

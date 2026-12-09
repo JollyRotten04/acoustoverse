@@ -4,6 +4,12 @@
     import { loadTheme, saveTheme, applyTheme } from '#lib/preferences.js';
     import { page } from '$app/state';
     import { MediaQuery } from 'svelte/reactivity';
+    import { useNotificationInbox } from '#lib/notificationInbox.svelte.js';
+
+    // Unread dot on the bell; cleared when everything is read on the Notifications page.
+    const inbox = useNotificationInbox();
+    /** Badge number for a nav item; Messages follows unread conversations. @param {{ href: string, count?: number }} item */
+    const badge = (item) => (item.href === '/messages' ? inbox.messages : item.count ?? 0);
 
     const navItems = [
         { label: 'Home', href: '/dashboard', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
@@ -191,13 +197,13 @@
                             <path d={item.icon} />
                         </svg>
 
-                        {#if item.count}
+                        {#if badge(item) > 0}
                             <span class="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-700 px-1 text-[10px] font-bold text-white">
-                                {item.count}
+                                {badge(item)}<span class="sr-only"> unread</span>
                             </span>
                         {/if}
 
-                        {#if item.dot}
+                        {#if item.dot && inbox.unread > 0}
                             <span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900"></span>
                         {/if}
                     </span>
@@ -208,10 +214,12 @@
 
         <!-- Profile and theme -->
         <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 lg:ml-2">
-            <a href="/notifications" onclick={onBell} aria-label={isActive('/notifications') ? 'Close notifications' : 'Notifications'} aria-current={isActive('/notifications') ? 'page' : undefined}
+            <a href="/notifications" onclick={onBell} aria-label={isActive('/notifications') ? 'Close notifications' : inbox.unread > 0 ? `Notifications, ${inbox.unread} unread` : 'Notifications'} aria-current={isActive('/notifications') ? 'page' : undefined}
                class="relative flex h-11 w-11 items-center justify-center rounded-xl lg:hidden {isActive('/notifications') ? 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-400' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={notifications.icon} /></svg>
-                <span class="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900"></span>
+                {#if inbox.unread > 0}
+                    <span class="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900" aria-hidden="true"></span>
+                {/if}
             </a>
             <div bind:this={menuWrap} class="relative">
             <button
@@ -300,8 +308,8 @@
                     {#if isActive(item.href)}<span class="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-orange-600" aria-hidden="true"></span>{/if}
                     <span class="relative">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.icon} /></svg>
-                        {#if item.count}
-                            <span class="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-700 px-1 text-[10px] font-bold text-white">{item.count}</span>
+                        {#if badge(item) > 0}
+                            <span class="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-700 px-1 text-[10px] font-bold text-white">{badge(item)}<span class="sr-only"> unread</span></span>
                         {/if}
                     </span>
                     <span class="max-w-full truncate px-0.5">{item.label}</span>

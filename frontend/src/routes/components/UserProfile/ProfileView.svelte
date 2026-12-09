@@ -1,5 +1,6 @@
 <script>
     import { goto } from '$app/navigation';
+    import { tick } from 'svelte';
     import Header from '../Header.svelte';
     import PhotoHeader from './ProfileHeader.svelte';
     import ProfileAbout from './ProfileAbout.svelte';
@@ -23,12 +24,45 @@
         endorsements = [],
         organizations = [],
         integrations = [],
-        strength = null,
         videoIntro = null,
         isOwner = false
     } = $props();
 
     let visibility = $state('public');
+    // Works added in this session (preview until the server saves them). Kept here so they
+    // survive switching tabs; newest first.
+    /** @type {any[]} */
+    let addedWorks = $state([]);
+    let allWorks = $derived([...addedWorks, ...works]);
+    /** @type {{ id: string, name: string, relationship: string }[]} */
+    let pendingRecommendations = $state([]);
+
+    /** True if the About data has any written text or list items in it. */
+    /** @param {unknown} value */
+    const hasContent = (value) =>
+        typeof value === 'string' ? value.trim().length > 0
+        : Array.isArray(value) ? value.length > 0
+        : value && typeof value === 'object' ? Object.values(value).some(hasContent)
+        : false;
+
+    // Profile strength checklist, worked out from what's on the profile (100 points in total).
+    // Guidance for the owner only; the server should compute the same score if it's ever stored.
+    let strengthChecks = $derived([
+        { id: 'about', label: 'Write your About section', action: 'Write your About section', points: 15, earned: hasContent(about) ? 15 : 0, href: '/profile/edit' },
+        { id: 'experience', label: 'Add your experience', action: 'Add your experience', points: 15, earned: experience.length ? 15 : 0, href: '/profile/edit#experience' },
+        { id: 'works', label: 'Show 3 or more works', action: allWorks.length ? `Add ${3 - Math.min(3, allWorks.length)} more portfolio work${3 - allWorks.length === 1 ? '' : 's'}` : 'Add your first portfolio work', points: 20, earned: Math.round((Math.min(3, allWorks.length) / 3) * 20) },
+        { id: 'recommendation', label: 'Get a recommendation', action: 'Ask for a recommendation', points: 15, earned: recommendations.length ? 15 : 0 },
+        { id: 'skills', label: 'Be endorsed for 3 skills', action: 'Get endorsed for more skills', points: 10, earned: Math.round((Math.min(3, endorsements.length) / 3) * 10) },
+        { id: 'video', label: 'Add a video introduction', action: 'Add a video introduction', points: 10, earned: videoIntro ? 10 : 0 },
+        { id: 'integrations', label: 'Connect a music service', action: 'Connect Spotify, YouTube or SoundCloud', points: 10, earned: integrations.some((/** @type {any} */ i) => i.connected) ? 10 : 0, href: '/settings?section=integrations' },
+        { id: 'organization', label: 'Join or create an organization', action: 'Join or create an organization', points: 5, earned: organizations.length ? 5 : 0, href: '/organizations' }
+    ]);
+
+    async function seeAllWorks() {
+        tab = 'Portfolio';
+        await tick();
+        document.getElementById('portfolio-title')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
     let tab = $state('About');
     let connected = $state(false);
 
@@ -82,7 +116,7 @@
                 {/if}
 
                 {#if show('Portfolio')}
-                    <ProfilePortfolio {works} isOwner={ownerView} onadd={() => goto('/works/new')} />
+                    <ProfilePortfolio works={allWorks} isOwner={ownerView} preview={tab === 'About'} onseeall={seeAllWorks} onadd={(/** @type {any} */ w) => (addedWorks = [w, ...addedWorks])} />
                 {/if}
 
                 {#if show('Experience')}
@@ -97,7 +131,7 @@
                 {/if}
 
                 {#if show('Endorsements')}
-                    <ProfileRecommendations {recommendations} {endorsements} isOwner={ownerView} onask={() => goto('/profile/recommendations/request')} />
+                    <ProfileRecommendations {recommendations} {endorsements} isOwner={ownerView} pending={pendingRecommendations} onrequest={(/** @type {any} */ r) => (pendingRecommendations = [...pendingRecommendations, r])} />
                 {/if}
             </div>
 
@@ -107,9 +141,7 @@
                 <ProfileVideoIntro video={videoIntro} isOwner={ownerView} name={profile.name} />
                 {#if ownerView}
                     <ProfileVisibility bind:visibility />
-                    {#if strength}
-                        <ProfileStrength percent={strength.percent} hint={strength.hint} />
-                    {/if}
+                    <ProfileStrength checks={strengthChecks} />
                 {/if}
                 <ProfileOrganizations {organizations} isOwner={ownerView} oncreate={() => goto('/organizations/new')} />
                 <ProfileIntegrations {integrations} isOwner={ownerView} />

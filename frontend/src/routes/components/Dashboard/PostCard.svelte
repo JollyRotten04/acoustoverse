@@ -103,7 +103,7 @@
     }
 
     const btn =
-        'flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-stone-600 sm:gap-1.5 sm:text-sm hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800';
+        'flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-stone-600 sm:gap-1.5 sm:text-sm lg:h-10 lg:gap-2 lg:px-3 lg:text-[0.9375rem] hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800';
 </script>
 
 <article class="w-full rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
@@ -212,10 +212,10 @@
     {/if}
 
     <!-- Actions -->
-    <footer class="mt-1 flex items-center gap-0.5 px-1.5 py-1.5 sm:gap-1 sm:px-2 sm:py-2">
+    <footer class="mt-1 flex items-center gap-0.5 px-1.5 py-1.5 sm:gap-1 sm:px-2 sm:py-2 lg:gap-1.5 lg:px-2.5">
         {#if post.actions.includes('react')}
             <button type="button" onclick={react} aria-pressed={reacted} class="{btn} {reacted ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill={reacted ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <svg class="h-4 w-4 lg:h-5 lg:w-5" viewBox="0 0 24 24" fill={reacted ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 21s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6-8 11-8 11z" />
                 </svg>
                 <span class="sr-only sm:not-sr-only">{reacted ? 'Reacted' : 'React'}<span aria-hidden="true"> ·</span></span> {reactions}
@@ -223,7 +223,7 @@
         {/if}
         {#if post.actions.includes('comment')}
             <button type="button" onclick={toggleComments} aria-expanded={showComments} class="{btn} {showComments ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z" /></svg>
+                <svg class="h-4 w-4 lg:h-5 lg:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z" /></svg>
                 <span class="sr-only sm:not-sr-only">{commentCount === 1 ? 'Comment' : 'Comments'}<span aria-hidden="true"> ·</span></span> {commentCount}
             </button>
         {/if}
@@ -232,20 +232,20 @@
         {/if}
         {#if post.actions.includes('share')}
             <button type="button" onclick={onshare} class={btn}>
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v9h14v-9" /></svg>
+                <svg class="h-4 w-4 lg:h-5 lg:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v9h14v-9" /></svg>
                 <span class="sr-only sm:not-sr-only">Share</span>
             </button>
         {/if}
         {#if post.actions.includes('repost')}
             <button type="button" onclick={onshare} class={btn}>
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3" /></svg>
+                <svg class="h-4 w-4 lg:h-5 lg:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3" /></svg>
                 <span class="sr-only sm:not-sr-only">Repost</span>
             </button>
         {/if}
 
         {#if post.bookmarkable}
             <button type="button" onclick={bookmark} aria-pressed={bookmarked} aria-label="Bookmark" class="{btn} ml-auto {bookmarked ? '!text-orange-700 dark:!text-orange-400' : ''}">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+                <svg class="h-4 w-4 lg:h-5 lg:w-5" viewBox="0 0 24 24" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
             </button>
         {/if}
     </footer>

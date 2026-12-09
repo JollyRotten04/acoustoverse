@@ -33,8 +33,6 @@
         { name: 'Spotify', connected: true },
         { name: 'YouTube', connected: true }
     ];
-
-    const strength = { percent: 75, hint: 'Add your rates and one more portfolio work to reach “All-star”.' };
 </script>
 
 <ProfileView
@@ -46,6 +44,5 @@
     {endorsements}
     {organizations}
     {integrations}
-    {strength}
     isOwner={true}
 />

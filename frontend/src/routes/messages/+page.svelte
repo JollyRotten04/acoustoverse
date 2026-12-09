@@ -1,8 +1,9 @@
 <script>
     import '../layout.css';
     import Header from '../components/Header.svelte';
-    import { onMount, tick } from 'svelte';
+    import { onMount, tick, untrack } from 'svelte';
     import { page } from '$app/state';
+    import { useNotificationInbox } from '#lib/notificationInbox.svelte.js';
 
     // Sample data. Replace with real data (e.g. from +page.server.js) later.
     /** @type {any[]} */
@@ -28,12 +29,15 @@
         },
         {
             id: 'daejin', slug: 'dae-jin-kim', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', shape: 'rounded-full',
-            subtitle: 'Mastering engineer · Connected', time: 'Mon', unread: false,
-            messages: [{ from: 'me', text: 'Thanks — sending the premaster Friday' }]
+            subtitle: 'Mastering engineer · Connected', time: 'Mon', unread: true,
+            messages: [
+                { from: 'me', text: 'Thanks — sending the premaster Friday' },
+                { from: 'them', text: 'Sounds good. I’ll keep Monday free for it.' }
+            ]
         },
         {
             id: 'northlight', name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-800', shape: 'rounded-xl',
-            subtitle: 'Organization · You are a member', time: 'Nov 28', unread: false,
+            subtitle: 'Organization · You are a member', time: 'Nov 28', unread: true,
             messages: [{ from: 'them', text: 'Lena: Room B confirmed for Jan 12–13' }]
         }
     ]);
@@ -126,6 +130,16 @@
 
     let tab = $state('inbox');
     let selectedId = $state('jonah');
+
+    // Unread conversations feed the header's Messages badge. Ones already opened this visit
+    // stay read when you come back to the page.
+    const inbox = useNotificationInbox();
+    for (const c of conversations) if (inbox.readConversations.includes(c.id)) c.unread = false;
+    $effect(() => {
+        const opened = conversations.filter((c) => !c.unread).map((c) => c.id);
+        inbox.readConversations = [...new Set([...untrack(() => inbox.readConversations), ...opened])];
+        inbox.messages = conversations.filter((c) => c.unread).length;
+    });
     let draft = $state('');
     let query = $state('');
     let thread = $state();

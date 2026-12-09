@@ -3,6 +3,8 @@
     import '../layout.css';
     import Header from '../components/Header.svelte';
     import DeliveryPreferences from '../components/Notifications/DeliveryPreferences.svelte';
+    import { useNotificationInbox } from '#lib/notificationInbox.svelte.js';
+    import { untrack } from 'svelte';
     import { afterNavigate, goto } from '$app/navigation';
 
     // Back returns to the page the user came from inside the app; otherwise home.
@@ -23,7 +25,10 @@
     const plus = '<path d="M12 6v12M6 12h12"/>';
 
     // text: array of [segment, bold?]
-    const sections = [
+    // Local UI state. Every action below is a preview: in production each is an authenticated
+    // request that the server checks belongs to the signed-in user before applying it.
+    /** @type {any[]} */
+    let sections = $state([
         {
             label: 'Today',
             items: [
@@ -31,21 +36,25 @@
                     unread: true, avatar: { type: 'person', initials: 'AL', color: 'bg-purple-700', badge: { icon: music, color: 'bg-orange-600' } },
                     text: [['Ana Lima', 1], [' added you as '], ['Producer', 1], [' on “Harbour Strings (Live)”. Confirm your credit?']],
                     meta: '12 min ago · Credit confirmation',
+                    id: 'n1', kind: 'credit', who: 'Ana Lima',
                     category: 'Credits',
-                    actions: [{ label: 'Confirm credit', primary: true }, { label: 'Not me' }]
+                    actions: [{ label: 'Confirm credit', primary: true, do: 'confirm' }, { label: 'Not me', do: 'decline' }]
                 },
                 {
                     unread: true, avatar: { type: 'person', initials: 'DK', color: 'bg-teal-700', badge: { icon: plus, color: 'bg-teal-900' } },
                     text: [['Dae-jin Kim', 1], [' sent you a connection request.']],
                     meta: '1h ago · Network',
+                    id: 'n2', kind: 'request', who: 'Dae-jin Kim',
                     category: 'Network',
-                    actions: [{ label: 'Accept', primary: true }, { label: 'Ignore' }]
+                    actions: [{ label: 'Confirm', primary: true, do: 'confirm' }, { label: 'Delete', do: 'decline' }]
                 },
                 {
                     unread: false, avatar: { type: 'person', initials: 'JO', color: 'bg-blue-700' },
                     text: [['Jonah Okafor', 1], [' and 23 others reacted to your post about “Low Tide”.']],
                     meta: '3h ago · Reactions',
-                    category: 'Mentions & comments'
+                    id: 'n3', kind: 'reaction',
+                    category: 'Mentions & comments',
+                    link: 'View post', href: '/dashboard'
                 }
             ]
         },
@@ -56,41 +65,105 @@
                     unread: false, avatar: { type: 'org', initials: 'HR', color: 'bg-amber-800' },
                     text: [['Harbour Records', 1], [' invited you to join the organization as '], ['Editor', 1], ['.']],
                     meta: 'Yesterday · Organizations',
+                    id: 'n4', kind: 'invite', who: 'Harbour Records',
                     category: 'Organizations',
-                    link: 'Review invitation'
+                    actions: [{ label: 'Accept', primary: true, do: 'confirm' }, { label: 'Decline', do: 'decline' }],
+                    link: 'View organization', href: '/organizations/harbour-records'
                 },
                 {
                     unread: false, avatar: { type: 'icon', icon: briefcase, color: 'bg-amber-400 text-stone-900' },
                     text: [['New opportunity matching '], ['Session guitarist · Remote', 1], [': “Session guitar — indie folk EP”.']],
                     meta: '2 days ago · Opportunities',
-                    category: 'Opportunities'
+                    id: 'n5', kind: 'opportunity',
+                    category: 'Opportunities',
+                    link: 'View opportunity', href: '/opportunities'
                 },
                 {
                     unread: false, avatar: { type: 'icon', icon: warning, color: 'bg-stone-200 text-amber-800 dark:bg-stone-700 dark:text-amber-400' },
                     text: [['Your '], ['SoundCloud', 1], [' connection needs to be re-authorized. Your portfolio is unaffected.']],
                     meta: '3 days ago · Integrations',
+                    id: 'n6', kind: 'integration',
                     category: 'Integrations',
-                    link: 'Reconnect'
+                    link: 'Reconnect in settings', href: '/settings?section=integrations'
                 }
             ]
         }
-    ];
+    ]);
+
+    // ---- Actions ----
+    /** @type {{ text: string, snapshot: any } | null} */
+    let undo = $state(null);
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let undoTimer;
+
+    /** Keep a copy so the last change can be undone for a few seconds. @param {string} text */
+    function remember(text) {
+        undo = { text, snapshot: $state.snapshot(sections) };
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => (undo = null), 6000);
+    }
+    function undoLast() {
+        if (!undo) return;
+        sections = undo.snapshot;
+        undo = null;
+    }
+
+    /** @param {any} n @param {string} what */
+    function act(n, what) {
+        const results = /** @type {Record<string, Record<string, { text: string, href?: string, link?: string }>>} */ ({
+            credit: {
+                confirm: { text: 'Credit confirmed. It now shows on your portfolio.', href: '/profile', link: 'View portfolio' },
+                decline: { text: `You said this isn’t you. ${n.who} has been told.` }
+            },
+            request: {
+                confirm: { text: `You’re now connected with ${n.who}.`, href: '/messages', link: 'Send a message' },
+                decline: { text: 'Request deleted. They won’t be notified.' }
+            },
+            invite: {
+                confirm: { text: `You joined ${n.who} as an Editor.`, href: '/organizations', link: 'My organizations' },
+                decline: { text: 'Invitation declined.' }
+            }
+        });
+        const r = results[n.kind]?.[what];
+        if (!r) return;
+        remember(r.text);
+        n.result = r;
+        n.actions = undefined;
+        n.unread = false;
+    }
+
+    /** @param {string} id */
+    function remove(id) {
+        remember('Notification removed.');
+        sections = sections.map((sec) => ({ ...sec, items: sec.items.filter((/** @type {any} */ x) => x.id !== id) }));
+    }
+
+    function markAllRead() {
+        remember('All notifications marked as read.');
+        for (const sec of sections) for (const n of sec.items) n.unread = false;
+    }
+    let unreadCount = $derived(sections.reduce((t, sec) => t + sec.items.filter((/** @type {any} */ n) => n.unread).length, 0));
+
+    // Shared with the header's notification dots. Items already read this visit start read.
+    const inbox = useNotificationInbox();
+    untrack(() => { for (const sec of sections) for (const n of sec.items) if (inbox.read.includes(n.id)) n.unread = false; });
+    $effect(() => {
+        const items = sections.flatMap((sec) => sec.items);
+        const before = untrack(() => inbox.read);
+        inbox.read = [...new Set([...before.filter((id) => !items.some((n) => n.id === id && n.unread)), ...items.filter((n) => !n.unread).map((n) => n.id)])];
+        inbox.unread = unreadCount;
+    });
 
     // Sections and counts for the chosen filter; empty sections are left out.
     let shownSections = $derived(
         sections
-            .map((s) => ({ ...s, items: activeFilter === 'All' ? s.items : s.items.filter((n) => n.category === activeFilter) }))
+            .map((s) => ({ ...s, items: activeFilter === 'All' ? s.items : s.items.filter((/** @type {any} */ n) => n.category === activeFilter) }))
             .filter((s) => s.items.length)
     );
     /** @param {string} f */
-    const countFor = (f) => sections.reduce((sum, s) => sum + (f === 'All' ? s.items.length : s.items.filter((n) => n.category === f).length), 0);
+    const countFor = (f) => sections.reduce((sum, s) => sum + (f === 'All' ? s.items.length : s.items.filter((/** @type {any} */ n) => n.category === f).length), 0);
 
-    let prefs = $state([
-        { label: 'Connection requests', value: 'In-app + email', on: true },
-        { label: 'Credit confirmations', value: 'In-app + email', on: true },
-        { label: 'Reactions', value: 'In-app', on: false },
-        { label: 'Opportunity matches', value: 'Weekly digest', on: true }
-    ]);
+    // Delivery preferences are shared with Settings → Notifications (see DeliveryPreferences).
 
     const btnPrimary = 'rounded-lg bg-orange-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-orange-700 cursor-pointer';
     const btnOutline = 'rounded-lg border border-stone-300 bg-white px-4 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700 cursor-pointer';
@@ -123,7 +196,7 @@
                     <a href="/settings?section=notifications" aria-label="Notification settings" title="Notification settings" class="grid h-9 w-9 place-items-center rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 lg:hidden dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" /></svg>
                     </a>
-                    <button type="button" class="shrink-0 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700 cursor-pointer">Mark all as read</button>
+                    <button type="button" onclick={markAllRead} disabled={!unreadCount} class="shrink-0 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-stone-50 disabled:cursor-default disabled:opacity-50 dark:border-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700 cursor-pointer">Mark all as read</button>
                     </div>
                 </div>
 
@@ -136,13 +209,22 @@
                     {/each}
                 </div>
 
+                <div role="status" aria-live="polite">
+                    {#if undo}
+                        <div class="mb-3 flex items-center justify-between gap-3 rounded-lg bg-stone-900 px-4 py-2.5 text-sm text-white dark:bg-stone-100 dark:text-stone-900">
+                            <span>{undo.text}</span>
+                            <button type="button" onclick={undoLast} class="shrink-0 cursor-pointer font-semibold text-orange-300 hover:underline dark:text-orange-700">Undo</button>
+                        </div>
+                    {/if}
+                </div>
+
                 <div class="overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
                     {#each shownSections as s, si}
                         <h2 class="bg-stone-50 px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-stone-600 dark:bg-stone-900/50 dark:text-stone-400
                                    {si > 0 ? 'border-y border-stone-200 dark:border-stone-700' : 'border-b border-stone-200 dark:border-stone-700'}">{s.label}</h2>
 
                         <ul>
-                            {#each s.items as n, i}
+                            {#each s.items as n, i (n.id)}
                                 <li class="flex gap-4 px-5 py-4 {n.unread ? 'bg-orange-50 dark:bg-orange-950/20' : ''}
                                            {i > 0 ? 'border-t border-stone-200 dark:border-stone-700' : ''}">
 
@@ -170,18 +252,31 @@
                                         {#if n.actions}
                                             <div class="mt-2.5 flex flex-wrap gap-2">
                                                 {#each n.actions as a}
-                                                    <button type="button" class={a.primary ? btnPrimary : btnOutline}>{a.label}</button>
+                                                    <button type="button" onclick={() => act(n, a.do)} class={a.primary ? btnPrimary : btnOutline}>{a.label}</button>
                                                 {/each}
                                             </div>
                                         {/if}
-                                        {#if n.link}
-                                            <a href="#" class="{linkCls} mt-1 inline-block">{n.link}</a>
+                                        {#if n.result}
+                                            <p class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-emerald-700 dark:text-emerald-400">
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+                                                <span>{n.result.text}</span>
+                                                {#if n.result.href}<a href={n.result.href} class={linkCls}>{n.result.link}</a>{/if}
+                                            </p>
+                                        {/if}
+                                        {#if n.link && n.href}
+                                            <a href={n.href} onclick={() => (n.unread = false)} class="{linkCls} mt-1.5 inline-block">{n.link}</a>
                                         {/if}
                                     </div>
 
-                                    {#if n.unread}
-                                        <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-label="Unread"></span>
-                                    {/if}
+                                    <div class="flex shrink-0 flex-col items-center gap-2">
+                                        <button type="button" onclick={() => remove(n.id)} aria-label="Remove notification" title="Remove"
+                                            class="-mr-2 -mt-1 grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                        </button>
+                                        {#if n.unread}
+                                            <span class="h-2 w-2 rounded-full bg-orange-600" role="img" aria-label="Unread"></span>
+                                        {/if}
+                                    </div>
                                 </li>
                             {/each}
                         </ul>
@@ -194,7 +289,7 @@
             <!-- ============ Delivery preferences ============ -->
             <!-- A side panel from lg; below lg the list stays on its own and the switches live in Settings. -->
             <div class="hidden lg:sticky lg:top-4 lg:block">
-                <DeliveryPreferences bind:prefs />
+                <DeliveryPreferences />
             </div>
         </div>
     </div>

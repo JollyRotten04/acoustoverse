@@ -3,6 +3,12 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
+	import { provideNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
+	import { provideNotificationInbox } from '#lib/notificationInbox.svelte.js';
+
+	// Per-request/per-app state shared by pages (never a module-level variable; see the file).
+	provideNotificationPrefs();
+	provideNotificationInbox();
 
 	let { children }: LayoutProps = $props();
 
