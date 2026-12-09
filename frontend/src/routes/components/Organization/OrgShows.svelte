@@ -4,8 +4,8 @@
     let { shows = [] } = $props();
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-    <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Upcoming shows</h2>
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+    <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Upcoming shows</h2>
 
     {#if shows.length}
         <ul class="mt-4 space-y-3">
@@ -25,7 +25,7 @@
                             href={tickets}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
+                            class="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
                         >
                             Tickets
                             <svg class="inline h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>

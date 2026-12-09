@@ -5,6 +5,7 @@
         loadAccount, loadDraft, saveDraft, clearDraft, saveProfile,
         displayNameFromEmail, initials
     } from '#lib/profile';
+    import RequiredMark from '#lib/RequiredMark.svelte';
 
     // Place at: src/routes/onboarding/+page.svelte
     // Fully frontend: progress is saved to localStorage, email verification is simulated
@@ -300,15 +301,15 @@
     }
     const place = (p) => [p.city, p.country].filter(Boolean).join(', ');
 
-    const chip = 'cursor-pointer rounded-full border px-3 py-1 text-[13px] transition';
+    const chip = 'cursor-pointer rounded-full border px-3 py-1 text-xs transition';
     const chipOn = 'border-orange-300 bg-orange-50 font-medium text-orange-800 dark:border-orange-700 dark:bg-orange-950/40 dark:text-orange-200';
     const chipOff = 'border-stone-300 bg-white text-stone-800 hover:border-stone-400 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200';
-    const card = 'rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-800';
-    const input = 'w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-[#17161c] outline-none transition placeholder:text-stone-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:ring-orange-900';
-    const label = 'mb-1.5 block text-[13px] font-medium text-stone-700 dark:text-stone-300';
+    const card = 'rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900';
+    const input = 'w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:ring-orange-900';
+    const label = 'mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300';
 </script>
 
-<div class="min-h-screen bg-[#f6f4f0] font-[Inter,system-ui,sans-serif] text-[#17161c] antialiased dark:bg-stone-900 dark:text-stone-100">
+<div class="min-h-screen text-stone-900 dark:bg-stone-900 dark:text-stone-100">
     <!-- Header -->
     <header class="border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
         <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
@@ -320,10 +321,10 @@
                         <path d="M14 5.5a9 9 0 0 1 0 13" />
                     </svg>
                 </span>
-                <span class="font-[Space_Grotesk,sans-serif] text-base font-semibold tracking-tight">Acoustoverse</span>
+                <span class=" text-base font-semibold tracking-tight">Acoustoverse</span>
             </a>
             {#if !done}
-                <button type="button" onclick={skip} class="text-sm font-semibold text-orange-700 hover:underline dark:text-orange-400">Skip for now</button>
+                <button type="button" onclick={skip} class="text-sm font-semibold text-orange-700 hover:underline dark:text-orange-400 cursor-pointer">Skip for now</button>
             {/if}
         </div>
     </header>
@@ -332,7 +333,7 @@
         <!-- Stepper -->
         <ol class="hidden space-y-3 pt-1 md:block" aria-label="Setup progress">
             {#each steps as s}
-                <li class="flex items-center gap-3 text-[13px]" aria-current={s.n === stepperAt ? 'step' : undefined}>
+                <li class="flex items-center gap-3 text-xs" aria-current={s.n === stepperAt ? 'step' : undefined}>
                     {#if s.n < stepperAt}
                         <span class="grid h-6 w-6 place-items-center rounded-full bg-emerald-700 text-white">
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
@@ -359,14 +360,14 @@
                     </span>
                     <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Setup complete</p>
                 </div>
-                <h1 class="mt-3 font-[Space_Grotesk,sans-serif] text-2xl font-bold tracking-tight sm:text-3xl">
+                <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
                     You’re all set, {saved.name.split(' ')[0]}.
                 </h1>
                 <p class="mt-2 max-w-xl text-sm text-stone-600 dark:text-stone-400">
                     Your profile is ready. Here’s how it will look to people who can see it.
                 </p>
 
-                <div class="mt-5 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-700 dark:bg-stone-800">
+                <div class="mt-5 rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
                     <div class="flex items-start gap-3.5">
                         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange-700 text-sm font-bold text-white">{initials(saved.name)}</div>
                         <div class="min-w-0 flex-1">
@@ -377,7 +378,7 @@
                             {/if}
                         </div>
                         <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold
-                                     {saved.availability === 'Not available right now' ? 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-[#dff3ea] text-[#1c7a57]'}">
+                                     {saved.availability === 'Not available right now' ? 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-emerald-50 text-emerald-700'}">
                             {saved.availability}
                         </span>
                     </div>
@@ -396,14 +397,14 @@
 
                 <div class="mt-5 flex flex-wrap items-center gap-3">
                     <button type="button" onclick={() => goto('/dashboard')}
-                            class="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700">
+                            class="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 cursor-pointer">
                         Go to your feed
                     </button>
-                    <p class="text-[13px] text-stone-500 dark:text-stone-400">Representing a band, studio or venue? Create an organization from your profile menu.</p>
+                    <p class="text-xs text-stone-500 dark:text-stone-400">Representing a band, studio or venue? Create an organization from your profile menu.</p>
                 </div>
             {:else}
                 <p class="text-xs font-semibold text-orange-700 dark:text-orange-400">Step {step} of {TOTAL}</p>
-                <h1 class="mt-1.5 font-[Space_Grotesk,sans-serif] text-2xl font-bold tracking-tight sm:text-3xl">{copy[step].title}</h1>
+                <h1 class="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">{copy[step].title}</h1>
                 <p class="mt-2 max-w-xl text-sm text-stone-600 dark:text-stone-400">
                     {#if step === 1}
                         We sent a 6-digit code to <span class="font-semibold text-stone-800 dark:text-stone-200">{email || 'your email'}</span>. Enter it below to continue.
@@ -413,26 +414,29 @@
                 </p>
 
                 <div class="mt-5 space-y-3">
+                    <!-- Step 3 has no required fields -->
+                    <p class:hidden={step === 3} class="text-xs text-stone-500 dark:text-stone-400"><span class="font-semibold text-red-600 dark:text-red-400" aria-hidden="true">*</span> Required</p>
                     {#if step === 1}
                         <div class="{card} space-y-4">
-                            <div class="flex gap-2" role="group" aria-label="Verification code">
+                            <p id="code-label" class="text-xs font-semibold text-stone-700 dark:text-stone-300">Verification code<RequiredMark /></p>
+                            <div class="flex gap-2" role="group" aria-labelledby="code-label">
                                 {#each digits as d, i}
                                     <input bind:this={boxes[i]} type="text" inputmode="numeric" autocomplete={i === 0 ? 'one-time-code' : 'off'}
-                                           maxlength="1" value={d} aria-label="Digit {i + 1}"
+                                           maxlength="1" value={d} aria-label="Digit {i + 1}" aria-required="true"
                                            oninput={(e) => onDigit(i, e)} onkeydown={(e) => onDigitKey(i, e)} onpaste={onPaste}
-                                           class="h-12 w-11 rounded-lg border border-stone-300 bg-white text-center text-lg font-semibold text-[#17161c] outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:ring-orange-900" />
+                                           class="h-12 w-11 rounded-lg border border-stone-300 bg-white text-center text-lg font-semibold text-stone-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:ring-orange-900" />
                                 {/each}
                             </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                                 {#if resendIn > 0}
                                     <span class="text-stone-500 dark:text-stone-400">Resend code in {resendIn}s</span>
                                 {:else}
-                                    <button type="button" onclick={resend} class="font-semibold text-orange-700 hover:underline dark:text-orange-400">Resend code</button>
+                                    <button type="button" onclick={resend} class="font-semibold text-orange-700 hover:underline dark:text-orange-400 cursor-pointer">Resend code</button>
                                 {/if}
-                                <a href="/auth?mode=signup" class="font-semibold text-orange-700 hover:underline dark:text-orange-400">Wrong email?</a>
+                                <a href="/auth?mode=signup" class="font-semibold text-orange-700 hover:underline dark:text-orange-400 cursor-pointer">Wrong email?</a>
                             </div>
                             {#if resendMsg}
-                                <p class="text-[13px] text-emerald-700 dark:text-emerald-400" role="status">{resendMsg}</p>
+                                <p class="text-xs text-emerald-700 dark:text-emerald-400" role="status">{resendMsg}</p>
                             {/if}
                             <p class="text-xs text-stone-500 dark:text-stone-400">Demo mode: any 6-digit code works.</p>
                         </div>
@@ -440,6 +444,7 @@
                     {:else if step === 2}
                         <!-- Role picker -->
                         <div class="{card} space-y-4">
+                            <p class="text-sm font-semibold">Your roles<RequiredMark /> <span class="font-normal text-xs text-stone-500 dark:text-stone-400">· pick at least one</span></p>
                             {#each roleGroups as g}
                                 <div>
                                     <p class="mb-2 text-xs font-semibold text-stone-700 dark:text-stone-300">{g.label}</p>
@@ -481,10 +486,10 @@
                         {#if selectedRoles.length}
                             <fieldset class={card}>
                                 <div class="flex items-center justify-between">
-                                    <legend class="font-[Space_Grotesk,sans-serif] text-base font-semibold">Your primary role</legend>
+                                    <legend class="text-base font-semibold">Your primary role<RequiredMark /></legend>
                                     <span class="text-xs text-stone-500">{selectedRoles.length} selected</span>
                                 </div>
-                                <p class="mt-1.5 text-[13px] text-stone-500 dark:text-stone-400">Shown first on your profile and in search results.</p>
+                                <p class="mt-1.5 text-xs text-stone-500 dark:text-stone-400">Shown first on your profile and in search results.</p>
                                 <div class="mt-3 flex flex-wrap gap-2">
                                     {#each selectedRoles as r}
                                         <label class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition
@@ -497,7 +502,7 @@
                             </fieldset>
                         {/if}
 
-                        <div class="flex items-start gap-3 rounded-2xl border border-stone-200 bg-[#fbf9f4] px-4 py-3 text-[13px] text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                        <div class="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
                             <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-orange-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
                             <p>Representing a band, studio, label or venue? Finish your personal profile first, then create an organization from your profile menu.</p>
                         </div>
@@ -553,7 +558,7 @@
                             </div>
 
                             <fieldset>
-                                <legend class={label}>How do you work?</legend>
+                                <legend class={label}>How do you work?<RequiredMark /></legend>
                                 <div class="flex flex-wrap gap-2">
                                     {#each workModes as m}
                                         <button type="button" aria-pressed={workMode === m} onclick={() => (workMode = m)}
@@ -564,8 +569,8 @@
                         </div>
 
                         <fieldset class={card}>
-                            <legend class="font-[Space_Grotesk,sans-serif] text-base font-semibold">Availability</legend>
-                            <p class="mt-1 text-[13px] text-stone-500 dark:text-stone-400">Shown as a badge on your profile.</p>
+                            <legend class="text-base font-semibold">Availability<RequiredMark /></legend>
+                            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">Shown as a badge on your profile.</p>
                             <div class="mt-3 grid gap-2 sm:grid-cols-2">
                                 {#each availabilityOptions as a}
                                     <label class="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition
@@ -579,14 +584,14 @@
 
                     {:else if step === 5}
                         <fieldset class="space-y-2.5">
-                            <legend class="sr-only">Profile visibility</legend>
+                            <legend class="mb-1 text-sm font-semibold">Profile visibility<RequiredMark /></legend>
                             {#each visibilityOptions as v}
-                                <label class="flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition
                                               {visibility === v.value ? 'border-orange-400 bg-orange-50 dark:border-orange-700 dark:bg-orange-950/40' : 'border-stone-200 bg-white hover:border-stone-300 dark:border-stone-700 dark:bg-stone-800'}">
                                     <input type="radio" name="visibility" value={v.value} bind:group={visibility} class="mt-0.5 h-4 w-4 accent-orange-600" />
                                     <span>
                                         <span class="block text-sm font-semibold">{v.title}</span>
-                                        <span class="mt-0.5 block text-[13px] text-stone-600 dark:text-stone-400">{v.body}</span>
+                                        <span class="mt-0.5 block text-xs text-stone-600 dark:text-stone-400">{v.body}</span>
                                     </span>
                                 </label>
                             {/each}
@@ -594,19 +599,19 @@
                     {/if}
 
                     {#if error}
-                        <p class="rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">{error}</p>
+                        <p class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">{error}</p>
                     {/if}
 
                     <!-- Actions -->
                     <div class="flex items-center justify-between pt-1">
                         {#if step > 2}
                             <button type="button" onclick={back}
-                                    class="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700">Back</button>
+                                    class="cursor-pointer rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700">Back</button>
                         {:else}
                             <span></span>
                         {/if}
                         <button type="button" onclick={next} disabled={!canContinue || saving || verifying}
-                                class="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50">
+                                class="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
                             {#if saving}
                                 Saving…
                             {:else if verifying}

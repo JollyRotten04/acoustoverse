@@ -5,9 +5,9 @@
     } = $props();
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Discography</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Discography</h2>
         {#if seeAllHref}
             <a href={seeAllHref} class="text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">See all</a>
         {/if}

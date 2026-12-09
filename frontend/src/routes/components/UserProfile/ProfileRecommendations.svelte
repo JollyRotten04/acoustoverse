@@ -7,9 +7,9 @@
     } = $props();
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Recommendations</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Recommendations</h2>
         {#if isOwner}
             <button
                 type="button"
@@ -48,10 +48,10 @@
 
     {#if endorsements.length}
         <div class="mt-4 flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">Endorsed for</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Endorsed for</span>
             <ul class="flex flex-wrap gap-1.5">
                 {#each endorsements as e}
-                    <li class="rounded-full bg-stone-200/70 px-3 py-1 text-[13px] text-stone-800 dark:bg-stone-800 dark:text-stone-200">{e.skill} · {e.count}</li>
+                    <li class="rounded-full bg-stone-200/70 px-3 py-1 text-xs text-stone-800 dark:bg-stone-800 dark:text-stone-200">{e.skill} · {e.count}</li>
                 {/each}
             </ul>
         </div>

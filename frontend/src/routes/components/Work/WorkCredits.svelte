@@ -11,16 +11,16 @@
     };
 </script>
 
-<section class="rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Credits</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Credits</h2>
         <p class="text-xs text-stone-500 dark:text-stone-400">{credits.length} contributors · {confirmed} confirmed</p>
     </div>
 
     <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[520px] text-left text-sm">
             <thead>
-                <tr class="border-b border-stone-200 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                <tr class="border-b border-stone-200 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:text-stone-400">
                     <th scope="col" class="px-3 py-3 font-semibold">Contributor</th>
                     <th scope="col" class="px-3 py-3 font-semibold">Role(s)</th>
                     <th scope="col" class="px-3 py-3 font-semibold">Status</th>

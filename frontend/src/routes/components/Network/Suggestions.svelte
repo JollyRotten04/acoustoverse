@@ -18,13 +18,13 @@
     }
 
     const outline =
-        'h-10 cursor-pointer rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800';
-    const primary = 'h-10 cursor-pointer rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700';
+        'h-9 cursor-pointer rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800';
+    const primary = 'h-9 cursor-pointer rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700';
 </script>
 
 <section id="suggestions" class="w-full scroll-mt-4">
     <div class="flex items-baseline justify-between gap-3">
-        <h2 class="text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-100">{title}</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">{title}</h2>
         {#if seeAllHref}
             <a href={seeAllHref} class="text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">See all</a>
         {/if}
@@ -33,7 +33,7 @@
     <ul class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {#each shown as person (person.id)}
             {@const s = actions[person.id] ?? {}}
-            <li class="flex flex-col items-center rounded-2xl border border-stone-200 bg-white p-5 text-center dark:border-stone-800 dark:bg-stone-900">
+            <li class="flex flex-col items-center rounded-xl border border-stone-200 bg-white p-4 text-center dark:border-stone-800 dark:bg-stone-900">
                 <span class="flex h-16 w-16 items-center justify-center text-xl font-bold text-white {person.kind === 'organization' ? 'rounded-xl' : 'rounded-full'} {person.color}" aria-hidden="true">{person.initials}</span>
                 {#if person.href}
                     <a href={person.href} class="mt-3 text-sm font-semibold text-stone-900 hover:underline dark:text-stone-100">{person.name}</a>

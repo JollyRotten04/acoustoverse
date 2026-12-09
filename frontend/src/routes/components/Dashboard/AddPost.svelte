@@ -1,4 +1,5 @@
 <script>
+    import RequiredMark from '#lib/RequiredMark.svelte';
     // Identity and audience are chosen in the "Post settings" dialog. They are
     // only a request: the API must check the user may post as the chosen
     // identity (e.g. is an admin of that organization) and must enforce the
@@ -44,6 +45,63 @@
     let audienceId = $state(defaultAudience);
     /** @type {File | null} */
     let image = $state(null);
+    /** @type {File | null} */
+    let audio = $state(null);
+    let mediaError = $state('');
+
+    // Client-side checks are for quick feedback only; the server must re-check type and size
+    // (by content, not the file name) and scan uploads before anyone else can see them.
+    const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/flac', 'audio/x-flac', 'audio/aac', 'audio/mp4', 'audio/x-m4a'];
+    const MAX_IMAGE = 10 * 1024 * 1024;
+    const MAX_AUDIO = 50 * 1024 * 1024;
+
+    // Local preview URLs, released when the file changes or the composer goes away.
+    let imageUrl = $state('');
+    let audioUrl = $state('');
+    $effect(() => {
+        if (!image) return;
+        const url = URL.createObjectURL(image);
+        imageUrl = url;
+        return () => { URL.revokeObjectURL(url); imageUrl = ''; };
+    });
+    $effect(() => {
+        if (!audio) return;
+        const url = URL.createObjectURL(audio);
+        audioUrl = url;
+        return () => { URL.revokeObjectURL(url); audioUrl = ''; };
+    });
+
+    /** @param {number} bytes */
+    const size = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+    /** @param {Event & { currentTarget: HTMLInputElement }} e */
+    function pickImage(e) {
+        const file = e.currentTarget.files?.[0] ?? null;
+        mediaError = '';
+        if (!file) return;
+        if (!IMAGE_TYPES.includes(file.type)) mediaError = 'Images must be JPG, PNG, WebP or GIF.';
+        else if (file.size > MAX_IMAGE) mediaError = 'Images can be up to 10 MB.';
+        else image = file;
+        e.currentTarget.value = '';
+    }
+
+    /** @param {Event & { currentTarget: HTMLInputElement }} e */
+    function pickAudio(e) {
+        const file = e.currentTarget.files?.[0] ?? null;
+        mediaError = '';
+        if (!file) return;
+        if (!AUDIO_TYPES.includes(file.type)) mediaError = 'Audio must be MP3, WAV, OGG, FLAC, AAC or M4A.';
+        else if (file.size > MAX_AUDIO) mediaError = 'Audio can be up to 50 MB.';
+        else audio = file;
+        e.currentTarget.value = '';
+    }
+
+    function removeAudio() {
+        audio = null;
+    }
+    /** @type {HTMLInputElement} */
+    let audioInput;
     let link = $state('');
     let work = $state('');
     let open = $state({ link: false, work: false });
@@ -54,7 +112,7 @@
     let audiences = $derived(audiencesFor(identity.kind));
     let audience = $derived(audiences.find((a) => a.id === audienceId) ?? audiences[0]);
 
-    let canPost = $derived(Boolean(text.trim() || image || link.trim() || work.trim()));
+    let canPost = $derived(Boolean(text.trim() || image || audio || link.trim() || work.trim()));
 
     // Dialog draft: edits only apply on "Done".
     /** @type {HTMLDialogElement} */
@@ -95,7 +153,6 @@
 
     function removeImage() {
         image = null;
-        fileInput.value = '';
     }
 
     /** @param {SubmitEvent} event */
@@ -103,13 +160,15 @@
         event.preventDefault();
         if (!canPost) return;
 
-        onpost({ text: text.trim(), postAs: identity.name, audience: audience.id, image, link: link.trim(), work: work.trim() });
+        onpost({ text: text.trim(), postAs: identity.name, audience: audience.id, image, audio, link: link.trim(), work: work.trim() });
 
         text = '';
         link = '';
         work = '';
         open = { link: false, work: false };
         removeImage();
+        removeAudio();
+        mediaError = '';
     }
 
     const field =
@@ -173,11 +232,33 @@
         class="mt-3 w-full resize-y px-3 py-2.5 {field}"
     ></textarea>
 
-    {#if image}
-        <p class="mt-2 flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
-            <span class="truncate">{image.name}</span>
-            <button type="button" class="cursor-pointer font-medium text-orange-700 dark:text-orange-400" onclick={removeImage}>Remove</button>
-        </p>
+    {#if image && imageUrl}
+        <div class="relative mt-2 overflow-hidden rounded-lg border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
+            <img src={imageUrl} alt="Preview of the image you're attaching" class="max-h-80 w-full object-contain" />
+            <button type="button" onclick={removeImage} aria-label="Remove image" title="Remove image" class="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-stone-900/70 text-white hover:bg-stone-900">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+            <p class="truncate border-t border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">{image.name} · {size(image.size)}</p>
+        </div>
+    {/if}
+
+    {#if audio && audioUrl}
+        <div class="mt-2 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-600 text-white" aria-hidden="true">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-stone-900 dark:text-stone-100">{audio.name}</p>
+                <audio controls preload="metadata" src={audioUrl} class="mt-1 h-8 w-full" aria-label="Preview of {audio.name}"></audio>
+            </div>
+            <button type="button" onclick={removeAudio} aria-label="Remove audio" title="Remove audio" class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-stone-500 hover:bg-stone-200 dark:text-stone-400 dark:hover:bg-stone-700">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+    {/if}
+
+    {#if mediaError}
+        <p class="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">{mediaError}</p>
     {/if}
 
     {#if open.link}
@@ -196,6 +277,12 @@
             </svg>
             Image
         </button>
+        <button type="button" class={action} onclick={() => audioInput.click()}>
+            <svg class="h-4 w-4 text-violet-700 dark:text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2" />
+            </svg>
+            Audio
+        </button>
         <button type="button" class={action} aria-expanded={open.link} onclick={() => toggle('link')}>
             <svg class="h-4 w-4 text-orange-700 dark:text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M10 17H7A5 5 0 017 7h3M14 7h3a5 5 0 010 10h-3M8 12h8" />
@@ -211,14 +298,21 @@
         <input
             bind:this={fileInput}
             type="file"
-            accept="image/*"
+            accept={IMAGE_TYPES.join(',')}
             class="hidden"
-            onchange={(e) => (image = e.currentTarget.files?.[0] ?? null)}
+            onchange={pickImage}
+        />
+        <input
+            bind:this={audioInput}
+            type="file"
+            accept={AUDIO_TYPES.join(',')}
+            class="hidden"
+            onchange={pickAudio}
         />
         <button
             type="submit"
             disabled={!canPost}
-            class="ml-auto h-10 cursor-pointer rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="ml-auto h-9 cursor-pointer rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
             Post
         </button>
@@ -242,7 +336,7 @@
         <div class="max-h-[70vh] space-y-5 overflow-y-auto px-5 py-4">
             {#if options.length > 1}
                 <fieldset>
-                    <legend class="text-sm font-semibold">Post as</legend>
+                    <legend class="text-sm font-semibold">Post as<RequiredMark /></legend>
                     <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">Choose whether this post comes from you or a page you manage.</p>
                     <div class="mt-2 space-y-1">
                         {#each options as option (option.id)}
@@ -260,7 +354,7 @@
             {/if}
 
             <fieldset>
-                <legend class="text-sm font-semibold">Who can see your post?</legend>
+                <legend class="text-sm font-semibold">Who can see your post?<RequiredMark /></legend>
                 <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">Your post will show up in Feed, on your profile and in search results.</p>
                 <div class="mt-2 space-y-1">
                     {#each draftAudiences as option (option.id)}

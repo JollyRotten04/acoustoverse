@@ -29,13 +29,13 @@
     }
 </script>
 
-<div class="box-border flex h-fit flex-col rounded-lg border border-stone-200 bg-white p-3 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+<div class="box-border flex h-fit flex-col overflow-hidden rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
 
     <div class="flex justify-between">
 
         <h2 class="mb-2 text-sm font-semibold text-stone-900 dark:text-stone-100">People You May Know</h2>
 
-        <a href="/network?view=suggestions" class="text-xs font-bold text-orange-700 hover:underline dark:text-orange-400">See all</a>
+        <a href="/network?view=suggestions" class="text-xs font-medium text-orange-700 hover:underline dark:text-orange-400">See all</a>
     </div>
 
     {#if visible.length === 0}

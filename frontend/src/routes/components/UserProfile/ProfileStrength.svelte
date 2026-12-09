@@ -7,8 +7,8 @@
     let value = $derived(Math.min(100, Math.max(0, Number(percent) || 0)));
 </script>
 
-<section class="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-    <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Profile strength</h2>
+<section class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+    <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Profile strength</h2>
     <div
         role="progressbar"
         aria-label="Profile strength"

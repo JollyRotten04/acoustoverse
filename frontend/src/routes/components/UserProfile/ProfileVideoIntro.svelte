@@ -106,8 +106,8 @@
 </script>
 
 {#if src || isOwner}
-    <section class="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Video introduction</h2>
+    <section class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+        <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Video introduction</h2>
 
         {#if src}
             <!-- svelte-ignore a11y_media_has_caption -->

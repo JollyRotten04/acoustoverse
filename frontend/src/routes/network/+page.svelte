@@ -36,7 +36,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row lg:items-start">
+        <div class="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:gap-8 lg:items-start">
 
             <div class="w-full shrink-0 lg:sticky lg:top-0 lg:w-64">
                 <NetworkNav {items} active={data.view} />
@@ -55,8 +55,8 @@
                 {:else if data.view === 'suggestions'}
                     <Suggestions title="People you may know" suggestions={data.suggestions} />
                 {:else}
-                    <section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-                        <h1 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">{title}</h1>
+                    <section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+                        <h1 class="text-base font-semibold text-stone-900 dark:text-stone-100">{title}</h1>
                         {#if lists[data.view]?.length}
                             <ul class="mt-2 divide-y divide-stone-200 dark:divide-stone-800">
                                 {#each lists[data.view] as person (person.id)}

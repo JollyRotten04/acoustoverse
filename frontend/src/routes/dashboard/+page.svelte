@@ -5,6 +5,7 @@
     import DashboardProfileContainer from '../components/Dashboard/DashboardProfileContainer.svelte';
     import DashboardQuickLinks from '../components/Dashboard/DashboardQuickLinks.svelte';
     import YourCommunities from '../components/Dashboard/YourCommunities.svelte';
+    import { communities, communityHref } from '#lib/communities.js';
     import PeopleYouMayKnow from '../components/Dashboard/PeopleYouMayKnow.svelte';
     import OpportunitiesForYou from '../components/Dashboard/OpportunitiesForYou.svelte';
     import UpcomingEvents from '../components/Dashboard/UpcomingEvents.svelte';
@@ -24,10 +25,9 @@
             { label: 'Profile views (7d)', value: '128' },
             { label: 'Connections', value: '342' }
         ],
-        communities: [
-            { name: 'Session Players Guild', initials: 'SP', color: 'bg-teal-700', href: '/communities/session-players-guild' },
-            { name: 'Mix & Master Clinic', initials: 'MX', color: 'bg-blue-800', href: '/communities/mix-and-master-clinic' }
-        ],
+        communities: communities
+            .filter((c) => c.joined)
+            .map((c) => ({ name: c.name, initials: c.initials, color: c.dashboardColor, href: communityHref(c.slug) })),
         posts: [
             {
                 id: 1,
@@ -43,6 +43,10 @@
                 reactions: 48,
                 reacted: false,
                 comments: 6,
+                commentList: [
+                    { id: 1, author: 'Bruno Faria', initials: 'BF', color: 'bg-amber-800', role: 'Session drummer', href: '/profile/bruno-faria', time: '1h', text: 'Booked us in for the second week. The new room sounds huge.' },
+                    { id: 2, author: 'Sam Brennan', initials: 'SB', color: 'bg-stone-700', role: 'Mixing engineer', href: '/profile/sam-brennan', time: '40m', text: 'Any plans for evening slots?' }
+                ],
                 actions: ['react', 'comment', 'share'],
                 bookmarkable: true,
                 bookmarked: false,
@@ -62,6 +66,9 @@
                 reactions: 112,
                 reacted: true,
                 comments: 21,
+                commentList: [
+                    { id: 1, author: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', role: 'Session violinist', href: '/profile/ana-lima', time: '4h', text: 'That string arrangement in the bridge — so good to hear it finished.' }
+                ],
                 actions: ['react', 'comment', 'repost'],
                 bookmarkable: false,
                 bookmarked: false,
@@ -72,7 +79,7 @@
                 author: { name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', headline: 'Session violinist' },
                 time: '1d',
                 audience: null,
-                community: { name: 'Session Players Guild', initials: 'SP', color: 'bg-teal-700', visibility: 'Private community' },
+                community: { name: 'Session Players Guild', initials: 'SP', color: 'bg-teal-700', visibility: 'Private community', href: communityHref('session-players-guild') },
                 tag: 'Discussion',
                 title: 'How are you quoting remote string sessions in 2027?',
                 body: 'Per track, per hour, or per finished stem? Curious how others handle revisions and usage terms.',
@@ -89,8 +96,65 @@
         ]
     };
 
+    // The feed. New posts go to the top straight away; the real API must save the post,
+    // check the user may post as the chosen identity, and enforce its audience.
+    /** @type {any[]} */
+    let posts = $state(data.posts);
+
+    const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const MAX_IMAGE = 10 * 1024 * 1024;
+
+    /** @type {Record<string, string>} */
+    const audienceLabels = { public: 'Public', connections: 'Connections', followers: 'Followers', 'only-me': 'Only me' };
+
+    /** Pages the user can post as (sample). */
+    /** @type {Record<string, any>} */
+    const pages = {
+        'The Velvet Static': { initials: 'VS', color: 'bg-purple-700', badge: 'Organization', headline: 'Band', href: '/organizations/the-velvet-static' }
+    };
+
+    /** @param {{ text: string, postAs: string, audience: string, image: File | null, audio: File | null, link: string, work: string }} post */
     function createPost(post) {
-        console.log(post); // replace with your API call
+        const asPage = pages[post.postAs];
+        const author = asPage
+            ? { name: post.postAs, ...asPage, headline: `${asPage.headline} · posted by ${data.user.name}` }
+            : { name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', headline: data.user.headline, href: '/profile' };
+
+        // Preview the picked image locally; only real image types under the size limit.
+        const image =
+            post.image && IMAGE_TYPES.includes(post.image.type) && post.image.size <= MAX_IMAGE
+                ? { src: URL.createObjectURL(post.image), alt: `Image shared by ${author.name}` }
+                : null;
+
+        const audio = post.audio && post.audio.type.startsWith('audio/') && post.audio.size <= 50 * 1024 * 1024
+            ? { src: URL.createObjectURL(post.audio), name: post.audio.name }
+            : null;
+
+        posts = [
+            {
+                id: Date.now(),
+                author,
+                time: 'Just now',
+                audience: audienceLabels[post.audience] ?? 'Public',
+                community: null,
+                tag: '',
+                title: '',
+                body: post.text.slice(0, 3000),
+                link: post.link,
+                image,
+                audio,
+                work: post.work ? { title: post.work.slice(0, 120), meta: 'Creative work', links: '', href: null } : null,
+                reactions: 0,
+                reacted: false,
+                comments: 0,
+                commentList: [],
+                actions: ['react', 'comment', 'share'],
+                bookmarkable: true,
+                bookmarked: false,
+                featuredComment: null
+            },
+            ...posts
+        ];
     }
 </script>
 
@@ -123,8 +187,8 @@
                 onpost={createPost}
             />
 
-            {#each data.posts as post (post.id)}
-                <PostCard {post} />
+            {#each posts as post (post.id)}
+                <PostCard {post} viewer={{ name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', role: data.user.headline.split(' · ')[0], href: '/profile' }} />
             {/each}
         </div>
 

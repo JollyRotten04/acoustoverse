@@ -1,6 +1,7 @@
 <script>
     import '../layout.css';
     import Header from '../components/Header.svelte';
+    import DeliveryPreferences from '../components/Notifications/DeliveryPreferences.svelte';
 
     // Hardcoded for now. Replace with real data (e.g. from +page.server.js) later.
     const filters = ['All', 'Network', 'Mentions & comments', 'Credits', 'Organizations', 'Opportunities'];
@@ -45,7 +46,7 @@
                     link: 'Review invitation'
                 },
                 {
-                    unread: false, avatar: { type: 'icon', icon: briefcase, color: 'bg-amber-400 text-[#17161c]' },
+                    unread: false, avatar: { type: 'icon', icon: briefcase, color: 'bg-amber-400 text-stone-900' },
                     text: [['New opportunity matching '], ['Session guitarist · Remote', 1], [': “Session guitar — indie folk EP”.']],
                     meta: '2 days ago · Opportunities'
                 },
@@ -66,14 +67,13 @@
         { label: 'Opportunity matches', value: 'Weekly digest', on: true }
     ]);
 
-    const btnPrimary = 'rounded-lg bg-orange-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-orange-700';
-    const btnOutline = 'rounded-lg border border-stone-300 bg-white px-4 py-1.5 text-sm font-semibold text-[#17161c] transition hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700';
-    const linkCls = 'text-[13px] font-semibold text-orange-700 hover:underline dark:text-orange-400';
+    const btnPrimary = 'rounded-lg bg-orange-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-orange-700 cursor-pointer';
+    const btnOutline = 'rounded-lg border border-stone-300 bg-white px-4 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700 cursor-pointer';
+    const linkCls = 'text-xs font-semibold text-orange-700 hover:underline dark:text-orange-400';
 </script>
 
-<svelte:head><title>Notifications · Acoustoverse</title></svelte:head>
 
-<div class="box-border flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#f6f4f0] font-[Inter,system-ui,sans-serif] text-[#17161c] dark:bg-stone-900 dark:text-stone-100">
+<div class="box-border flex h-full min-h-0 w-full flex-col overflow-hidden text-stone-900 dark:bg-stone-900 dark:text-stone-100">
 
     <div class="shrink-0">
         <Header />
@@ -85,7 +85,7 @@
             <!-- ============ Notifications list ============ -->
             <main class="min-w-0">
                 <div class="mb-4 flex items-center justify-between gap-3">
-                    <h1 class="font-[Space_Grotesk,sans-serif] text-3xl font-bold tracking-tight">Notifications</h1>
+                    <h1 class=" text-3xl font-bold tracking-tight">Notifications</h1>
                     <button type="button" class="shrink-0 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700 cursor-pointer">Mark all as read</button>
                 </div>
 
@@ -94,16 +94,16 @@
                         <button type="button" role="tab" aria-selected={f === activeFilter}
                                 class="shrink-0 rounded-full border px-4 py-1.5 text-sm font-semibold transition cursor-pointer
                                        {f === activeFilter
-                                           ? 'border-[#17161c] bg-[#17161c] text-white dark:border-white dark:bg-white dark:text-[#17161c]'
-                                           : 'border-stone-300 bg-white text-[#17161c] hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700'}">
+                                           ? 'border-stone-900 bg-stone-900 text-white dark:border-white dark:bg-white dark:text-stone-900'
+                                           : 'border-stone-300 bg-white text-stone-900 hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700'}">
                             {f}
                         </button>
                     {/each}
                 </div>
 
-                <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-700 dark:bg-stone-800">
+                <div class="overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
                     {#each sections as s, si}
-                        <h2 class="bg-[#faf9f7] px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-stone-600 dark:bg-stone-900/50 dark:text-stone-400
+                        <h2 class="bg-stone-50 px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-stone-600 dark:bg-stone-900/50 dark:text-stone-400
                                    {si > 0 ? 'border-y border-stone-200 dark:border-stone-700' : 'border-b border-stone-200 dark:border-stone-700'}">{s.label}</h2>
 
                         <ul>
@@ -129,8 +129,8 @@
 
                                     <!-- Body -->
                                     <div class="min-w-0 flex-1">
-                                        <p class="text-[15px] leading-snug">{#each n.text as [seg, bold]}{#if bold}<strong class="font-bold">{seg}</strong>{:else}{seg}{/if}{/each}</p>
-                                        <p class="mt-0.5 text-[13px] text-stone-500 dark:text-stone-400">{n.meta}</p>
+                                        <p class="text-sm leading-snug">{#each n.text as [seg, bold]}{#if bold}<strong class="font-bold">{seg}</strong>{:else}{seg}{/if}{/each}</p>
+                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{n.meta}</p>
 
                                         {#if n.actions}
                                             <div class="mt-2.5 flex flex-wrap gap-2">
@@ -155,28 +155,7 @@
             </main>
 
             <!-- ============ Delivery preferences ============ -->
-            <aside class="h-fit rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-700 dark:bg-stone-800" aria-label="Delivery preferences">
-                <h2 class="mb-4 font-[Space_Grotesk,sans-serif] text-base font-semibold">Delivery preferences</h2>
-
-                <ul class="space-y-4">
-                    {#each prefs as p}
-                        <li class="flex items-center justify-between gap-3">
-                            <span class="text-sm leading-snug">{p.label}</span>
-                            <span class="flex shrink-0 items-center gap-2">
-                                <span class="max-w-[64px] text-right text-xs leading-tight text-stone-500 dark:text-stone-400">{p.value}</span>
-                                <button type="button" role="switch" aria-checked={p.on} aria-label="{p.label}: {p.value}"
-                                        onclick={() => (p.on = !p.on)}
-                                        class="relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600
-                                               {p.on ? 'bg-orange-600' : 'bg-stone-300 dark:bg-stone-600'}">
-                                    <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform {p.on ? 'translate-x-5' : ''}"></span>
-                                </button>
-                            </span>
-                        </li>
-                    {/each}
-                </ul>
-
-                <a href="/settings/notifications" class="{linkCls} mt-4 inline-block">All notification settings</a>
-            </aside>
+            <DeliveryPreferences bind:prefs />
         </div>
     </div>
 </div>

@@ -45,7 +45,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:items-start">
+        <div class="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:gap-8 lg:items-start">
 
             <!-- Main column -->
             <div class="flex min-w-0 flex-1 flex-col gap-4">
@@ -73,8 +73,8 @@
                 {/if}
 
                 {#if tab === 'Posts'}
-                    <section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-                        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Posts</h2>
+                    <section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+                        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Posts</h2>
                         <p class="mt-4 rounded-lg bg-stone-100 px-4 py-6 text-center text-sm text-stone-500 dark:bg-stone-800 dark:text-stone-400">No posts yet.</p>
                     </section>
                 {/if}

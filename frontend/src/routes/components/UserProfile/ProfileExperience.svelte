@@ -6,9 +6,9 @@
     } = $props();
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex items-center justify-between gap-4">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Experience</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Experience</h2>
         {#if isOwner}
             <button type="button" onclick={onadd} aria-label="Add experience" class="cursor-pointer rounded-lg p-2 text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">

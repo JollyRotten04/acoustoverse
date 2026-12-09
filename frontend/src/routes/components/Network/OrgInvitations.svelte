@@ -9,8 +9,8 @@
 </script>
 
 {#if invitations.length}
-    <section class="w-full rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Organization invitations</h2>
+    <section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+        <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Organization invitations</h2>
         <ul class="mt-3 space-y-3">
             {#each invitations as invite (invite.id)}
                 <li class="flex flex-wrap items-center gap-4 sm:flex-nowrap">

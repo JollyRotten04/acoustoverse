@@ -15,9 +15,9 @@
     const fmt = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 </script>
 
-<section class="rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Listen</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Listen</h2>
         <p class="text-xs text-stone-500 dark:text-stone-400">
             Embedded from {player.source}{#if player.synced} · metadata synced {player.synced}{/if}
         </p>
@@ -37,7 +37,7 @@
             {/if}
         </button>
 
-        <div class="flex h-10 min-w-0 flex-1 items-center gap-1" aria-hidden="true">
+        <div class="flex h-9 min-w-0 flex-1 items-center gap-1" aria-hidden="true">
             {#each bars as height, i}
                 <span
                     class="flex-1 rounded-sm {i / bars.length < progress ? 'bg-orange-300' : 'bg-stone-600'}"

@@ -1,10 +1,13 @@
 <script>
+    import { recommendedOpportunities, opportunityHref } from '#lib/opportunities.js';
+
     let {
-        opportunities = [
-            { title: 'Bassist — band recruitment', org: 'The Velvet Static', location: 'Lisbon / Remote', href: '/opportunities/bassist-band-recruitment' },
-            { title: 'Assistant engineer (part-time)', org: 'Northlight Studio', location: 'Manchester', href: '/opportunities/assistant-engineer' },
-            { title: 'Session guitar — indie folk EP', org: 'Freelance', location: 'Remote', href: '/opportunities/session-guitar-indie-folk-ep' }
-        ],
+        opportunities = recommendedOpportunities.map((o) => ({
+            title: o.title,
+            org: o.publisher,
+            location: o.place,
+            href: opportunityHref(o.slug)
+        })),
         moreHref = '/opportunities'
     } = $props();
 </script>
@@ -12,7 +15,7 @@
 <section class="overflow-hidden rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
     <div class="mb-2 flex items-baseline justify-between gap-2">
         <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Opportunities for you</h2>
-        <a href={moreHref} class="text-xs font-medium text-blue-500 hover:underline dark:text-orange-400">More</a>
+        <a href={moreHref} class="text-xs font-medium text-orange-700 hover:underline dark:text-orange-400">More</a>
     </div>
 
     <ul class="flex flex-col">

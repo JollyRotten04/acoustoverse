@@ -12,11 +12,11 @@
     let youtube = $derived(safeExternalUrl(work.listen?.youtube));
 
     const outline =
-        'inline-flex h-10 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800';
+        'inline-flex h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800';
     const tag = 'rounded-full px-3 py-1 text-xs font-medium';
 </script>
 
-<section class="flex flex-col gap-6 rounded-2xl border border-stone-200 bg-white p-6 sm:flex-row dark:border-stone-800 dark:bg-stone-900">
+<section class="flex flex-col gap-6 rounded-xl border border-stone-200 bg-white p-4 sm:flex-row dark:border-stone-800 dark:bg-stone-900">
     <!-- Cover -->
     <div class="relative aspect-square w-full max-w-60 shrink-0 overflow-hidden rounded-xl {work.coverColor}">
         {#if work.cover}
@@ -40,7 +40,7 @@
             <li class="{tag} bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{work.visibility}</li>
         </ul>
 
-        <h1 class="mt-3 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl dark:text-stone-100">{work.title}</h1>
+        <h1 class="mt-3 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">{work.title}</h1>
         <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">Released {work.released} · {work.genres.join(' / ')}</p>
 
         <div class="mt-3 flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
@@ -52,7 +52,7 @@
         </div>
 
         <div class="mt-5 flex flex-wrap gap-2">
-            <button type="button" onclick={onplay} class="inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">
+            <button type="button" onclick={onplay} class="inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">
                 {#if playing}
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
                     Pause preview

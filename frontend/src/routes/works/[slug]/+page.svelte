@@ -29,7 +29,7 @@
                 </ol>
             </nav>
 
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
+            <div class="flex flex-col gap-4 lg:flex-row lg:gap-8 lg:items-start">
                 <!-- Main column -->
                 <div class="flex min-w-0 flex-1 flex-col gap-4">
                     <WorkHero {work} {playing} bind:saved onplay={() => (playing = !playing)} />
@@ -37,9 +37,9 @@
                     <WorkCredits credits={work.credits} />
 
                     {#if work.about}
-                        <section class="rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-                            <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">About this work</h2>
-                            <p class="mt-3 text-base leading-relaxed text-stone-900 dark:text-stone-100">{work.about}</p>
+                        <section class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+                            <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">About this work</h2>
+                            <p class="mt-3 text-sm leading-relaxed text-stone-900 dark:text-stone-100">{work.about}</p>
                         </section>
                     {/if}
                 </div>

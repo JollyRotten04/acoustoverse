@@ -5,9 +5,9 @@
     } = $props();
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">{lineup.title}</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">{lineup.title}</h2>
         {#if lineup.subtitle}
             <p class="text-sm text-stone-500 dark:text-stone-400">{lineup.subtitle}</p>
         {/if}

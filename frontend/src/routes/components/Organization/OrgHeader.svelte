@@ -13,7 +13,7 @@
     } = $props();
 
     const outline =
-        'h-10 cursor-pointer rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800';
+        'h-9 cursor-pointer rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800';
     const chip = 'rounded-full px-3 py-1 text-sm font-medium';
 </script>
 
@@ -68,7 +68,7 @@
             {/if}
         </h1>
 
-        <p class="mt-3 text-base text-stone-900 dark:text-stone-100">{org.tagline}</p>
+        <p class="mt-3 text-sm text-stone-900 dark:text-stone-100">{org.tagline}</p>
 
         <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-stone-500 dark:text-stone-400">
             <span>{org.type}</span>

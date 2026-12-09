@@ -17,9 +17,9 @@
     let visible = $derived(filter === 'All' ? works : works.filter((work) => work.categories?.includes(filter)));
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Portfolio</h2>
+        <h2 class="text-base font-semibold text-stone-900 dark:text-stone-100">Portfolio</h2>
         <div class="flex items-center gap-3">
             <a href={seeAllHref} class="text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">See all works</a>
             {#if isOwner}
@@ -41,7 +41,7 @@
                 type="button"
                 aria-pressed={filter === name}
                 onclick={() => (filter = name)}
-                class="cursor-pointer rounded-full border px-3.5 py-1 text-[13px] font-medium transition-colors
+                class="cursor-pointer rounded-full border px-3.5 py-1 text-xs font-medium transition-colors
                     {filter === name
                         ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
                         : 'border-stone-200 bg-stone-100 text-stone-800 hover:bg-stone-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'}"

@@ -1,4 +1,7 @@
 <script>
+    import { tick } from 'svelte';
+    import { safeExternalUrl } from '#lib/safeUrl.js';
+
     let {
         post = {
             author: {
@@ -26,8 +29,9 @@
             bookmarked: false,
             featuredComment: null // { author, initials, color, role, text }
         },
+        viewer = { name: 'Mara Reyes', initials: 'MR', color: 'bg-orange-700', role: 'Producer', href: '/profile' },
         onreact = () => {},
-        oncomment = () => {},
+        oncomment = (/** @type {any} */ comment) => {},
         onshare = () => {},
         onbookmark = () => {}
     } = $props();
@@ -35,6 +39,46 @@
     let reacted = $state(post.reacted);
     let bookmarked = $state(post.bookmarked);
     let reactions = $state(post.reactions);
+
+    // ---- Comments ----
+    // Comments added here only show locally. The API must save them for the signed-in user,
+    // check they may see and comment on this post, and moderate the text.
+    const MAX_COMMENT = 1000;
+    /** @type {any[]} */
+    let comments = $state((post.commentList ?? []).map((/** @type {any} */ c) => ({ ...c })));
+    let added = $state(0);
+    let showComments = $state(false);
+    let draft = $state('');
+    /** @type {HTMLTextAreaElement | undefined} */
+    let commentBox = $state();
+    let commentCount = $derived(post.comments + added);
+    let link = $derived(safeExternalUrl(post.link));
+
+    async function toggleComments() {
+        showComments = !showComments;
+        if (showComments) {
+            await tick();
+            commentBox?.focus();
+        }
+    }
+
+    /** @param {Event} event */
+    function addComment(event) {
+        event.preventDefault();
+        const text = draft.trim().slice(0, MAX_COMMENT);
+        if (!text) return;
+        const comment = { id: Date.now(), author: viewer.name, initials: viewer.initials, color: viewer.color, role: viewer.role, href: viewer.href, time: 'Just now', text, mine: true };
+        comments = [...comments, comment];
+        added += 1;
+        draft = '';
+        oncomment(comment);
+    }
+
+    /** @param {number} id */
+    function deleteComment(id) {
+        comments = comments.filter((c) => c.id !== id);
+        added -= 1;
+    }
 
     const badgeStyle = {
         Organization: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
@@ -116,6 +160,25 @@
         {/if}
     </div>
 
+    {#if post.audio?.src}
+        <div class="mx-4 mt-3 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-600 text-white" aria-hidden="true">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-stone-900 dark:text-stone-100">{post.audio.name}</p>
+                <audio controls preload="metadata" src={post.audio.src} class="mt-1 h-8 w-full" aria-label="Play {post.audio.name}"></audio>
+            </div>
+        </div>
+    {/if}
+
+    {#if link}
+        <a href={link} target="_blank" rel="noopener noreferrer nofollow" class="mx-4 mt-3 flex items-center gap-2 truncate rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-stone-50 dark:border-stone-700 dark:text-orange-400 dark:hover:bg-stone-800">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
+            <span class="truncate">{link}</span>
+        </a>
+    {/if}
+
     {#if post.work}
         <div class="mx-4 mt-3 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
             <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-orange-600 text-white" aria-hidden="true">
@@ -130,9 +193,11 @@
                     <p class="truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">{post.work.links}</p>
                 {/if}
             </div>
-            <a href={post.work.href ?? '#'} class="shrink-0 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-700">
+            {#if post.work.href}
+            <a href={post.work.href} class="shrink-0 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-700">
                 View work
             </a>
+            {/if}
         </div>
     {/if}
 
@@ -157,13 +222,13 @@
             </button>
         {/if}
         {#if post.actions.includes('comment')}
-            <button type="button" onclick={oncomment} class={btn}>
+            <button type="button" onclick={toggleComments} aria-expanded={showComments} class="{btn} {showComments ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z" /></svg>
-                Comment · {post.comments}
+                Comment · {commentCount}
             </button>
         {/if}
         {#if post.actions.includes('reply')}
-            <button type="button" onclick={oncomment} class={btn}>Reply · {post.comments}</button>
+            <button type="button" onclick={toggleComments} aria-expanded={showComments} class="{btn} {showComments ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">Reply · {commentCount}</button>
         {/if}
         {#if post.actions.includes('share')}
             <button type="button" onclick={onshare} class={btn}>
@@ -185,7 +250,60 @@
         {/if}
     </footer>
 
-    {#if post.featuredComment}
+    {#if showComments}
+        <section class="border-t border-stone-200 px-4 py-3 dark:border-stone-800" aria-label="Comments">
+            {#if commentCount > comments.length}
+                <p class="mb-2 text-xs text-stone-500 dark:text-stone-400">Showing {comments.length} of {commentCount} comments</p>
+            {/if}
+            <ul class="space-y-3">
+                {#each comments as c (c.id)}
+                    <li class="flex gap-2.5">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white {c.color}" aria-hidden="true">{c.initials}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="rounded-lg bg-stone-100 px-3 py-2 dark:bg-stone-800">
+                                <p class="text-xs">
+                                    {#if c.href}
+                                        <a href={c.href} class="font-semibold text-stone-900 hover:underline dark:text-stone-100">{c.author}</a>
+                                    {:else}
+                                        <span class="font-semibold text-stone-900 dark:text-stone-100">{c.author}</span>
+                                    {/if}
+                                    {#if c.role}<span class="text-stone-500 dark:text-stone-400"> · {c.role}</span>{/if}
+                                </p>
+                                <p class="whitespace-pre-line break-words text-sm text-stone-800 dark:text-stone-200">{c.text}</p>
+                            </div>
+                            <p class="mt-1 flex gap-3 px-1 text-[11px] text-stone-500 dark:text-stone-400">
+                                <span>{c.time}</span>
+                                {#if c.mine}
+                                    <button type="button" onclick={() => deleteComment(c.id)} class="cursor-pointer font-medium hover:text-red-600 hover:underline dark:hover:text-red-400">Delete</button>
+                                {/if}
+                            </p>
+                        </div>
+                    </li>
+                {:else}
+                    <li class="text-xs text-stone-500 dark:text-stone-400">No comments yet. Be the first.</li>
+                {/each}
+            </ul>
+
+            <form onsubmit={addComment} class="mt-3 flex items-start gap-2.5">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white {viewer.color}" aria-hidden="true">{viewer.initials}</span>
+                <div class="min-w-0 flex-1">
+                    <label for="comment-{post.id}" class="sr-only">Write a comment</label>
+                    <textarea
+                        id="comment-{post.id}"
+                        bind:this={commentBox}
+                        bind:value={draft}
+                        rows="1"
+                        maxlength={MAX_COMMENT}
+                        placeholder="Write a comment…"
+                        onkeydown={(e) => { if (e.key === 'Enter' && !e.shiftKey) addComment(e); }}
+                        class="field-sizing-content max-h-40 min-h-9 w-full resize-none rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:focus:ring-orange-900"
+                    ></textarea>
+                    <p class="mt-1 px-1 text-[11px] text-stone-500 dark:text-stone-400">Enter to post · Shift+Enter for a new line</p>
+                </div>
+                <button type="submit" disabled={!draft.trim()} class="h-9 shrink-0 cursor-pointer rounded-lg bg-orange-600 px-3 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50">Post</button>
+            </form>
+        </section>
+    {:else if post.featuredComment}
         <div class="flex gap-2.5 border-t border-stone-200 px-4 py-3 dark:border-stone-800">
             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white {post.featuredComment.color}" aria-hidden="true">
                 {post.featuredComment.initials}

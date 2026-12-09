@@ -37,9 +37,9 @@
     const segment = 'h-7 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors';
 </script>
 
-<section class="w-full rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+<section class="w-full rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-100">Requests</h1>
+        <h1 class="text-base font-semibold text-stone-900 dark:text-stone-100">Requests</h1>
         <div role="tablist" aria-label="Request type" class="flex gap-0.5 rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800">
             <button
                 type="button"

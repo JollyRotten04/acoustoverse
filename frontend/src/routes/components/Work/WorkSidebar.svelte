@@ -13,8 +13,8 @@
         externalLinks.map((link) => ({ ...link, url: safeExternalUrl(link.url) })).filter((link) => link.url)
     );
 
-    const card = 'rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900';
-    const heading = 'text-base font-semibold text-stone-900 dark:text-stone-100';
+    const card = 'rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900';
+    const heading = 'text-sm font-semibold text-stone-900 dark:text-stone-100';
 </script>
 
 <aside class="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-0 lg:w-80">
@@ -47,7 +47,7 @@
             <button
                 type="button"
                 onclick={onaddtoportfolio}
-                class="mt-4 h-10 w-full cursor-pointer rounded-lg border border-stone-300 bg-white text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
+                class="mt-4 h-9 w-full cursor-pointer rounded-lg border border-stone-300 bg-white text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
             >
                 Add to my portfolio
             </button>

@@ -13,14 +13,26 @@
 		'/': 'Home',
 		'/dashboard': 'Home',
 		'/profile': 'My profile',
+		'/profile/edit': 'Edit profile',
 		'/network': 'Network',
-		'/Authentication': 'Authentication'
+		'/communities': 'Communities',
+		'/projects': 'Projects',
+		'/events': 'Events',
+		'/organizations': 'My organizations',
+		'/bookmarks': 'Bookmarks',
+		'/discover': 'Discover',
+		'/opportunities': 'Opportunities',
+		'/messages': 'Messages',
+		'/notifications': 'Notifications',
+		'/onboarding': 'Set up your profile',
+		'/events/[slug]': 'Event'
 	};
 
 	let pageName = $derived.by(() => {
 		if (page.error) return page.status === 404 ? 'Page not found' : 'Something went wrong';
 		const fromData = page.data?.title;
 		if (typeof fromData === 'string' && fromData.trim()) return fromData.trim();
+		if (page.route.id === '/auth') return page.url.searchParams.get('mode') === 'signup' ? 'Create account' : 'Sign in';
 		return (page.route.id && routeNames[page.route.id]) || 'Home';
 	});
 </script>
