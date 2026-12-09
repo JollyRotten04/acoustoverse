@@ -61,7 +61,7 @@
     </div>
 
     <main class="min-h-0 flex-1 overflow-y-auto">
-        <div class="mx-auto box-border w-full max-w-[1280px] px-6 pt-6 pb-12">
+        <div class="box-border w-full p-4 px-4 lg:px-16">
 
             <nav class="text-xs leading-5 {muted}" aria-label="Breadcrumb">
                 <a href="/events" class="text-[var(--accent)] no-underline hover:underline">Events</a> / {event.title}

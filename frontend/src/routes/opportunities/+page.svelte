@@ -1,16 +1,18 @@
 <script>
+    import { chip, chipRow } from '#lib/chips.js';
     import '../layout.css';
     import Header from '../components/Header.svelte';
 
     import { page } from '$app/state';
     import { goto } from '$app/navigation';
+    import { MediaQuery } from 'svelte/reactivity';
     import { opportunities, opportunityHref } from '#lib/opportunities.js';
 
     const filters = ['All', 'Auditions', 'Band recruitment', 'Gigs', 'Session work', 'Employment', 'Freelance', 'Teaching', 'Internships'];
 
     let keyword = $state('');
     let place = $state('Lisbon + Remote');
-    let compensation = $state('Any compensation');
+    let compensation = $state('Any pay');
     let activeFilter = $state('All');
     let savedIds = $state([]);
 
@@ -27,9 +29,32 @@
     let selectedSlug = $derived(page.url.searchParams.get('id') ?? '');
     let selected = $derived(results.find((o) => o.slug === selectedSlug) ?? results[0]);
 
+    // Keep the selected opportunity visible inside the list (e.g. when opened from the dashboard),
+    // scrolling only the list, never the page.
+    /** @type {HTMLDivElement | undefined} */
+    let listBox = $state();
+    $effect(() => {
+        const id = selected?.id;
+        if (!listBox || id == null) return;
+        const row = /** @type {HTMLElement | null} */ (listBox.querySelector('[aria-current="true"]'));
+        if (!row) return;
+        const top = row.offsetTop, bottom = top + row.offsetHeight;
+        if (top < listBox.scrollTop) listBox.scrollTop = top;
+        else if (bottom > listBox.scrollTop + listBox.clientHeight) listBox.scrollTop = bottom - listBox.clientHeight;
+    });
+
+    // Phones (below md) show the list or one opportunity, not both. A phone gets a history
+    // entry per opening, so the back button returns to the list; wider screens swap in place.
+    const wide = new MediaQuery('min-width: 48rem', true);
+    let showingDetail = $derived(page.url.searchParams.has('id'));
+
     /** @param {string} slug */
     function select(slug) {
-        goto(opportunityHref(slug), { replaceState: true, reset: false });
+        goto(opportunityHref(slug), wide.current ? { replaceState: true, reset: false } : {});
+    }
+
+    function backToList() {
+        goto('/opportunities');
     }
 
     function toggleSave(id) {
@@ -40,7 +65,7 @@
         o.publisherNote === '(individual)' ? `${o.publisher} (individual)` : o.publisher;
 
     const card = 'rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900';
-    const field = 'h-11 rounded-[10px] border border-stone-300 bg-white px-3.5 text-sm text-stone-900 outline-none placeholder:text-stone-500 focus:border-[var(--accent)] dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100';
+    const field = 'h-10 w-full rounded-[10px] border border-stone-300 bg-white px-3.5 text-sm md:h-11 text-stone-900 outline-none placeholder:text-stone-500 focus:border-[var(--accent)] dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100';
     const outlineButton = 'h-10 cursor-pointer rounded-[10px] border border-stone-300 bg-white px-4 text-sm font-semibold hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700';
     const primaryButton = 'h-10 cursor-pointer rounded-[10px] bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:brightness-110';
 </script>
@@ -53,9 +78,9 @@
     </div>
 
     <main class="min-h-0 flex-1 overflow-y-auto">
-        <div class="mx-auto box-border w-full max-w-[1280px] px-6 pt-7 pb-12">
+        <div class="box-border w-full p-4 px-4 lg:px-16">
 
-            <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="{showingDetail ? 'hidden md:flex' : 'flex'} flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 class="m-0 text-2xl leading-9 font-bold">Opportunities</h1>
                     <p class="m-0 text-sm text-stone-500 dark:text-stone-400">Gigs, auditions, jobs and session work. Every listing names its publisher.</p>
@@ -66,27 +91,32 @@
                 </div>
             </div>
 
-            <div class="{card} mt-5 p-3.5">
-                <div class="flex flex-col gap-2.5 md:flex-row">
-                    <input class="{field} min-w-0 flex-1" bind:value={keyword} placeholder="Role, instrument or keyword" aria-label="Role, instrument or keyword" />
-                    <input class="{field} md:w-[372px]" bind:value={place} placeholder="Location" aria-label="Location" />
-                    <select class="{field} md:w-[192px]" bind:value={compensation} aria-label="Compensation">
-                        <option>Any compensation</option>
+            <div class="{card} mt-5 p-3.5 {showingDetail ? 'hidden md:block' : ''}">
+                <!-- Phones: keyword on its own row, then location + compensation side by side. md and up: one row. -->
+                <div class="grid grid-cols-2 gap-2 md:flex md:gap-2.5" role="search">
+                    <div class="relative col-span-2 min-w-0 md:flex-1">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                        <input type="search" enterkeyhint="search" class="{field} !pl-9" bind:value={keyword} placeholder="Role, instrument or keyword" aria-label="Role, instrument or keyword" />
+                    </div>
+                    <div class="relative min-w-0 md:w-56 lg:w-[372px]">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                        <input class="{field} !pl-9" bind:value={place} placeholder="Location" aria-label="Location" />
+                    </div>
+                    <select class="{field} min-w-0 cursor-pointer truncate pr-8 md:w-44 lg:w-[192px]" bind:value={compensation} aria-label="Compensation">
+                        <option>Any pay</option>
                         <option>Paid</option>
                         <option>Revenue share</option>
                         <option>Unpaid</option>
                     </select>
                 </div>
-                <div class="mt-2.5 flex flex-wrap gap-2">
+                <!-- One swipeable line on phones; wraps from sm. -->
+                <div class="-mx-3.5 mt-2 flex gap-1.5 overflow-x-auto px-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                     {#each filters as filter}
                         <button
                             type="button"
                             aria-pressed={activeFilter === filter}
                             onclick={() => (activeFilter = filter)}
-                            class="h-9 cursor-pointer rounded-full border px-4 text-xs font-semibold
-                                {activeFilter === filter
-                                    ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                                    : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'}"
+                            class={chip(activeFilter === filter)}
                         >
                             {filter}
                         </button>
@@ -94,15 +124,18 @@
                 </div>
             </div>
 
-            <div class="mt-5 flex flex-col items-start gap-5 md:flex-row">
+            <div class="{showingDetail ? 'md:mt-5' : 'mt-5'} flex flex-col items-start gap-5 md:flex-row md:items-stretch">
 
-                <!-- Results list -->
-                <section class="{card} w-full shrink-0 overflow-hidden md:w-[340px]">
-                    <div class="flex h-11 items-center justify-between border-b border-stone-200 px-[18px] text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
+                <!-- Results list: scrolls on its own. On wider screens it takes the height of the
+                     details panel instead of stretching the page. -->
+                <section class="{card} {showingDetail ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col overflow-hidden md:w-[300px] lg:w-[340px]">
+                    <div class="flex h-11 shrink-0 items-center justify-between border-b border-stone-200 px-[18px] text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
                         <span>{results.length} {results.length === 1 ? 'result' : 'results'}</span>
                         <span>Newest first</span>
                     </div>
 
+                    <div class="relative flex-1 md:min-h-[420px]">
+                    <div bind:this={listBox} class="md:absolute md:inset-0 md:overflow-y-auto md:overscroll-contain">
                     {#each results as o (o.id)}
                         <button
                             type="button"
@@ -110,7 +143,7 @@
                             aria-current={selected?.id === o.id}
                             class="flex w-full cursor-pointer gap-3.5 border-0 border-b border-l-[3px] border-solid border-b-stone-200 py-4 pr-4 pl-[15px] text-left last:border-b-0 dark:border-b-stone-700
                                 {selected?.id === o.id
-                                    ? 'border-l-[var(--accent)] bg-[var(--accent-soft)]'
+                                    ? 'border-l-transparent md:border-l-[var(--accent)] md:bg-[var(--accent-soft)]'
                                     : 'border-l-transparent bg-transparent hover:bg-stone-50 dark:hover:bg-stone-700/50'}"
                         >
                             <span class="{o.color} flex size-12 shrink-0 items-center justify-center rounded-[10px] text-sm font-bold text-white">{o.initials}</span>
@@ -124,22 +157,28 @@
                     {:else}
                         <p class="m-0 p-[18px] text-sm text-stone-500 dark:text-stone-400">No opportunities match your search.</p>
                     {/each}
+                    </div>
+                    </div>
                 </section>
 
                 <!-- Detail panel -->
                 {#if selected}
-                    <article class="{card} w-full min-w-0 flex-1 p-6">
-                        <header class="flex flex-wrap items-start gap-4">
-                            <span class="{selected.color} flex size-16 shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white">{selected.initials}</span>
+                    <article class="{card} {showingDetail ? '' : 'hidden md:block'} w-full min-w-0 flex-1 p-4 sm:p-6">
+                        <button type="button" onclick={backToList} class="-mt-1 mb-3 inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--accent)] md:hidden">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                            All opportunities
+                        </button>
+                        <header class="flex flex-wrap items-start gap-3 sm:gap-4">
+                            <span class="{selected.color} flex size-12 shrink-0 items-center justify-center rounded-xl text-base font-bold text-white sm:size-16 sm:text-lg">{selected.initials}</span>
                             <div class="min-w-0 flex-1">
                                 <span class="{selected.tagClass} inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold">{selected.detailTag ?? selected.tag}</span>
-                                <h2 class="m-0 mt-1.5 text-2xl leading-8 font-bold">{selected.title}</h2>
+                                <h2 class="m-0 mt-1.5 text-xl leading-7 font-bold sm:text-2xl sm:leading-8">{selected.title}</h2>
                                 <p class="m-0 mt-1 text-sm text-stone-500 dark:text-stone-400">
                                     Published by <a href={selected.publisherHref ?? '#publisher'} class="font-semibold text-[var(--accent)] no-underline hover:underline">{selected.publisher}</a>
                                     {selected.publisherNote ?? ''}
                                 </p>
                             </div>
-                            <div class="flex gap-2">
+                            <div class="flex w-full gap-2 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
                                 <button type="button" class={outlineButton} aria-pressed={savedIds.includes(selected.id)} onclick={() => toggleSave(selected.id)}>
                                     {savedIds.includes(selected.id) ? 'Saved' : 'Save'}
                                 </button>

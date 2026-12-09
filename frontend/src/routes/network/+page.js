@@ -46,7 +46,17 @@ const suggestions = [
 const lists = {
     connections: [
         { id: 'jo', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', href: '/profile/jonah-okafor', meta: 'Composer · Porto' },
-        { id: 'bf', name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', href: '/profile/bruno-faria', meta: 'Drums · Lisbon' }
+        { id: 'bf', name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', href: '/profile/bruno-faria', meta: 'Drums · Lisbon' },
+        { id: 'al', name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', href: '/profile/ana-lima', meta: 'Violinist · Lisbon' },
+        { id: 'dk', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', href: '/profile/dae-jin-kim', meta: 'Mastering engineer · Seoul' },
+        { id: 'ic', name: 'Inês Costa', initials: 'IC', color: 'bg-blue-700', href: '/profile/ines-costa', meta: 'Producer · Lisbon' },
+        { id: 'rs', name: 'Rui Santos', initials: 'RS', color: 'bg-stone-700', href: '/profile/rui-santos', meta: 'Drums · Lisbon' },
+        { id: 'sb', name: 'Sam Brennan', initials: 'SB', color: 'bg-stone-700', href: null, meta: 'Mixing engineer · Manchester' },
+        { id: 'cw', name: 'Chloe Wright', initials: 'CW', color: 'bg-orange-700', href: null, meta: 'Singer-songwriter · Bristol' },
+        { id: 'tm', name: 'Tomás Moreira', initials: 'TM', color: 'bg-emerald-700', href: null, meta: 'Bassist · Porto' },
+        { id: 'ls', name: 'Lena Schulz', initials: 'LS', color: 'bg-amber-800', href: null, meta: 'Studio manager · Berlin' },
+        { id: 'ya', name: 'Yara Alves', initials: 'YA', color: 'bg-rose-700', href: null, meta: 'Cellist · Coimbra' },
+        { id: 'ok', name: 'Omar Khalil', initials: 'OK', color: 'bg-indigo-700', href: null, meta: 'Sound designer · Remote' }
     ],
     following: [
         { id: 'vs', name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static', meta: 'Band · Lisbon', kind: 'organization' },
@@ -54,7 +64,12 @@ const lists = {
     ],
     followers: [
         { id: 'al', name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', href: '/profile/ana-lima', meta: 'Violinist · Lisbon' },
-        { id: 'rs', name: 'Rui Santos', initials: 'RS', color: 'bg-teal-700', href: '/profile/rui-santos', meta: 'Vocalist · Lisbon' }
+        { id: 'rs', name: 'Rui Santos', initials: 'RS', color: 'bg-teal-700', href: '/profile/rui-santos', meta: 'Vocalist · Lisbon' },
+        { id: 'jo2', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', href: '/profile/jonah-okafor', meta: 'Composer · Porto' },
+        { id: 'ev', name: 'Elena Vidal', initials: 'EV', color: 'bg-teal-700', href: null, meta: 'Vocal coach · Madrid' },
+        { id: 'km', name: 'Kofi Mensah', initials: 'KM', color: 'bg-blue-700', href: null, meta: 'Drummer · London' },
+        { id: 'mf', name: 'Marta Figueira', initials: 'MF', color: 'bg-pink-700', href: null, meta: 'Photographer · Lisbon' },
+        { id: 'pd', name: 'Pedro Duarte', initials: 'PD', color: 'bg-stone-800', href: null, meta: 'Booking agent · Lisbon' }
     ],
     organizations: [
         { id: 'ns', name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', href: '/organizations/northlight-studio', meta: 'Editor · Studio', kind: 'organization' },

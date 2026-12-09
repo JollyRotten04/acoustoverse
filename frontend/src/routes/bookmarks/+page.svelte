@@ -1,4 +1,5 @@
 <script>
+    import { chip, chipRow } from '#lib/chips.js';
     import Header from '../components/Header.svelte';
     import { bookmarks, bookmarkTypes } from '#lib/bookmarks.js';
 
@@ -37,16 +38,13 @@
         lastRemoved = null;
     }
 
-    const chip = 'h-7 cursor-pointer rounded-full px-3 text-xs font-medium';
-    const chipOn = 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900';
-    const chipOff = 'bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700';
 </script>
 
 <div class="flex h-full flex-col">
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-4xl flex-col gap-4">
+        <div class="flex flex-col gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-stone-900 dark:text-stone-100">Bookmarks</h1>
                 <p class="text-sm text-stone-500 dark:text-stone-400">Things you’ve saved. Only you can see your bookmarks.</p>
@@ -60,10 +58,10 @@
                     aria-label="Search bookmarks"
                     class="h-9 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-orange-300 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
                 />
-                <div class="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Filter bookmarks">
-                    <button type="button" aria-pressed={filter === 'All'} onclick={() => (filter = 'All')} class="{chip} {filter === 'All' ? chipOn : chipOff}">All · {items.length}</button>
+                <div class="mt-2.5 {chipRow}" role="group" aria-label="Filter bookmarks">
+                    <button type="button" aria-pressed={filter === 'All'} onclick={() => (filter = 'All')} class={chip(filter === 'All')}>All · {items.length}</button>
                     {#each bookmarkTypes as t}
-                        <button type="button" aria-pressed={filter === t} onclick={() => (filter = t)} class="{chip} {filter === t ? chipOn : chipOff}">{t} · {counts[t]}</button>
+                        <button type="button" aria-pressed={filter === t} onclick={() => (filter = t)} class={chip(filter === t)}>{t} · {counts[t]}</button>
                     {/each}
                 </div>
             </div>

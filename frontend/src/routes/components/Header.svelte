@@ -1,6 +1,9 @@
 <script>
-    import { onMount } from 'svelte';
+    import { onMount, tick } from 'svelte';
+    import { goto, afterNavigate } from '$app/navigation';
+    import { loadTheme, saveTheme, applyTheme } from '#lib/preferences.js';
     import { page } from '$app/state';
+    import { MediaQuery } from 'svelte/reactivity';
 
     const navItems = [
         { label: 'Home', href: '/dashboard', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
@@ -11,6 +14,11 @@
         { label: 'Notifications', href: '/notifications', icon: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', dot: true }
     ];
 
+    // Long search placeholder only where it fits (assumes a wide screen while rendering on the server).
+    const wide = new MediaQuery('min-width: 40rem', true);
+    const tabItems = navItems.filter((i) => i.href !== '/notifications');
+    const notifications = /** @type {(typeof navItems)[number]} */ (navItems.find((i) => i.href === '/notifications'));
+
     let dark = $state(false);
 
     // Highlight the section for the current URL, however the user got here.
@@ -20,19 +28,111 @@
 
     onMount(() => {
         dark = document.documentElement.classList.contains('dark');
+        // "Match system" follows the device as it switches between light and dark.
+        const media = matchMedia('(prefers-color-scheme: dark)');
+        const follow = () => { if (loadTheme() === 'system') dark = applyTheme('system'); };
+        media.addEventListener('change', follow);
+        return () => media.removeEventListener('change', follow);
     });
 
+    // Where the user was before this page (in-app only), so the bell can toggle back.
+    /** @type {string | null} */
+    let previousPath = $state(null);
+    afterNavigate(({ from, to }) => {
+        if (from?.url && to?.url && from.url.pathname !== to.url.pathname) previousPath = from.url.pathname + from.url.search;
+    });
+
+    /** On Notifications, the bell takes you back where you were. @param {MouseEvent} e */
+    function onBell(e) {
+        if (!isActive('/notifications')) return;
+        e.preventDefault();
+        if (previousPath) history.back();
+        else goto('/dashboard');
+    }
+
+    // ---- Profile menu ----
+    let menuOpen = $state(false);
+    /** @type {HTMLDivElement | undefined} */
+    let menuWrap = $state();
+    /** @type {HTMLButtonElement | undefined} */
+    let menuButton = $state();
+    /** @type {HTMLDivElement | undefined} */
+    let menuList = $state();
+
+    const menuGroups = [
+        [
+            { label: 'My profile', href: '/profile', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
+            { label: 'Edit profile', href: '/profile/edit', icon: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4' },
+            { label: 'My organizations', href: '/organizations', icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' },
+            { label: 'Projects', href: '/projects', icon: 'M3 6h6l2 2h10v11H3z' },
+            { label: 'Bookmarks', href: '/bookmarks', icon: 'M6 3h12v18l-6-4-6 4z' }
+        ],
+        [
+            { label: 'Settings & privacy', href: '/settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' },
+            { label: 'Help & support', href: '/settings?section=help', icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01' }
+        ]
+    ];
+
+    /** @returns {HTMLElement[]} */
+    const menuItems = () => Array.from(menuList?.querySelectorAll('[role="menuitem"]') ?? []);
+
+    async function openMenu(focus = 0) {
+        menuOpen = true;
+        await tick();
+        const items = menuItems();
+        items.at(focus)?.focus();
+    }
+
+    function closeMenu(returnFocus = false) {
+        menuOpen = false;
+        if (returnFocus) menuButton?.focus();
+    }
+
+    /** @param {KeyboardEvent} e */
+    function onMenuKey(e) {
+        const items = menuItems();
+        const i = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+        if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); items[0]?.focus(); }
+        else if (e.key === 'End') { e.preventDefault(); items.at(-1)?.focus(); }
+        else if (e.key === 'Tab') closeMenu();
+    }
+
+    /** @param {KeyboardEvent} e */
+    function onButtonKey(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); openMenu(0); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); openMenu(-1); }
+    }
+
+    /** @param {PointerEvent} e */
+    function onWindowPointer(e) {
+        if (menuOpen && menuWrap && !menuWrap.contains(/** @type {Node} */ (e.target))) closeMenu();
+    }
+
+    // Close when the page changes (a menu link was followed, or back/forward).
+    $effect(() => {
+        page.url.pathname;
+        menuOpen = false;
+    });
+
+    // Signing out must happen on the server: it ends the session and clears the
+    // HttpOnly session cookie, so nothing here can keep a user signed in or out.
+    // Until that endpoint exists, this only returns to the sign-in page.
+    function logOut() {
+        closeMenu();
+        goto('/auth');
+    }
+
     function toggleTheme() {
-        dark = !dark;
-        document.documentElement.classList.toggle('dark', dark);
-        try {
-            localStorage.setItem('theme', dark ? 'dark' : 'light');
-        } catch {}
+        dark = saveTheme(dark ? 'light' : 'dark');
     }
 </script>
 
-<header class="w-full border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-    <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-6 px-6">
+<!-- Below lg the bar stays fixed at the top; layout.css pads the body by its height. -->
+<header id="app-header" class="fixed inset-x-0 top-0 z-40 w-full border-b border-stone-200 bg-white pt-[env(safe-area-inset-top)] lg:static lg:z-auto dark:border-stone-800 dark:bg-stone-900">
+    <div class="flex min-h-14 items-center gap-2 px-4 sm:min-h-16 sm:gap-4 lg:gap-6 lg:px-16">
         <!-- Logo -->
         <a href="/dashboard" class="flex shrink-0 items-center gap-2.5">
             <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white">
@@ -53,7 +153,8 @@
             </svg>
             <input
                 type="search"
-                placeholder="Search people, organizations, works"
+                placeholder={wide.current ? 'Search people, organizations, works' : 'Search'}
+                aria-label="Search people, organizations, works"
                 class="h-10 w-full rounded-lg border border-stone-200 bg-stone-100 pl-10 pr-3 text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:bg-stone-800 dark:focus:ring-orange-900"
             />
         </label>
@@ -63,6 +164,7 @@
             {#each navItems as item}
                 <a
                     href={item.href}
+                    onclick={item.href === '/notifications' ? onBell : undefined}
                     aria-current={isActive(item.href) ? 'page' : undefined}
                     class="relative flex min-w-16 flex-col items-center justify-center gap-1 border-b-[3px] px-2 text-xs transition-colors
                         {isActive(item.href)
@@ -90,10 +192,73 @@
         </nav>
 
         <!-- Profile and theme -->
-        <div class="ml-auto flex shrink-0 items-center gap-3 lg:ml-2">
-            <button type="button" aria-label="Open profile menu" class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-full bg-orange-700 text-xs font-bold text-white">
+        <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 lg:ml-2">
+            <a href="/notifications" onclick={onBell} aria-label={isActive('/notifications') ? 'Close notifications' : 'Notifications'} aria-current={isActive('/notifications') ? 'page' : undefined}
+               class="relative flex h-9 w-9 items-center justify-center rounded-lg lg:hidden {isActive('/notifications') ? 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-400' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={notifications.icon} /></svg>
+                <span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900"></span>
+            </a>
+            <div bind:this={menuWrap} class="relative">
+            <button
+                bind:this={menuButton}
+                type="button"
+                aria-label="Open profile menu"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-controls="profile-menu"
+                onclick={() => (menuOpen ? closeMenu() : openMenu())}
+                onkeydown={onButtonKey}
+                class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-full bg-orange-700 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-xs font-bold text-white">
                 MR
             </button>
+
+            {#if menuOpen}
+                <div
+                    bind:this={menuList}
+                    id="profile-menu"
+                    role="menu"
+                    tabindex="-1"
+                    aria-label="Profile menu"
+                    onkeydown={onMenuKey}
+                    class="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+                >
+                    <a href="/profile" role="menuitem" class="flex items-center gap-3 px-4 py-3 outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white" aria-hidden="true">MR</span>
+                        <span class="min-w-0">
+                            <span class="block truncate text-sm font-semibold text-stone-900 dark:text-stone-100">Mara Reyes</span>
+                            <span class="block truncate text-xs text-stone-500 dark:text-stone-400">Producer · Session guitarist</span>
+                            <span class="mt-0.5 block text-xs font-semibold text-orange-700 dark:text-orange-400">View profile</span>
+                        </span>
+                    </a>
+
+                    {#each menuGroups as group}
+                        <div class="my-1 border-t border-stone-200 dark:border-stone-700" role="separator"></div>
+                        {#each group as item}
+                            <a
+                                href={item.href}
+                                role="menuitem"
+                                aria-current={isActive(item.href) ? 'page' : undefined}
+                                class="flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800 {isActive(item.href) ? 'font-semibold text-orange-700 dark:text-orange-400' : 'text-stone-700 dark:text-stone-300'}"
+                            >
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.icon} /></svg>
+                                {item.label}
+                            </a>
+                        {/each}
+                    {/each}
+
+                    <div class="my-1 border-t border-stone-200 dark:border-stone-700" role="separator"></div>
+                    <button
+                        type="button"
+                        role="menuitem"
+                        onclick={logOut}
+                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left text-sm text-red-700 outline-none hover:bg-red-50 focus-visible:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 dark:focus-visible:bg-red-950/40"
+                    >
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" /></svg>
+                        Log out
+                    </button>
+                </div>
+            {/if}
+            </div>
             <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} onclick={toggleTheme} class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
@@ -103,3 +268,30 @@
         </div>
     </div>
 </header>
+
+<svelte:window onpointerdown={onWindowPointer} />
+
+<!-- Phones and tablets: the main sections as a bottom tab bar (Notifications lives in the top bar).
+     The body gets matching bottom padding in layout.css so nothing hides behind it. -->
+<nav id="mobile-tabbar" aria-label="Main" class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-stone-800 dark:bg-stone-900/95">
+    <ul class="grid h-16 grid-cols-5">
+        {#each tabItems as item}
+            <li>
+                <a
+                    href={item.href}
+                    aria-current={isActive(item.href) ? 'page' : undefined}
+                    class="relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium leading-none {isActive(item.href) ? 'text-orange-700 dark:text-orange-400' : 'text-stone-600 dark:text-stone-400'}"
+                >
+                    {#if isActive(item.href)}<span class="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-orange-600" aria-hidden="true"></span>{/if}
+                    <span class="relative">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.icon} /></svg>
+                        {#if item.count}
+                            <span class="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-700 px-1 text-[10px] font-bold text-white">{item.count}</span>
+                        {/if}
+                    </span>
+                    <span class="max-w-full truncate px-0.5">{item.label}</span>
+                </a>
+            </li>
+        {/each}
+    </ul>
+</nav>

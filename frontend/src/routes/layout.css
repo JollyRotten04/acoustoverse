@@ -38,4 +38,141 @@
         background-color: var(--bg);
         color: var(--text);
     }
+
+    /* Room for the bottom tab bar on phones and tablets (it is hidden from lg up). */
+    body:has(#mobile-tabbar) {
+        padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    }
+
+    /* Room for the fixed top bar on phones and tablets (it scrolls with the page from lg up).
+       Matches the bar's min-h-14 / sm:min-h-16 plus its 1px border. */
+    body:has(#app-header) {
+        padding-top: calc(3.5rem + 1px + env(safe-area-inset-top));
+    }
+
+    @media (width >= 40rem) {
+        body:has(#app-header) {
+            padding-top: calc(4rem + 1px + env(safe-area-inset-top));
+        }
+    }
+
+    /* In-page jumps (anchors, scrollIntoView) land below the fixed bar. */
+    html:has(#app-header) {
+        scroll-padding-top: 4.5rem;
+    }
+
+    @media (width >= 64rem) {
+        body:has(#mobile-tabbar) {
+            padding-bottom: 0;
+        }
+
+        body:has(#app-header) {
+            padding-top: 0;
+        }
+
+        html:has(#app-header) {
+            scroll-padding-top: 0;
+        }
+    }
+}
+/* ================= Accessibility preferences (set in Settings › Accessibility) ================= */
+
+/* Text size. Percentages keep the user's own browser setting as the base; Tailwind sizes are rem, so everything scales. */
+html[data-text-size='sm'] { font-size: 87.5%; }
+html[data-text-size='lg'] { font-size: 112.5%; }
+html[data-text-size='xl'] { font-size: 125%; }
+
+/* Colour vision. Status colours move to hues that stay distinct; text labels always carry the meaning too. */
+/* Red-green (protanopia, deuteranopia): green becomes blue. */
+html[data-color-vision='protanopia'],
+html[data-color-vision='deuteranopia'] {
+    --color-green-50: oklch(97% 0.014 254.604);
+    --color-green-100: oklch(93.2% 0.032 255.585);
+    --color-green-200: oklch(88.2% 0.059 254.128);
+    --color-green-300: oklch(80.9% 0.105 251.813);
+    --color-green-400: oklch(70.7% 0.165 254.624);
+    --color-green-500: oklch(62.3% 0.214 259.815);
+    --color-green-600: oklch(54.6% 0.245 262.881);
+    --color-green-700: oklch(48.8% 0.243 264.376);
+    --color-green-800: oklch(42.4% 0.199 265.638);
+    --color-green-900: oklch(37.9% 0.146 265.522);
+    --color-green-950: oklch(28.2% 0.091 267.935);
+    --color-emerald-50: oklch(97% 0.014 254.604);
+    --color-emerald-100: oklch(93.2% 0.032 255.585);
+    --color-emerald-200: oklch(88.2% 0.059 254.128);
+    --color-emerald-300: oklch(80.9% 0.105 251.813);
+    --color-emerald-400: oklch(70.7% 0.165 254.624);
+    --color-emerald-500: oklch(62.3% 0.214 259.815);
+    --color-emerald-600: oklch(54.6% 0.245 262.881);
+    --color-emerald-700: oklch(48.8% 0.243 264.376);
+    --color-emerald-800: oklch(42.4% 0.199 265.638);
+    --color-emerald-900: oklch(37.9% 0.146 265.522);
+    --color-emerald-950: oklch(28.2% 0.091 267.935);
+}
+
+/* Blue-yellow (tritanopia): blue becomes magenta, so it no longer blends with green. */
+html[data-color-vision='tritanopia'] {
+    --color-blue-50: oklch(97.7% 0.017 320.058);
+    --color-blue-100: oklch(95.2% 0.037 318.852);
+    --color-blue-200: oklch(90.3% 0.076 319.62);
+    --color-blue-300: oklch(83.3% 0.145 321.434);
+    --color-blue-400: oklch(74% 0.238 322.16);
+    --color-blue-500: oklch(66.7% 0.295 322.15);
+    --color-blue-600: oklch(59.1% 0.293 322.896);
+    --color-blue-700: oklch(51.8% 0.253 323.949);
+    --color-blue-800: oklch(45.2% 0.211 324.591);
+    --color-blue-900: oklch(40.1% 0.17 325.612);
+    --color-blue-950: oklch(29.3% 0.136 325.661);
+}
+
+/* More contrast: secondary text and borders one or two steps stronger. */
+html.pref-contrast:not(.dark) {
+    --color-stone-200: oklch(86.9% 0.005 56.366);
+    --color-stone-300: oklch(70.9% 0.01 56.259);
+    --color-stone-400: oklch(44.4% 0.011 73.639);
+    --color-stone-500: oklch(37.4% 0.01 67.558);
+    --color-stone-600: oklch(26.8% 0.007 34.298);
+}
+html.pref-contrast.dark {
+    --color-stone-300: oklch(92.3% 0.003 48.717);
+    --color-stone-400: oklch(86.9% 0.005 56.366);
+    --color-stone-500: oklch(70.9% 0.01 56.259);
+    --color-stone-700: oklch(55.3% 0.013 58.071);
+    --color-stone-800: oklch(44.4% 0.011 73.639);
+}
+
+/* Reduce motion: no animations, transitions or smooth scrolling. */
+html.pref-reduce-motion *,
+html.pref-reduce-motion *::before,
+html.pref-reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* Underline every link, not only on hover. */
+html.pref-underline-links a:not([role='tab']):not([role='menuitem']):not(nav a) {
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+}
+
+/* Readable spacing: looser letters, words and lines (WCAG 1.4.12 text-spacing values). */
+html.pref-readable body {
+    letter-spacing: 0.12em;
+    word-spacing: 0.16em;
+    line-height: 1.5;
+}
+html.pref-readable p {
+    margin-bottom: 0.5em;
+}
+
+/* Stronger focus ring on whatever has keyboard focus. */
+html.pref-strong-focus :focus-visible {
+    outline: 3px solid var(--color-orange-600) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 6px oklch(100% 0 0 / 0.9) !important;
+}
+html.pref-strong-focus.dark :focus-visible {
+    box-shadow: 0 0 0 6px oklch(0% 0 0 / 0.9) !important;
 }

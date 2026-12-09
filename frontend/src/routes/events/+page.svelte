@@ -1,4 +1,5 @@
 <script>
+    import { chip, chipRow } from '#lib/chips.js';
     import Header from '../components/Header.svelte';
     import { events, eventTypes, eventHref } from '#lib/events.js';
 
@@ -21,7 +22,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
             <div class="flex min-w-0 flex-1 flex-col gap-4">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
@@ -39,15 +40,13 @@
                         aria-label="Search events"
                         class="h-9 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-orange-300 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
                     />
-                    <div class="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Filter events">
+                    <div class="mt-2.5 {chipRow}" role="group" aria-label="Filter events">
                         {#each filters as f}
                             <button
                                 type="button"
                                 aria-pressed={filter === f}
                                 onclick={() => (filter = f)}
-                                class="h-7 cursor-pointer rounded-full px-3 text-xs font-medium {filter === f
-                                    ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                                    : 'bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700'}"
+                                class={chip(filter === f)}
                             >
                                 {f}
                             </button>

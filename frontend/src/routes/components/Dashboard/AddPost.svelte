@@ -1,4 +1,6 @@
 <script>
+    import { MediaQuery } from 'svelte/reactivity';
+    import { tick } from 'svelte';
     import RequiredMark from '#lib/RequiredMark.svelte';
     // Identity and audience are chosen in the "Post settings" dialog. They are
     // only a request: the API must check the user may post as the chosen
@@ -163,6 +165,7 @@
         onpost({ text: text.trim(), postAs: identity.name, audience: audience.id, image, audio, link: link.trim(), work: work.trim() });
 
         text = '';
+        expanded = false;
         link = '';
         work = '';
         open = { link: false, work: false };
@@ -171,11 +174,24 @@
         mediaError = '';
     }
 
+    // Phones start with a one-line prompt; tapping it (or attaching something) opens the full composer.
+    const wide = new MediaQuery('min-width: 40rem', true);
+    let expanded = $state(false);
+    /** @type {HTMLTextAreaElement | undefined} */
+    let textArea = $state();
+    let compact = $derived(!wide.current && !expanded && !text && !image && !audio && !open.link && !open.work);
+
+    async function expand() {
+        expanded = true;
+        await tick();
+        textArea?.focus();
+    }
+
     const field =
         'rounded-lg border border-stone-300 bg-white text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:ring-orange-900';
 
     const action =
-        'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800';
+        'flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-stone-100 text-sm font-medium text-stone-700 hover:bg-stone-200 aria-expanded:bg-orange-100 sm:h-auto sm:w-auto sm:justify-start sm:gap-2 sm:rounded-lg sm:bg-transparent sm:px-2.5 sm:py-2 sm:hover:bg-stone-100 sm:aria-expanded:bg-orange-50 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 dark:aria-expanded:bg-orange-950/50 sm:dark:bg-transparent sm:dark:hover:bg-stone-800';
 
     const pill =
         'inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-stone-100 px-2 text-xs font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700';
@@ -200,6 +216,36 @@
     <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
 {/snippet}
 
+<input
+    bind:this={fileInput}
+    type="file"
+    accept={IMAGE_TYPES.join(',')}
+    class="hidden"
+    onchange={pickImage}
+/>
+<input
+    bind:this={audioInput}
+    type="file"
+    accept={AUDIO_TYPES.join(',')}
+    class="hidden"
+    onchange={pickAudio}
+/>
+
+{#if compact}
+    <!-- Phones: one-line prompt -->
+    <div class="flex w-full items-center gap-2.5 rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center text-sm font-bold text-white {identity.kind === 'organization' ? 'rounded-lg' : 'rounded-full'} {identity.color}" aria-hidden="true">{identity.initials}</span>
+        <button type="button" onclick={expand} class="h-10 min-w-0 flex-1 cursor-text truncate rounded-full border border-stone-300 bg-stone-50 px-4 text-left text-sm text-stone-500 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-400 dark:hover:bg-stone-700">
+            Share an update…
+        </button>
+        <button type="button" onclick={() => fileInput.click()} aria-label="Add an image" class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8.5h.01" /></svg>
+        </button>
+        <button type="button" onclick={() => audioInput.click()} aria-label="Add audio" class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/50 dark:text-violet-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2" /></svg>
+        </button>
+    </div>
+{:else}
 <form onsubmit={submit} class="w-full h-fit rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <!-- Who is posting, and to whom -->
     <div class="flex items-center gap-3">
@@ -222,11 +268,17 @@
                 </button>
             </div>
         </div>
+        {#if !wide.current && !text && !image && !audio && !open.link && !open.work}
+            <button type="button" onclick={() => (expanded = false)} aria-label="Close composer" class="ml-auto grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        {/if}
     </div>
 
     <textarea
+        bind:this={textArea}
         bind:value={text}
-        rows="2"
+        rows={wide.current ? 2 : 4}
         aria-label="Post text"
         placeholder="Share an update, a release, or something you learned…"
         class="mt-3 w-full resize-y px-3 py-2.5 {field}"
@@ -270,54 +322,41 @@
     {/if}
 
     <!-- Attachments and submit -->
-    <div class="mt-3 flex flex-wrap items-center gap-1">
+    <div class="mt-3 flex items-center gap-2 border-t border-stone-200 pt-3 sm:flex-wrap sm:gap-1 sm:border-t-0 sm:pt-0 dark:border-stone-800">
         <button type="button" class={action} onclick={() => fileInput.click()}>
             <svg class="h-4 w-4 text-emerald-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8.5h.01" />
             </svg>
-            Image
+            <span class="sr-only sm:not-sr-only">Image</span>
         </button>
         <button type="button" class={action} onclick={() => audioInput.click()}>
             <svg class="h-4 w-4 text-violet-700 dark:text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2" />
             </svg>
-            Audio
+            <span class="sr-only sm:not-sr-only">Audio</span>
         </button>
         <button type="button" class={action} aria-expanded={open.link} onclick={() => toggle('link')}>
             <svg class="h-4 w-4 text-orange-700 dark:text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M10 17H7A5 5 0 017 7h3M14 7h3a5 5 0 010 10h-3M8 12h8" />
             </svg>
-            Link / media
+            <span class="sr-only sm:not-sr-only">Link / media</span>
         </button>
         <button type="button" class={action} aria-expanded={open.work} onclick={() => toggle('work')}>
             <svg class="h-4 w-4 text-orange-600 dark:text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            Creative work
+            <span class="sr-only sm:not-sr-only">Creative work</span>
         </button>
-        <input
-            bind:this={fileInput}
-            type="file"
-            accept={IMAGE_TYPES.join(',')}
-            class="hidden"
-            onchange={pickImage}
-        />
-        <input
-            bind:this={audioInput}
-            type="file"
-            accept={AUDIO_TYPES.join(',')}
-            class="hidden"
-            onchange={pickAudio}
-        />
         <button
             type="submit"
             disabled={!canPost}
-            class="ml-auto h-9 cursor-pointer rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="ml-auto h-10 cursor-pointer rounded-full bg-orange-600 px-6 text-sm font-semibold sm:h-9 sm:rounded-lg sm:px-5 text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
             Post
         </button>
     </div>
 </form>
+{/if}
 
 <!-- Post settings -->
 <dialog

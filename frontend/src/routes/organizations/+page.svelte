@@ -26,7 +26,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-7xl flex-col gap-6">
+        <div class="flex flex-col gap-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-bold text-stone-900 dark:text-stone-100">My organizations</h1>
@@ -54,7 +54,7 @@
                                         {answered[inv.id] === 'accepted' ? `You joined ${inv.name}.` : 'Invitation declined.'}
                                     </span>
                                 {:else}
-                                    <div class="flex gap-2">
+                                    <div class="flex basis-full justify-end gap-2 sm:basis-auto">
                                         <button type="button" class={outline} onclick={() => (answered[inv.id] = 'declined')}>Decline</button>
                                         <button type="button" class={primary} onclick={() => (answered[inv.id] = 'accepted')}>Accept</button>
                                     </div>

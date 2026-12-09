@@ -103,12 +103,12 @@
     }
 
     const btn =
-        'flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800';
+        'flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-stone-600 sm:gap-1.5 sm:text-sm hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800';
 </script>
 
 <article class="w-full rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
     {#if post.community}
-        <div class="flex items-center gap-2 px-4 pt-3 text-xs text-stone-500 dark:text-stone-400">
+        <div class="flex items-center gap-2 px-3 pt-3 sm:px-4 text-xs text-stone-500 dark:text-stone-400">
             <span class="flex h-5 w-5 items-center justify-center rounded text-[9px] font-bold text-white {post.community.color}" aria-hidden="true">
                 {post.community.initials}
             </span>
@@ -119,8 +119,8 @@
     {/if}
 
     <!-- Header -->
-    <header class="flex items-start gap-3 px-4 pt-3">
-        <a href={post.author.href ?? '#'} class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white {post.author.color}" aria-hidden="true" tabindex="-1">
+    <header class="flex items-start gap-3 px-3 pt-3 sm:px-4">
+        <a href={post.author.href ?? '#'} class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-sm font-bold text-white {post.author.color}" aria-hidden="true" tabindex="-1">
             {post.author.initials}
         </a>
         <div class="min-w-0 flex-1">
@@ -148,7 +148,7 @@
     </header>
 
     <!-- Content -->
-    <div class="px-4 pt-3">
+    <div class="px-3 pt-3 sm:px-4">
         {#if post.tag}
             <span class="inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold {tagStyle[post.tag] ?? tagStyle.Discussion}">{post.tag}</span>
         {/if}
@@ -161,7 +161,7 @@
     </div>
 
     {#if post.audio?.src}
-        <div class="mx-4 mt-3 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
+        <div class="mx-3 sm:mx-4 mt-3 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-600 text-white" aria-hidden="true">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             </span>
@@ -173,14 +173,14 @@
     {/if}
 
     {#if link}
-        <a href={link} target="_blank" rel="noopener noreferrer nofollow" class="mx-4 mt-3 flex items-center gap-2 truncate rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-stone-50 dark:border-stone-700 dark:text-orange-400 dark:hover:bg-stone-800">
+        <a href={link} target="_blank" rel="noopener noreferrer nofollow" class="mx-3 sm:mx-4 mt-3 flex items-center gap-2 truncate rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-orange-700 hover:bg-stone-50 dark:border-stone-700 dark:text-orange-400 dark:hover:bg-stone-800">
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
             <span class="truncate">{link}</span>
         </a>
     {/if}
 
     {#if post.work}
-        <div class="mx-4 mt-3 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
+        <div class="mx-3 sm:mx-4 mt-3 flex items-center gap-3 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-800">
             <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-orange-600 text-white" aria-hidden="true">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -212,34 +212,34 @@
     {/if}
 
     <!-- Actions -->
-    <footer class="mt-1 flex items-center gap-1 px-2 py-2">
+    <footer class="mt-1 flex items-center gap-0.5 px-1.5 py-1.5 sm:gap-1 sm:px-2 sm:py-2">
         {#if post.actions.includes('react')}
             <button type="button" onclick={react} aria-pressed={reacted} class="{btn} {reacted ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill={reacted ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 21s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6-8 11-8 11z" />
                 </svg>
-                {reacted ? 'Reacted' : 'React'} · {reactions}
+                <span class="sr-only sm:not-sr-only">{reacted ? 'Reacted' : 'React'}<span aria-hidden="true"> ·</span></span> {reactions}
             </button>
         {/if}
         {#if post.actions.includes('comment')}
             <button type="button" onclick={toggleComments} aria-expanded={showComments} class="{btn} {showComments ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z" /></svg>
-                Comment · {commentCount}
+                <span class="sr-only sm:not-sr-only">{commentCount === 1 ? 'Comment' : 'Comments'}<span aria-hidden="true"> ·</span></span> {commentCount}
             </button>
         {/if}
         {#if post.actions.includes('reply')}
-            <button type="button" onclick={toggleComments} aria-expanded={showComments} class="{btn} {showComments ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}">Reply · {commentCount}</button>
+            <button type="button" onclick={toggleComments} aria-expanded={showComments} class="{btn} {showComments ? 'font-medium !text-orange-700 dark:!text-orange-400' : ''}"><span class="sr-only sm:not-sr-only">Replies<span aria-hidden="true"> ·</span></span><svg class="h-4 w-4 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z" /></svg> {commentCount}</button>
         {/if}
         {#if post.actions.includes('share')}
             <button type="button" onclick={onshare} class={btn}>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v9h14v-9" /></svg>
-                Share
+                <span class="sr-only sm:not-sr-only">Share</span>
             </button>
         {/if}
         {#if post.actions.includes('repost')}
             <button type="button" onclick={onshare} class={btn}>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 012-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 01-2 2H3" /></svg>
-                Repost
+                <span class="sr-only sm:not-sr-only">Repost</span>
             </button>
         {/if}
 
@@ -251,7 +251,7 @@
     </footer>
 
     {#if showComments}
-        <section class="border-t border-stone-200 px-4 py-3 dark:border-stone-800" aria-label="Comments">
+        <section class="border-t border-stone-200 px-3 py-3 sm:px-4 dark:border-stone-800" aria-label="Comments">
             {#if commentCount > comments.length}
                 <p class="mb-2 text-xs text-stone-500 dark:text-stone-400">Showing {comments.length} of {commentCount} comments</p>
             {/if}
@@ -304,7 +304,7 @@
             </form>
         </section>
     {:else if post.featuredComment}
-        <div class="flex gap-2.5 border-t border-stone-200 px-4 py-3 dark:border-stone-800">
+        <div class="flex gap-2.5 border-t border-stone-200 px-3 py-3 sm:px-4 dark:border-stone-800">
             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white {post.featuredComment.color}" aria-hidden="true">
                 {post.featuredComment.initials}
             </span>

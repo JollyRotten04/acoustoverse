@@ -62,14 +62,14 @@
         </div>
     </div>
 
-    <div role="tablist" aria-label="Community sections" class="mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-t border-stone-200 px-4 dark:border-stone-800">
+    <div role="tablist" aria-label="Community sections" class="mt-4 flex gap-0.5 sm:gap-1 overflow-x-auto overflow-y-hidden border-t border-stone-200 px-2 sm:px-4 [scrollbar-width:none] dark:border-stone-800">
         {#each tabs as tab}
             <button
                 type="button"
                 role="tab"
                 aria-selected={active === tab}
-                onclick={() => (active = tab)}
-                class="-mb-px cursor-pointer whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium {active === tab
+                onclick={(e) => { active = tab; e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
+                class="-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium {active === tab
                     ? 'border-orange-600 text-stone-900 dark:text-stone-100'
                     : 'border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
             >

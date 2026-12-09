@@ -3,6 +3,8 @@
 // viewerRole is the signed-in user's role in this organization and must come
 // from the server; the API must re-check it on every management action.
 
+import { opportunityHref } from './opportunities.js';
+
 /**
  * Fills in the fields every organization page needs.
  * @param {Record<string, any>} o
@@ -56,7 +58,7 @@ export const orgs = {
                 { name: 'Inês Costa', initials: 'IC', color: 'bg-blue-700', href: '/profile/ines-costa', role: 'Keys', since: 2020 },
                 { name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', href: '/profile/bruno-faria', role: 'Drums', since: 2019 }
             ],
-            openSlots: [{ role: 'Bassist', label: 'Open audition' }],
+            openSlots: [{ role: 'Bassist', label: 'Open audition', href: opportunityHref('bassist-permanent-member') }],
             past: [
                 { name: 'Tiago Melo', role: 'Bass', years: '2019–2025' },
                 { name: 'Carla Dias', role: 'Trumpet', years: '2021–2024' }
@@ -78,7 +80,7 @@ export const orgs = {
             { label: 'Booking', value: 'Via message' },
             { label: 'Website', value: '[website]', url: null }
         ],
-        openings: [{ id: 1, kind: 'Audition', title: 'Bassist — permanent member', meta: 'Lisbon or remote rehearsals · Closes 15 Jan', href: null }],
+        openings: [{ id: 1, kind: 'Audition', title: 'Bassist — permanent member', meta: 'Lisbon or remote rehearsals · Closes 15 Jan', href: opportunityHref('bassist-permanent-member') }],
         affiliations: [harbour, northlight]
     }),
 

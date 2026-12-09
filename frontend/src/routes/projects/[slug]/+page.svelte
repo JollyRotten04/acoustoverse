@@ -106,7 +106,7 @@
 
     {#if project.slug}
         <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-            <div class="mx-auto flex max-w-7xl flex-col gap-4">
+            <div class="flex flex-col gap-4">
                 <nav aria-label="Breadcrumb" class="text-xs text-stone-500 dark:text-stone-400">
                     <a href="/projects" class="font-medium text-orange-700 hover:underline dark:text-orange-400">Projects</a>
                     <span aria-hidden="true">/</span>

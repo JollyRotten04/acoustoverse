@@ -1,4 +1,5 @@
 <script>
+    import { chip, chipRow } from '#lib/chips.js';
     import Header from '../../components/Header.svelte';
     import CommunityHeader from '../../components/Community/CommunityHeader.svelte';
     import DiscussionCard from '../../components/Community/DiscussionCard.svelte';
@@ -78,7 +79,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4">
+        <div class="flex flex-col gap-4">
             <CommunityHeader
                 {community}
                 {tabs}
@@ -113,15 +114,13 @@
                             {/if}
                         </form>
 
-                        <div class="flex flex-wrap gap-2" role="group" aria-label="Sort and filter discussions">
+                        <div class="{chipRow}" role="group" aria-label="Sort and filter discussions">
                             {#each filters as f}
                                 <button
                                     type="button"
                                     aria-pressed={sort === f}
                                     onclick={() => (sort = f)}
-                                    class="h-7 cursor-pointer rounded-full px-3 text-xs font-medium {sort === f
-                                        ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                                        : 'bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700'}"
+                                    class={chip(sort === f)}
                                 >
                                     {f}
                                 </button>

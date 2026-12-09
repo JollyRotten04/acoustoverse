@@ -1,12 +1,18 @@
 <script>
     import '../layout.css';
     import Header from '../components/Header.svelte';
+    import { onMount, tick } from 'svelte';
+    import { page } from '$app/state';
 
     // Sample data. Replace with real data (e.g. from +page.server.js) later.
+    /** @type {any[]} */
     let conversations = $state([
         {
-            id: 'jonah', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-800', shape: 'rounded-full',
+            id: 'jonah', slug: 'jonah-okafor', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-800', shape: 'rounded-full',
             subtitle: 'Composer · Connected · Active now', time: '10:42', unread: false,
+            // Presence must come from the server, and only for people who share their active
+            // status (and only to their connections); never inferred in the browser.
+            active: true,
             messages: [
                 { from: 'them', text: 'Mix v3 sounds great. Can we push the strings a touch in the last chorus?' },
                 { from: 'me', text: 'Yes — I’ll bring them up 1.5 dB and send v4 tonight.' },
@@ -21,7 +27,7 @@
             messages: [{ from: 'them', text: 'Rui: Setlist for Feb 7 attached' }]
         },
         {
-            id: 'daejin', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', shape: 'rounded-full',
+            id: 'daejin', slug: 'dae-jin-kim', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', shape: 'rounded-full',
             subtitle: 'Mastering engineer · Connected', time: 'Mon', unread: false,
             messages: [{ from: 'me', text: 'Thanks — sending the premaster Friday' }]
         },
@@ -31,6 +37,92 @@
             messages: [{ from: 'them', text: 'Lena: Room B confirmed for Jan 12–13' }]
         }
     ]);
+
+    // People you can message: your connections (sample). The API must check, on send, that the
+    // sender may message this person (connected, or allowed message requests), rate-limit
+    // sending, and store the message only for the two participants.
+    const contacts = [
+        { slug: 'jonah-okafor', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-800', subtitle: 'Composer · Connected · Active now', active: true },
+        { slug: 'dae-jin-kim', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', subtitle: 'Mastering engineer · Connected', active: false },
+        { slug: 'ana-lima', name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', subtitle: 'Session violinist · Connected', active: false },
+        { slug: 'bruno-faria', name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', subtitle: 'Drums · Connected', active: false },
+        { slug: 'ines-costa', name: 'Inês Costa', initials: 'IC', color: 'bg-blue-700', subtitle: 'Producer · Connected', active: false },
+        { slug: 'rui-santos', name: 'Rui Santos', initials: 'RS', color: 'bg-stone-700', subtitle: 'Drums · Connected', active: false },
+        { slug: 'sam-brennan', name: 'Sam Brennan', initials: 'SB', color: 'bg-stone-700', subtitle: 'Mixing engineer · Connected', active: false }
+    ];
+    const MAX_MESSAGE = 2000;
+
+    let composing = $state(false);
+    // Phones show one pane at a time: the conversation list, or the open conversation / new message.
+    // From md up both panes are always visible, so this only affects small screens.
+    /** @type {'list' | 'chat'} */
+    let mobilePane = $state('list');
+    let toQuery = $state('');
+    /** @type {typeof contacts[number] | null} */
+    let recipient = $state(null);
+    let composeText = $state('');
+    /** @type {HTMLInputElement | undefined} */
+    let toInput = $state();
+    /** @type {HTMLTextAreaElement | undefined} */
+    let composeBox = $state();
+
+    let matches = $derived(contacts.filter((c) => c.name.toLowerCase().includes(toQuery.trim().toLowerCase())).slice(0, 6));
+
+    /** @param {typeof contacts[number] | null} [to] */
+    async function startCompose(to = null) {
+        composing = true;
+        mobilePane = 'chat';
+        recipient = to;
+        toQuery = '';
+        composeText = '';
+        await tick();
+        (to ? composeBox : toInput)?.focus();
+    }
+
+    /** @param {typeof contacts[number]} c */
+    async function pickRecipient(c) {
+        recipient = c;
+        toQuery = '';
+        await tick();
+        composeBox?.focus();
+    }
+
+    /** @param {{ slug: string }} c */
+    const conversationWith = (c) => conversations.find((x) => x.slug === c.slug);
+
+    /** @param {Event} e */
+    function sendNew(e) {
+        e.preventDefault();
+        const text = composeText.trim().slice(0, MAX_MESSAGE);
+        if (!text || !recipient) return;
+        let conv = conversationWith(recipient);
+        if (!conv) {
+            conversations.unshift({
+                id: recipient.slug, slug: recipient.slug, name: recipient.name, initials: recipient.initials,
+                color: recipient.color, shape: 'rounded-full', subtitle: recipient.subtitle, time: 'Now',
+                unread: false, active: recipient.active, seen: undefined, messages: []
+            });
+            conv = conversations[0];
+        }
+        conv.messages.push({ from: 'me', text });
+        conv.time = 'Now';
+        conv.seen = undefined;
+        selectedId = conv.id;
+        tab = 'inbox';
+        query = '';
+        composing = false;
+    }
+
+    // "Message" on a profile links here as ?to=<profile>. Only people in your contacts are
+    // accepted; anything else in the URL is ignored.
+    onMount(() => {
+        const to = page.url.searchParams.get('to');
+        const c = to ? contacts.find((x) => x.slug === to) : null;
+        if (!c) return;
+        const existing = conversationWith(c);
+        if (existing) select(existing);
+        else startCompose(c);
+    });
 
     let tab = $state('inbox');
     let selectedId = $state('jonah');
@@ -51,6 +143,8 @@
     }
 
     function select(c) {
+        composing = false;
+        mobilePane = 'chat';
         selectedId = c.id;
         c.unread = false;
     }
@@ -80,19 +174,21 @@
         <Header />
     </div>
 
-    <div class="box-border flex min-h-0 flex-1 overflow-hidden p-4 sm:px-8 lg:px-16">
+    <div class="box-border flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4 px-4 lg:px-16">
 
-        <div class="grid h-full min-h-0 w-full grid-rows-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden rounded-xl border border-stone-200 bg-white md:grid-cols-[340px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] dark:border-stone-800 dark:bg-stone-900">
+        <div class="{mobilePane === 'chat' ? 'hidden md:flex' : 'flex'} shrink-0 flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="m-0 text-2xl leading-9 font-bold text-stone-900 dark:text-stone-100">Messages</h1>
+                <p class="m-0 text-sm text-stone-500 dark:text-stone-400">Conversations with your connections, bands and organizations.</p>
+            </div>
+            <button type="button" onclick={() => startCompose()} aria-pressed={composing} class="h-10 cursor-pointer rounded-[10px] bg-orange-700 px-4 text-sm font-semibold text-white hover:brightness-110 dark:bg-orange-600">+ New message</button>
+        </div>
+
+        <div class="grid min-h-0 w-full grid-cols-1 overflow-hidden rounded-xl border border-stone-200 bg-white md:h-[calc(100dvh-16rem)] md:min-h-[26rem] md:grid-cols-[280px_minmax(0,1fr)] lg:h-[calc(100dvh-12rem)] lg:grid-cols-[340px_minmax(0,1fr)] dark:border-stone-800 dark:bg-stone-900 {mobilePane === 'chat' ? 'h-[calc(100dvh-11rem)] min-h-[22rem]' : ''}">
 
             <!-- ============ Conversation list ============ -->
-            <section class="flex min-h-0 flex-col border-b border-stone-200 md:border-b-0 md:border-r dark:border-stone-700" aria-label="Conversations">
+            <section class="{mobilePane === 'chat' ? 'hidden md:flex' : 'flex'} min-h-0 flex-col md:border-r md:border-stone-200 dark:md:border-stone-700" aria-label="Conversations">
                 <div class="shrink-0 p-4 pb-3">
-                    <div class="mb-3 flex items-center justify-between">
-                        <h1 class=" text-2xl font-bold tracking-tight">Messages</h1>
-                        <button type="button" aria-label="New message" class="grid h-8 w-8 place-items-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700 cursor-pointer">
-                            <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
-                        </button>
-                    </div>
 
                     <div class="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-stone-200 p-1 dark:bg-stone-900" role="tablist">
                         {#each [['inbox', 'Inbox'], ['requests', 'Requests · 2']] as [key, label]}
@@ -112,9 +208,12 @@
                         {#each visible as c (c.id)}
                             <li class="border-b border-stone-100 dark:border-stone-700/60">
                                 <button type="button" onclick={() => select(c)} aria-current={c.id === selectedId ? 'true' : undefined}
-                                        class="flex w-full items-center gap-3 px-4 py-3 text-left transition cursor-pointer
-                                               {c.id === selectedId ? 'bg-orange-50 dark:bg-orange-950/30' : 'hover:bg-stone-50 dark:hover:bg-stone-700/40'}">
-                                    <span class="grid h-11 w-11 shrink-0 place-items-center text-sm font-bold text-white {c.shape} {c.color}">{c.initials}</span>
+                                        class="flex w-full items-center gap-3 border-l-[3px] py-3 pr-4 pl-[13px] text-left transition cursor-pointer
+                                               {c.id === selectedId && !composing ? 'border-l-transparent hover:bg-stone-50 md:border-l-orange-700 md:bg-orange-50 dark:hover:bg-stone-700/40 dark:md:border-l-orange-600 dark:md:bg-orange-950' : 'border-l-transparent hover:bg-stone-50 dark:hover:bg-stone-700/40'}">
+                                    <span class="relative shrink-0">
+                                        <span class="grid h-11 w-11 place-items-center text-sm font-bold text-white {c.shape} {c.color}">{c.initials}</span>
+                                        {#if c.active}<span class="absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-2 {c.id === selectedId ? 'border-orange-50 dark:border-orange-950' : 'border-white dark:border-stone-800'} bg-emerald-500" title="Active now"></span><span class="sr-only">, active now</span>{/if}
+                                    </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-center justify-between gap-2">
                                             <span class="truncate text-sm font-bold">{c.name}</span>
@@ -137,11 +236,91 @@
             </section>
 
             <!-- ============ Conversation ============ -->
-            {#if selected}
-                <section class="flex min-h-0 min-w-0 flex-col bg-stone-50 dark:bg-stone-900/40" aria-label="Conversation with {selected.name}">
-                    <div class="flex shrink-0 items-center justify-between border-b border-stone-200 bg-white px-5 py-3 dark:border-stone-700 dark:bg-stone-800">
-                        <div class="flex min-w-0 items-center gap-3">
-                            <span class="grid h-10 w-10 shrink-0 place-items-center text-sm font-bold text-white {selected.shape} {selected.color}">{selected.initials}</span>
+            {#if composing}
+                <section class="{mobilePane === 'list' ? 'hidden md:flex' : 'flex'} min-h-0 min-w-0 flex-col bg-stone-50 dark:bg-stone-900/40" aria-label="New message">
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-3 sm:px-5 dark:border-stone-700 dark:bg-stone-800">
+                        <button type="button" onclick={() => (mobilePane = 'list')} aria-label="Back to conversations" class="-ml-2 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg text-stone-600 hover:bg-stone-100 md:hidden dark:text-stone-300 dark:hover:bg-stone-700">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                        </button>
+                        <h2 class="mr-auto text-sm font-bold">New message</h2>
+                        <button type="button" onclick={() => (composing = false)} aria-label="Close new message" class="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                        </button>
+                    </div>
+
+                    <form onsubmit={sendNew} class="flex min-h-0 flex-1 flex-col">
+                        <div class="shrink-0 border-b border-stone-200 bg-white px-5 py-3 dark:border-stone-700 dark:bg-stone-800">
+                            <div class="flex items-center gap-2">
+                                <label for="compose-to" class="text-sm font-semibold text-stone-500 dark:text-stone-400">To<span class="ml-0.5 font-semibold text-red-600 dark:text-red-400" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                                {#if recipient}
+                                    <span class="flex items-center gap-1.5 rounded-full bg-orange-50 py-1 pr-1.5 pl-1 text-sm font-medium text-orange-800 dark:bg-orange-950 dark:text-orange-300">
+                                        <span class="grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold text-white {recipient.color}" aria-hidden="true">{recipient.initials}</span>
+                                        {recipient.name}
+                                        <button type="button" onclick={() => startCompose()} aria-label="Remove {recipient.name}" class="grid h-5 w-5 cursor-pointer place-items-center rounded-full hover:bg-orange-100 dark:hover:bg-orange-900">×</button>
+                                    </span>
+                                {:else}
+                                    <input id="compose-to" bind:this={toInput} bind:value={toQuery} autocomplete="off" placeholder="Search your connections" class="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm outline-none placeholder:text-stone-400" />
+                                {/if}
+                            </div>
+                        </div>
+
+                        {#if !recipient}
+                            <ul class="min-h-0 flex-1 overflow-y-auto bg-white py-1 dark:bg-stone-800" aria-label="Connections">
+                                {#each matches as c (c.slug)}
+                                    <li>
+                                        <button type="button" onclick={() => pickRecipient(c)} class="flex w-full cursor-pointer items-center gap-3 px-5 py-2.5 text-left hover:bg-stone-50 dark:hover:bg-stone-700/40">
+                                            <span class="relative shrink-0">
+                                                <span class="grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-white {c.color}">{c.initials}</span>
+                                                {#if c.active}<span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-stone-800" title="Active now"></span><span class="sr-only">, active now</span>{/if}
+                                            </span>
+                                            <span class="min-w-0">
+                                                <span class="block truncate text-sm font-semibold">{c.name}</span>
+                                                <span class="block truncate text-xs text-stone-500 dark:text-stone-400">{c.subtitle}</span>
+                                            </span>
+                                            {#if conversationWith(c)}<span class="ml-auto shrink-0 text-[11px] text-stone-500 dark:text-stone-400">Existing chat</span>{/if}
+                                        </button>
+                                    </li>
+                                {:else}
+                                    <li class="px-5 py-6 text-center text-sm text-stone-500 dark:text-stone-400">No connections match “{toQuery}”.</li>
+                                {/each}
+                            </ul>
+                        {:else}
+                            <div class="min-h-0 flex-1 px-5 py-5">
+                                <p class="text-center text-xs text-stone-500 dark:text-stone-400">
+                                    {conversationWith(recipient) ? `This will be added to your conversation with ${recipient.name}.` : `This starts a new conversation with ${recipient.name}.`}
+                                </p>
+                            </div>
+                        {/if}
+
+                        <div class="flex shrink-0 items-end gap-3 border-t border-stone-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-800">
+                            <label for="compose-text" class="sr-only">Message</label>
+                            <textarea
+                                id="compose-text"
+                                bind:this={composeBox}
+                                bind:value={composeText}
+                                rows="2"
+                                maxlength={MAX_MESSAGE}
+                                disabled={!recipient}
+                                placeholder={recipient ? `Write a message to ${recipient.name}…` : 'Choose who to message first'}
+                                onkeydown={(e) => { if (e.key === 'Enter' && !e.shiftKey) sendNew(e); }}
+                                class="{input} max-h-40 flex-1 resize-none rounded-xl disabled:cursor-not-allowed disabled:opacity-60"
+                            ></textarea>
+                            <button type="submit" disabled={!recipient || !composeText.trim()}
+                                    class="shrink-0 cursor-pointer rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50">Send</button>
+                        </div>
+                    </form>
+                </section>
+            {:else if selected}
+                <section class="{mobilePane === 'list' ? 'hidden md:flex' : 'flex'} min-h-0 min-w-0 flex-col bg-stone-50 dark:bg-stone-900/40" aria-label="Conversation with {selected.name}">
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-3 sm:px-5 dark:border-stone-700 dark:bg-stone-800">
+                        <button type="button" onclick={() => (mobilePane = 'list')} aria-label="Back to conversations" class="-ml-2 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg text-stone-600 hover:bg-stone-100 md:hidden dark:text-stone-300 dark:hover:bg-stone-700">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                        </button>
+                        <div class="mr-auto flex min-w-0 items-center gap-3">
+                            <span class="relative shrink-0">
+                                <span class="grid h-10 w-10 place-items-center text-sm font-bold text-white {selected.shape} {selected.color}">{selected.initials}</span>
+                                {#if selected.active}<span class="absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-stone-800 bg-emerald-500" title="Active now"></span><span class="sr-only">, active now</span>{/if}
+                            </span>
                             <div class="min-w-0">
                                 <h2 class="truncate text-sm font-bold leading-tight">{selected.name}</h2>
                                 <p class="truncate text-xs text-stone-500 dark:text-stone-400">{selected.subtitle}</p>
@@ -152,7 +331,7 @@
                         </button>
                     </div>
 
-                    <div bind:this={thread} class="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-5 [&>*]:shrink-0">
+                    <div bind:this={thread} class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 [&>*]:shrink-0">
                         <p class="text-center text-xs text-stone-500 dark:text-stone-400">Today</p>
                         {#each selected.messages as m}
                             <div class="flex {m.from === 'me' ? 'justify-end' : 'justify-start'}">
@@ -175,13 +354,13 @@
                         {/if}
                     </div>
 
-                    <form onsubmit={send} class="flex shrink-0 items-center gap-3 border-t border-stone-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-800">
+                    <form onsubmit={send} class="flex shrink-0 items-center gap-2 border-t border-stone-200 bg-white px-3 py-3 sm:gap-3 sm:px-4 dark:border-stone-700 dark:bg-stone-800">
                         <button type="button" aria-label="Attach file" class="shrink-0 text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 cursor-pointer">
                             <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.2 7" /></svg>
                         </button>
                         <input type="text" bind:value={draft} placeholder="Write a message…" aria-label="Message" class="{input} flex-1 rounded-xl" />
                         <button type="submit" disabled={!draft.trim()}
-                                class="shrink-0 rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">Send</button>
+                                class="shrink-0 rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:px-5">Send</button>
                     </form>
                 </section>
             {/if}

@@ -17,6 +17,7 @@
 		'/network': 'Network',
 		'/communities': 'Communities',
 		'/projects': 'Projects',
+		'/projects/new': 'New project',
 		'/events': 'Events',
 		'/organizations': 'My organizations',
 		'/bookmarks': 'Bookmarks',
@@ -25,7 +26,8 @@
 		'/messages': 'Messages',
 		'/notifications': 'Notifications',
 		'/onboarding': 'Set up your profile',
-		'/events/[slug]': 'Event'
+		'/events/[slug]': 'Event',
+		'/settings': 'Settings'
 	};
 
 	let pageName = $derived.by(() => {

@@ -1,4 +1,5 @@
 <script>
+    import { chip, chipRow } from '#lib/chips.js';
     let {
         works = [
             { id: 1, title: 'Low Tide', type: 'Single', role: 'Producer, Guitar', year: 2026, color: 'bg-orange-600', cover: null, categories: ['Singles', 'Productions'], href: '/works/low-tide' },
@@ -35,16 +36,13 @@
     </div>
 
     <!-- Filters -->
-    <div role="group" aria-label="Filter works" class="mt-4 flex flex-wrap gap-2">
+    <div role="group" aria-label="Filter works" class="mt-4 {chipRow}">
         {#each filters as name}
             <button
                 type="button"
                 aria-pressed={filter === name}
                 onclick={() => (filter = name)}
-                class="cursor-pointer rounded-full border px-3.5 py-1 text-xs font-medium transition-colors
-                    {filter === name
-                        ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                        : 'border-stone-200 bg-stone-100 text-stone-800 hover:bg-stone-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'}"
+                class={chip(filter === name)}
             >
                 {name}
             </button>

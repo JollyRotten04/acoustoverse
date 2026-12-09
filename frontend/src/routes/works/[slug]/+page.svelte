@@ -17,7 +17,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto max-w-7xl">
+        <div>
 
             <nav aria-label="Breadcrumb" class="mb-4 text-sm">
                 <ol class="flex flex-wrap items-center gap-1.5 text-stone-500 dark:text-stone-400">

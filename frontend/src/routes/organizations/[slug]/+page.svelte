@@ -45,7 +45,7 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:gap-8 lg:items-start">
+        <div class="flex flex-col gap-4 lg:flex-row lg:gap-8 lg:items-start">
 
             <!-- Main column -->
             <div class="flex min-w-0 flex-1 flex-col gap-4">

@@ -25,11 +25,20 @@
         {/each}
         {#each lineup.openSlots ?? [] as slot (slot.role)}
             <li>
-                <div class="flex h-full flex-col items-center rounded-xl border border-dashed border-amber-200 bg-amber-50/60 p-4 text-center dark:border-amber-900 dark:bg-amber-950/30">
-                    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-stone-200/70 text-xl font-bold text-amber-800 dark:bg-stone-800 dark:text-amber-300" aria-hidden="true">?</span>
-                    <span class="mt-3 text-sm font-semibold text-stone-900 dark:text-stone-100">{slot.role}</span>
-                    <button type="button" onclick={onopenslot} class="mt-1 cursor-pointer text-xs font-semibold text-orange-700 hover:underline dark:text-orange-400">{slot.label}</button>
-                </div>
+                {#if slot.href}
+                    <!-- The whole slot opens the matching opportunity. -->
+                    <a href={slot.href} aria-label="{slot.role}: {slot.label}. View the opportunity" class="group flex h-full flex-col items-center rounded-xl border border-dashed border-amber-200 bg-amber-50/60 p-4 text-center hover:border-amber-300 hover:bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 dark:hover:bg-amber-950/50">
+                        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-stone-200/70 text-xl font-bold text-amber-800 dark:bg-stone-800 dark:text-amber-300" aria-hidden="true">?</span>
+                        <span class="mt-3 text-sm font-semibold text-stone-900 dark:text-stone-100">{slot.role}</span>
+                        <span class="mt-1 text-xs font-semibold text-orange-700 group-hover:underline dark:text-orange-400">{slot.label} →</span>
+                    </a>
+                {:else}
+                    <div class="flex h-full flex-col items-center rounded-xl border border-dashed border-amber-200 bg-amber-50/60 p-4 text-center dark:border-amber-900 dark:bg-amber-950/30">
+                        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-stone-200/70 text-xl font-bold text-amber-800 dark:bg-stone-800 dark:text-amber-300" aria-hidden="true">?</span>
+                        <span class="mt-3 text-sm font-semibold text-stone-900 dark:text-stone-100">{slot.role}</span>
+                        <button type="button" onclick={onopenslot} class="mt-1 cursor-pointer text-xs font-semibold text-orange-700 hover:underline dark:text-orange-400">{slot.label}</button>
+                    </div>
+                {/if}
             </li>
         {/each}
     </ul>

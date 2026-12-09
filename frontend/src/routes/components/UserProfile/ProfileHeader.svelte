@@ -84,7 +84,7 @@
     </div>
 
     <!-- Avatar and actions -->
-    <div class="flex items-start justify-between gap-4 px-6">
+    <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 sm:flex-nowrap sm:px-6">
         <div class="relative z-10 -mt-12 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white text-3xl font-bold text-white dark:border-stone-900 {profile.avatarColor ?? 'bg-orange-700'}">
             {#if profile.avatarUrl}
                 <img src={profile.avatarUrl} alt={profile.name} class="h-full w-full object-cover" />
@@ -93,7 +93,7 @@
             {/if}
         </div>
 
-        <div class="flex flex-wrap justify-end gap-2 pt-3">
+        <div class="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end sm:pt-3 [&>button]:flex-1 [&>button]:whitespace-nowrap sm:[&>button]:flex-none">
             {#if !isOwner}
                 <button
                     type="button"
@@ -118,7 +118,7 @@
     </div>
 
     <!-- Identity -->
-    <div class="px-6 pt-3">
+    <div class="px-4 pt-3 sm:px-6">
         <h1 class="flex flex-wrap items-baseline gap-x-3 text-2xl font-bold text-stone-900 sm:text-3xl dark:text-stone-100">
             {profile.name}
             {#if profile.pronouns}
@@ -168,14 +168,14 @@
 
     <!-- Tabs -->
     {#if tabs.length}
-    <div role="tablist" aria-label="Profile sections" class="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-stone-200 px-6 dark:border-stone-800">
+    <div role="tablist" aria-label="Profile sections" class="mt-5 flex gap-0.5 sm:gap-1 overflow-x-auto overflow-y-hidden border-b border-stone-200 px-2 sm:px-6 [scrollbar-width:none] dark:border-stone-800">
         {#each tabs as tab}
             <button
                 type="button"
                 role="tab"
                 aria-selected={active === tab}
-                onclick={() => (active = tab)}
-                class="-mb-px cursor-pointer whitespace-nowrap border-b-[3px] px-4 py-3.5 text-sm font-medium transition-colors
+                onclick={(e) => { active = tab; e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
+                class="-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-[3px] px-3 py-3 sm:px-4 sm:py-3.5 text-sm font-medium transition-colors
                     {active === tab
                         ? 'border-orange-600 font-semibold text-stone-900 dark:text-stone-100'
                         : 'border-transparent text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"

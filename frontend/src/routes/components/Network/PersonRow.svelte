@@ -7,7 +7,7 @@
     let label = $derived(person.kind === 'organization' ? 'View page' : 'View profile');
 </script>
 
-<div class="group/row flex items-start gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-stone-50 dark:hover:bg-stone-800/40">
+<div class="group/row flex flex-wrap items-start gap-x-3 gap-y-2 rounded-xl sm:flex-nowrap px-2 py-3 transition-colors hover:bg-stone-50 dark:hover:bg-stone-800/40">
     <svelte:element
         this={person.href ? 'a' : 'span'}
         href={person.href}
@@ -41,7 +41,7 @@
     </div>
 
     {#if children}
-        <div class="flex shrink-0 items-center gap-1.5 self-center">
+        <div class="flex shrink-0 basis-full items-center justify-end gap-1.5 sm:basis-auto sm:self-center">
             {@render children()}
         </div>
     {/if}

@@ -10,6 +10,8 @@
     import OpportunitiesForYou from '../components/Dashboard/OpportunitiesForYou.svelte';
     import UpcomingEvents from '../components/Dashboard/UpcomingEvents.svelte';
     import PostCard from '../components/Dashboard/PostCard.svelte';
+    import { MediaQuery } from 'svelte/reactivity';
+    import { tick } from 'svelte';
 
     let { children } = $props();
 
@@ -156,6 +158,41 @@
             ...posts
         ];
     }
+    // ---- Hub panel (phones and tablets) ----
+    const wide = new MediaQuery('min-width: 64rem', true);
+    let hubOpen = $state(false);
+    /** @type {HTMLDivElement | undefined} */
+    let hub = $state();
+    /** @type {HTMLButtonElement | undefined} */
+    let hubButton = $state();
+
+    async function openHub() {
+        hubOpen = true;
+        await tick();
+        hub?.focus();
+    }
+
+    /** @param {boolean} [returnFocus] */
+    function closeHub(returnFocus = false) {
+        hubOpen = false;
+        if (returnFocus) hubButton?.focus();
+    }
+
+    // Close if the screen grows to the sidebar layout; lock page scroll while the panel is open.
+    $effect(() => {
+        if (wide.current) hubOpen = false;
+    });
+    $effect(() => {
+        if (!hubOpen) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = prev; };
+    });
+    // Following a link inside the panel closes it.
+    /** @param {MouseEvent} e */
+    function onHubClick(e) {
+        if (hubOpen && /** @type {HTMLElement} */ (e.target).closest('a[href]')) hubOpen = false;
+    }
 </script>
 
 <div class="box-border flex h-full min-h-0 w-full flex-col overflow-hidden dark:bg-stone-900">
@@ -164,22 +201,74 @@
         <Header />
     </div>
 
-    <div class="box-border flex min-h-0 flex-1 gap-8 overflow-hidden p-4 px-16">
+    <!-- Below lg the page is the newsfeed alone; profile, shortcuts, communities and suggestions
+         live in a "hub" panel that slides in from the left. lg: sidebar + feed, with suggestions
+         under the sidebar. xl: three columns. -->
+    <div class="box-border grid flex-1 grid-cols-1 items-start gap-4 p-4 px-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-8 lg:px-16 xl:grid-cols-[16rem_minmax(0,1fr)_16rem] xl:grid-rows-[auto]">
 
-        <div class="flex w-64 shrink-0 flex-col gap-4 overflow-hidden [&>*]:shrink-0">
+        <!-- Hub: an off-canvas panel below lg; from lg it dissolves (display: contents) into the grid. -->
+        {#if hubOpen}
+            <button type="button" aria-label="Close hub" tabindex="-1" onclick={() => closeHub(true)} class="fixed inset-0 z-50 cursor-default bg-black/40 lg:hidden"></button>
+        {/if}
+        <div
+            bind:this={hub}
+            id="dashboard-hub"
+            role={wide.current ? undefined : 'dialog'}
+            aria-modal={wide.current ? undefined : true}
+            aria-label={wide.current ? undefined : 'Your hub'}
+            tabindex="-1"
+            onclick={onHubClick}
+            onkeydown={(e) => { if (e.key === 'Escape' && hubOpen) { e.stopPropagation(); closeHub(true); } }}
+            class="fixed inset-y-0 left-0 z-50 flex w-[min(22rem,88vw)] flex-col gap-4 overflow-y-auto overscroll-contain bg-stone-50 p-4 pt-[calc(1rem+env(safe-area-inset-top))] shadow-2xl outline-none transition-transform duration-200 lg:contents dark:bg-stone-950
+                {hubOpen ? 'translate-x-0' : 'invisible -translate-x-full lg:visible'}"
+        >
+            <div class="flex items-center justify-between lg:hidden">
+                <p class="m-0 text-base font-bold text-stone-900 dark:text-stone-100">Your hub</p>
+                <button type="button" onclick={() => closeHub(true)} aria-label="Close hub" class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-stone-600 hover:bg-stone-200 dark:text-stone-300 dark:hover:bg-stone-800">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+            </div>
 
-            <DashboardProfileContainer
-                user={data.user}
-                stats={data.stats}
-                communities={data.communities}
-            />
+            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+                <DashboardProfileContainer
+                    user={data.user}
+                    stats={data.stats}
+                    communities={data.communities}
+                />
 
-            <DashboardQuickLinks/>
+                <DashboardQuickLinks/>
 
-            <YourCommunities communities={data.communities} />
+                <YourCommunities communities={data.communities} />
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2 xl:col-start-3 xl:row-start-1">
+                <PeopleYouMayKnow/>
+
+                <OpportunitiesForYou/>
+
+                <UpcomingEvents/>
+            </div>
         </div>
 
-        <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-4 self-stretch overflow-y-auto [&>*]:shrink-0">
+        <!-- Newsfeed -->
+        <div inert={hubOpen && !wide.current} class="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:row-span-1">
+
+            <!-- Opens the hub on phones and tablets. -->
+            <button
+                bind:this={hubButton}
+                type="button"
+                onclick={openHub}
+                aria-expanded={hubOpen}
+                aria-controls="dashboard-hub"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 text-left hover:bg-stone-50 lg:hidden dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800"
+            >
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white" aria-hidden="true">{data.user.initials}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-sm font-semibold text-stone-900 dark:text-stone-100">Your hub</span>
+                    <span class="block truncate text-xs text-stone-500 dark:text-stone-400">Profile, shortcuts, communities and suggestions</span>
+                </span>
+                <svg class="h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
 
             <AddPost
                 user={data.user}
@@ -190,15 +279,15 @@
             {#each posts as post (post.id)}
                 <PostCard {post} viewer={{ name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', role: data.user.headline.split(' · ')[0], href: '/profile' }} />
             {/each}
-        </div>
 
-        <div class="flex w-64 shrink-0 flex-col gap-4 overflow-hidden [&>*]:shrink-0">
-
-            <PeopleYouMayKnow/>
-
-            <OpportunitiesForYou/>
-
-            <UpcomingEvents/>
+            <!-- End of feed -->
+            <div class="flex flex-col items-center gap-2 px-4 pb-4 pt-6 text-center" role="note">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-400" aria-hidden="true">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                </span>
+                <p class="m-0 text-sm font-semibold text-stone-700 dark:text-stone-300">That’s all for now</p>
+                <p class="m-0 text-sm text-stone-500 dark:text-stone-400">Let’s jam again soon.</p>
+            </div>
         </div>
     </div>
 </div>

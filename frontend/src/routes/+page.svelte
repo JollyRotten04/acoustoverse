@@ -80,7 +80,7 @@
     <!-- ============ HERO ============ -->
     <section class="bg-stone-900 text-white">
         <!-- Nav -->
-        <header class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
+        <header class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div class="flex items-center gap-8">
                 <a href="/" class="flex items-center gap-2.5">
                     <span class="grid h-8 w-8 place-items-center rounded-lg bg-orange-600">
@@ -90,7 +90,7 @@
                             <path d="M14 5.5a9 9 0 0 1 0 13" />
                         </svg>
                     </span>
-                    <span class=" text-base font-semibold tracking-tight">Acoustoverse</span>
+                    <span class="hidden text-base font-semibold tracking-tight min-[400px]:inline">Acoustoverse</span>
                 </a>
                 <nav class="hidden items-center gap-6 md:flex">
                     {#each navLinks as link}
@@ -98,11 +98,11 @@
                     {/each}
                 </nav>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="/auth" class="px-3 py-2 text-sm font-semibold hover:text-white/80">Sign in</a>
+            <div class="flex shrink-0 items-center gap-1 sm:gap-3">
+                <a href="/auth" class="whitespace-nowrap px-3 py-2 text-sm font-semibold hover:text-white/80">Sign in</a>
                 <a href="/auth?mode=signup"
-                   class="rounded-lg bg-orange-600 px-3.5 py-2 text-sm font-semibold transition hover:bg-orange-700">
-                    Join Acoustoverse
+                   class="whitespace-nowrap rounded-lg bg-orange-600 px-3.5 py-2 text-sm font-semibold transition hover:bg-orange-700">
+                    Join<span class="hidden sm:inline"> Acoustoverse</span>
                 </a>
             </div>
         </header>
