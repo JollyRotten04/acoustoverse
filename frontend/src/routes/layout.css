@@ -3,6 +3,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Desktop layouts only on wide *landscape* screens. Portrait tablets (including a 1024px-wide
+   iPad Pro 13 held upright) keep the single-column, phone-style layout. */
+@custom-variant desk (@media (width >= 64rem) and (orientation: landscape));
+@custom-variant deskxl (@media (width >= 80rem) and (orientation: landscape));
+/* Large portrait screens (e.g. iPad Pro 13 upright): desktop header, sized up for touch. */
+@custom-variant tall (@media (width >= 64rem) and (orientation: portrait));
+
 :root {
     color-scheme: light;
     --bg: var(--color-stone-50);
@@ -45,20 +52,14 @@
     }
 
     /* Room for the fixed top bar on phones and tablets (it scrolls with the page from lg up).
-       Matches the bar's min-h-14 / sm:min-h-16 plus its 1px border. */
+       Matches the bar's min-h-16 plus its 1px border. */
     body:has(#app-header) {
-        padding-top: calc(3.5rem + 1px + env(safe-area-inset-top));
-    }
-
-    @media (width >= 40rem) {
-        body:has(#app-header) {
-            padding-top: calc(4rem + 1px + env(safe-area-inset-top));
-        }
+        padding-top: calc(4rem + 1px + env(safe-area-inset-top));
     }
 
     /* In-page jumps (anchors, scrollIntoView) land below the fixed bar. */
     html:has(#app-header) {
-        scroll-padding-top: 4.5rem;
+        scroll-padding-top: 5rem;
     }
 
     @media (width >= 64rem) {
@@ -78,9 +79,38 @@
 /* ================= Accessibility preferences (set in Settings › Accessibility) ================= */
 
 /* Text size. Percentages keep the user's own browser setting as the base; Tailwind sizes are rem, so everything scales. */
-html[data-text-size='sm'] { font-size: 87.5%; }
-html[data-text-size='lg'] { font-size: 112.5%; }
-html[data-text-size='xl'] { font-size: 125%; }
+/* Base text size = the user's choice (Settings → Accessibility) × a device boost.
+   Everything sized in rem follows it. Media queries are unaffected (they use the browser default). */
+html { --text-scale: 1; --device-scale: 1; font-size: calc(100% * var(--text-scale) * var(--device-scale)); }
+html[data-text-size='sm'] { --text-scale: 0.875; }
+html[data-text-size='lg'] { --text-scale: 1.125; }
+html[data-text-size='xl'] { --text-scale: 1.25; }
+
+/* Large portrait screens (e.g. iPad Pro 13 upright) are held at arm's length: a little larger. */
+@media (width >= 64rem) and (orientation: portrait) {
+    html { --device-scale: 1.125; }
+}
+
+/* Large and extra-large text on screens under 80rem: the desktop nav's six labels would crowd
+   out the search box, so the nav goes icon-only. Labels stay in the accessibility tree
+   (visually hidden, not display:none), so screen readers still announce "Home", "Network"… */
+@media (width < 80rem) {
+    html:is([data-text-size='lg'], [data-text-size='xl']) #app-header nav a {
+        min-width: 3rem;
+    }
+    /* The logo mark stays; the brand name ("Acoustoverse") makes way for search. */
+    html:is([data-text-size='lg'], [data-text-size='xl']) #app-header .brand-word {
+        display: none;
+    }
+    html:is([data-text-size='lg'], [data-text-size='xl']) #app-header .nav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
 
 /* Colour vision. Status colours move to hues that stay distinct; text labels always carry the meaning too. */
 /* Red-green (protanopia, deuteranopia): green becomes blue. */

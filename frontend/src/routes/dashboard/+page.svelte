@@ -159,7 +159,7 @@
         ];
     }
     // ---- Hub panel (phones and tablets) ----
-    const wide = new MediaQuery('min-width: 64rem', true);
+    const wide = new MediaQuery('(min-width: 64rem) and (orientation: landscape)', true);
     let hubOpen = $state(false);
     /** @type {HTMLDivElement | undefined} */
     let hub = $state();
@@ -202,13 +202,13 @@
     </div>
 
     <!-- Below lg the page is the newsfeed alone; profile, shortcuts, communities and suggestions
-         live in a "hub" panel that slides in from the left. lg: sidebar + feed, with suggestions
-         under the sidebar. xl: three columns. -->
-    <div class="box-border grid flex-1 grid-cols-1 items-start gap-4 p-4 px-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-8 lg:px-16 xl:grid-cols-[16rem_minmax(0,1fr)_16rem] xl:grid-rows-[auto]">
+         live in a "hub" panel that slides in from the left. desk: sidebar + feed, with suggestions
+         under the sidebar. deskxl: three columns. -->
+    <div class="box-border grid flex-1 grid-cols-1 items-start gap-4 p-4 px-4 sm:px-6 tall:px-8 desk:grid-cols-[16rem_minmax(0,1fr)] desk:grid-rows-[auto_1fr] desk:gap-8 desk:px-16 deskxl:grid-cols-[16rem_minmax(0,1fr)_16rem] deskxl:grid-rows-[auto]">
 
         <!-- Hub: an off-canvas panel below lg; from lg it dissolves (display: contents) into the grid. -->
         {#if hubOpen}
-            <button type="button" aria-label="Close hub" tabindex="-1" onclick={() => closeHub(true)} class="fixed inset-0 z-50 cursor-default bg-black/40 lg:hidden"></button>
+            <button type="button" aria-label="Close hub" tabindex="-1" onclick={() => closeHub(true)} class="fixed inset-0 z-50 cursor-default bg-black/40 desk:hidden"></button>
         {/if}
         <div
             bind:this={hub}
@@ -219,17 +219,17 @@
             tabindex="-1"
             onclick={onHubClick}
             onkeydown={(e) => { if (e.key === 'Escape' && hubOpen) { e.stopPropagation(); closeHub(true); } }}
-            class="fixed inset-y-0 left-0 z-50 flex w-[min(22rem,88vw)] flex-col gap-4 overflow-y-auto overscroll-contain bg-stone-50 p-4 pt-[calc(1rem+env(safe-area-inset-top))] shadow-2xl outline-none transition-transform duration-200 lg:contents dark:bg-stone-950
-                {hubOpen ? 'translate-x-0' : 'invisible -translate-x-full lg:visible'}"
+            class="fixed inset-y-0 left-0 z-50 flex w-[min(22rem,88vw)] flex-col gap-4 overflow-y-auto overscroll-contain bg-stone-50 p-4 pt-[calc(1rem+env(safe-area-inset-top))] shadow-2xl outline-none transition-transform duration-200 desk:contents dark:bg-stone-950
+                {hubOpen ? 'translate-x-0' : 'invisible -translate-x-full desk:visible'}"
         >
-            <div class="flex items-center justify-between lg:hidden">
+            <div class="flex items-center justify-between desk:hidden">
                 <p class="m-0 text-base font-bold text-stone-900 dark:text-stone-100">Your hub</p>
                 <button type="button" onclick={() => closeHub(true)} aria-label="Close hub" class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-stone-600 hover:bg-stone-200 dark:text-stone-300 dark:hover:bg-stone-800">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 </button>
             </div>
 
-            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+            <div class="flex min-w-0 flex-col gap-4 desk:col-start-1 desk:row-start-1">
                 <DashboardProfileContainer
                     user={data.user}
                     stats={data.stats}
@@ -241,7 +241,7 @@
                 <YourCommunities communities={data.communities} />
             </div>
 
-            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2 xl:col-start-3 xl:row-start-1">
+            <div class="flex min-w-0 flex-col gap-4 desk:col-start-1 desk:row-start-2 deskxl:col-start-3 deskxl:row-start-1">
                 <PeopleYouMayKnow/>
 
                 <OpportunitiesForYou/>
@@ -251,7 +251,7 @@
         </div>
 
         <!-- Newsfeed -->
-        <div inert={hubOpen && !wide.current} class="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:row-span-1">
+        <div inert={hubOpen && !wide.current} class="mx-auto flex w-full min-w-0 max-w-[52rem] tall:max-w-none flex-col gap-4 desk:mx-0 desk:max-w-none desk:col-start-2 desk:row-span-2 desk:row-start-1 deskxl:row-span-1">
 
             <!-- Opens the hub on phones and tablets. -->
             <button
@@ -260,7 +260,7 @@
                 onclick={openHub}
                 aria-expanded={hubOpen}
                 aria-controls="dashboard-hub"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 text-left hover:bg-stone-50 lg:hidden dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 text-left hover:bg-stone-50 desk:hidden dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800"
             >
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white" aria-hidden="true">{data.user.initials}</span>
                 <span class="min-w-0 flex-1">

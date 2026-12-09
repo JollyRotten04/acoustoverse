@@ -27,7 +27,9 @@
 		'/notifications': 'Notifications',
 		'/onboarding': 'Set up your profile',
 		'/events/[slug]': 'Event',
-		'/settings': 'Settings'
+		'/settings': 'Settings',
+		'/admin': 'Admin',
+		'/analytics': 'Analytics'
 	};
 
 	let pageName = $derived.by(() => {

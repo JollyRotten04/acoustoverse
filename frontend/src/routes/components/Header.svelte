@@ -59,19 +59,34 @@
     /** @type {HTMLDivElement | undefined} */
     let menuList = $state();
 
-    const menuGroups = [
+    // Admin link: shown to admins only. This is cosmetic: /admin is locked on the server
+    // (routes/admin/+layout.server.js). In production the role comes from the server session
+    // via page data; on the local dev server it's shown so the prototype console is reachable.
+    const ADMIN_ICON = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4';
+    let isAdmin = $derived(
+        import.meta.env.DEV ||
+        (/** @type {{ user?: { roles?: string[] } }} */ (page.data).user?.roles ?? []).includes('admin')
+    );
+
+    const baseMenuGroups = [
         [
             { label: 'My profile', href: '/profile', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
             { label: 'Edit profile', href: '/profile/edit', icon: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4' },
             { label: 'My organizations', href: '/organizations', icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' },
             { label: 'Projects', href: '/projects', icon: 'M3 6h6l2 2h10v11H3z' },
-            { label: 'Bookmarks', href: '/bookmarks', icon: 'M6 3h12v18l-6-4-6 4z' }
+            { label: 'Bookmarks', href: '/bookmarks', icon: 'M6 3h12v18l-6-4-6 4z' },
+            { label: 'Analytics', href: '/analytics', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
         ],
         [
             { label: 'Settings & privacy', href: '/settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' },
             { label: 'Help & support', href: '/settings?section=help', icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01' }
         ]
     ];
+    let menuGroups = $derived(
+        isAdmin
+            ? [...baseMenuGroups, [{ label: 'Admin console', href: '/admin', icon: ADMIN_ICON }]]
+            : baseMenuGroups
+    );
 
     /** @returns {HTMLElement[]} */
     const menuItems = () => Array.from(menuList?.querySelectorAll('[role="menuitem"]') ?? []);
@@ -132,22 +147,22 @@
 
 <!-- Below lg the bar stays fixed at the top; layout.css pads the body by its height. -->
 <header id="app-header" class="fixed inset-x-0 top-0 z-40 w-full border-b border-stone-200 bg-white pt-[env(safe-area-inset-top)] lg:static lg:z-auto dark:border-stone-800 dark:bg-stone-900">
-    <div class="flex min-h-14 items-center gap-2 px-4 sm:min-h-16 sm:gap-4 lg:gap-6 lg:px-16">
+    <div class="flex min-h-16 items-center gap-2.5 px-4 sm:gap-4 lg:gap-6 lg:px-16 tall:min-h-[4.25rem] tall:gap-4 tall:px-8">
         <!-- Logo -->
         <a href="/dashboard" class="flex shrink-0 items-center gap-2.5">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-600 text-white lg:h-8 lg:w-8 lg:rounded-lg tall:h-10 tall:w-10 tall:rounded-xl">
+                <svg class="h-6 w-6 lg:h-5 lg:w-5 tall:h-6 tall:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="7" cy="12" r="1.5" fill="currentColor" />
                     <path d="M11.5 8.5a5 5 0 010 7M15.5 5.5a10 10 0 010 13" />
                 </svg>
             </span>
-            <span class="hidden text-lg font-bold text-stone-900 sm:inline dark:text-stone-100">Acoustoverse</span>
+            <span class="brand-word hidden text-lg font-bold text-stone-900 sm:inline tall:hidden dark:text-stone-100">Acoustoverse</span>
         </a>
 
         <!-- Search -->
-        <label class="relative min-w-0 max-w-md flex-1">
+        <label class="relative min-w-0 max-w-md flex-1 lg:min-w-[9rem]">
             <span class="sr-only">Search</span>
-            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-500 lg:h-4 lg:w-4 tall:h-5 tall:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="M20 20l-4-4" />
             </svg>
@@ -155,7 +170,7 @@
                 type="search"
                 placeholder={wide.current ? 'Search people, organizations, works' : 'Search'}
                 aria-label="Search people, organizations, works"
-                class="h-10 w-full rounded-lg border border-stone-200 bg-stone-100 pl-10 pr-3 text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:bg-stone-800 dark:focus:ring-orange-900"
+                class="h-11 w-full rounded-xl border border-stone-200 bg-stone-100 pl-11 pr-3 text-base lg:h-10 lg:rounded-lg lg:pl-10 lg:text-sm tall:h-11 tall:rounded-xl tall:pl-11 tall:text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:bg-stone-800 dark:focus:ring-orange-900"
             />
         </label>
 
@@ -166,13 +181,13 @@
                     href={item.href}
                     onclick={item.href === '/notifications' ? onBell : undefined}
                     aria-current={isActive(item.href) ? 'page' : undefined}
-                    class="relative flex min-w-16 flex-col items-center justify-center gap-1 border-b-[3px] px-2 text-xs transition-colors
+                    class="relative flex min-w-16 flex-col items-center justify-center gap-1 border-b-[3px] px-2 text-xs transition-colors tall:min-w-16 tall:px-1.5 tall:text-[0.8125rem]
                         {isActive(item.href)
                             ? 'border-orange-600 text-stone-900 dark:text-stone-100'
                             : 'border-transparent text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
                 >
                     <span class="relative">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg class="h-5 w-5 tall:h-6 tall:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d={item.icon} />
                         </svg>
 
@@ -186,7 +201,7 @@
                             <span class="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900"></span>
                         {/if}
                     </span>
-                    <span>{item.label}</span>
+                    <span class="nav-label">{item.label}</span>
                 </a>
             {/each}
         </nav>
@@ -194,9 +209,9 @@
         <!-- Profile and theme -->
         <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 lg:ml-2">
             <a href="/notifications" onclick={onBell} aria-label={isActive('/notifications') ? 'Close notifications' : 'Notifications'} aria-current={isActive('/notifications') ? 'page' : undefined}
-               class="relative flex h-9 w-9 items-center justify-center rounded-lg lg:hidden {isActive('/notifications') ? 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-400' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={notifications.icon} /></svg>
-                <span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900"></span>
+               class="relative flex h-11 w-11 items-center justify-center rounded-xl lg:hidden {isActive('/notifications') ? 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-400' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={notifications.icon} /></svg>
+                <span class="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900"></span>
             </a>
             <div bind:this={menuWrap} class="relative">
             <button
@@ -208,7 +223,7 @@
                 aria-controls="profile-menu"
                 onclick={() => (menuOpen ? closeMenu() : openMenu())}
                 onkeydown={onButtonKey}
-                class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-full bg-orange-700 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-xs font-bold text-white">
+                class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-full bg-orange-700 lg:h-9 lg:w-9 tall:h-10 tall:w-10 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-sm font-bold text-white lg:text-xs tall:text-sm">
                 MR
             </button>
 
@@ -259,8 +274,8 @@
                 </div>
             {/if}
             </div>
-            <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} onclick={toggleTheme} class="flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} onclick={toggleTheme} class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-xl lg:h-9 lg:w-9 lg:rounded-lg tall:h-10 tall:w-10 tall:rounded-xl text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
+                <svg class="h-6 w-6 lg:h-5 lg:w-5 tall:h-6 tall:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />
                 </svg>

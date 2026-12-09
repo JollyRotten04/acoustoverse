@@ -7,6 +7,8 @@
         DEFAULT_PREFS, loadPrefs, savePrefs, loadTheme, saveTheme
     } from '#lib/preferences.js';
     import { faqs, legalDocs } from '#lib/legal.js';
+    import Integrations from '../components/Settings/Integrations.svelte';
+    import Subscription from '../components/Settings/Subscription.svelte';
 
     // IMPORTANT: everything outside "Display" and "Accessibility" is a UI preview.
     // Account, visibility, notification and privacy settings must be stored and enforced
@@ -14,15 +16,22 @@
     // message is sent, not here). Display and accessibility choices are device-only.
 
     const sections = [
-        { id: 'account', label: 'Account', hint: 'Email, password, sign-in and sessions', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
-        { id: 'visibility', label: 'Profile & visibility', hint: 'Who can find, see and contact you', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z' },
-        { id: 'notifications', label: 'Notifications', hint: 'In-app and email alerts', icon: 'M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4' },
-        { id: 'privacy', label: 'Privacy & data', hint: 'Your data, blocking and cookies', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
-        { id: 'display', label: 'Display & language', hint: 'Theme, language, time and dates', icon: 'M3 4h18v12H3zM8 20h8M12 16v4' },
-        { id: 'accessibility', label: 'Accessibility', hint: 'Text size, colour, motion and focus', icon: 'M12 6a2 2 0 100-4 2 2 0 000 4zM4 8l8 2 8-2M12 10v5l-3 7M12 15l3 7' },
-        { id: 'help', label: 'Help & FAQs', hint: 'Answers and contacting support', icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01' },
-        { id: 'legal', label: 'Policies & guidelines', hint: 'Privacy, terms, cookies, community rules', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7' }
+        { id: 'account', group: 'Account', label: 'Account', hint: 'Email, profile address and account type', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
+        { id: 'security', group: 'Account', label: 'Sign-in & security', hint: 'Password, Google sign-in and two-step', icon: 'M6 10V8a6 6 0 1112 0v2M5 10h14v11H5zM12 14v3' },
+        { id: 'sessions', group: 'Account', label: 'Active sessions', hint: 'Devices where you’re signed in', icon: 'M4 5h16v11H4zM2 20h20M9 16v4M15 16v4' },
+        { id: 'visibility', group: 'Account', label: 'Privacy & visibility', hint: 'Who can find and see you, cookies', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z' },
+        { id: 'messaging', group: 'Account', label: 'Messaging', hint: 'Who can message you and requests', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z' },
+        { id: 'notifications', group: 'Account', label: 'Notifications', hint: 'In-app and email alerts', icon: 'M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4' },
+        { id: 'integrations', group: 'Account', label: 'Integrations', hint: 'Spotify, YouTube and other services', icon: 'M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5' },
+        { id: 'blocked', group: 'Account', label: 'Blocked accounts', hint: 'People and organizations you’ve blocked', icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM5.6 5.6l12.8 12.8' },
+        { id: 'subscription', group: 'Account', label: 'Subscription', hint: 'Plans, billing and invoices', icon: 'M3 6h18v12H3zM3 10h18M7 15h4' },
+        { id: 'data', group: 'Account', label: 'Your data & deletion', hint: 'Download your data or delete your account', icon: 'M12 3v12M7 10l5 5 5-5M4 21h16' },
+        { id: 'display', group: 'Preferences', label: 'Display & language', hint: 'Theme, language, time and dates', icon: 'M3 4h18v12H3zM8 20h8M12 16v4' },
+        { id: 'accessibility', group: 'Preferences', label: 'Accessibility', hint: 'Text size, colour, motion and focus', icon: 'M12 6a2 2 0 100-4 2 2 0 000 4zM4 8l8 2 8-2M12 10v5l-3 7M12 15l3 7' },
+        { id: 'help', group: 'Support', label: 'Help & FAQs', hint: 'Answers and contacting support', icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01' },
+        { id: 'legal', group: 'Support', label: 'Policies & guidelines', hint: 'Privacy, terms, cookies, community rules', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7' }
     ];
+    const groups = ['Account', 'Preferences', 'Support'];
     const ids = sections.map((s) => s.id);
 
     // ?section= is only honoured for known ids. Phones show the section list when it's absent;
@@ -58,10 +67,18 @@
     let visibility = $state({
         profile: 'public',
         searchable: true,
-        messages: 'connections',
         connectionsList: 'connections',
         activeStatus: true,
         openBadge: true
+    });
+
+    // ---- Messaging (preview; enforced by the server when a message is sent) ----
+    let messaging = $state({
+        who: 'connections',
+        requests: 'filtered',
+        readReceipts: true,
+        typing: true,
+        links: 'connections'
     });
 
     // ---- Notifications (preview) ----
@@ -185,26 +202,33 @@
         <div class="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
             <!-- Section menu: the whole page on phones until one is chosen; a sidebar from lg. -->
             <nav aria-label="Settings sections" class="{current ? 'hidden lg:block' : ''} lg:sticky lg:top-4">
-                <ul class="m-0 list-none divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white p-0 lg:divide-y-0 lg:p-2 dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
-                    {#each sections as s}
-                        {@const active = shown === s.id}
-                        <li>
-                            <a
-                                href="/settings?section={s.id}"
-                                aria-current={current === s.id || (!current && active) ? 'page' : undefined}
-                                class="flex items-center gap-3 px-4 py-3.5 text-sm lg:rounded-lg lg:px-3 lg:py-2.5
-                                    {active ? 'lg:bg-orange-50 lg:font-semibold lg:text-orange-700 dark:lg:bg-orange-950/40 dark:lg:text-orange-400' : 'text-stone-700 hover:bg-stone-50 lg:hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}"
-                            >
-                                <svg class="h-5 w-5 shrink-0 lg:h-4 lg:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block font-medium text-stone-900 lg:font-[inherit] lg:text-inherit dark:text-stone-100 dark:lg:text-inherit">{s.label}</span>
-                                    <span class="block truncate text-xs text-stone-500 lg:hidden dark:text-stone-400">{s.hint}</span>
-                                </span>
-                                <svg class="h-4 w-4 shrink-0 text-stone-400 lg:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-                            </a>
-                        </li>
+                <div class="flex flex-col gap-4 lg:gap-1 lg:rounded-xl lg:border lg:border-stone-200 lg:bg-white lg:p-2 dark:lg:border-stone-800 dark:lg:bg-stone-900">
+                    {#each groups as g, gi}
+                        <div class="{gi ? 'lg:mt-1 lg:border-t lg:border-stone-200 lg:pt-2 dark:lg:border-stone-800' : ''}">
+                            <p class="m-0 mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-stone-500 lg:sr-only dark:text-stone-400">{g}</p>
+                            <ul class="m-0 list-none divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white p-0 lg:divide-y-0 lg:rounded-none lg:border-0 lg:bg-transparent dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900 dark:lg:bg-transparent">
+                            {#each sections.filter((x) => x.group === g) as s}
+                                {@const active = shown === s.id}
+                                <li>
+                                    <a
+                                        href="/settings?section={s.id}"
+                                        aria-current={current === s.id || (!current && active) ? 'page' : undefined}
+                                        class="flex items-center gap-3 px-4 py-3.5 text-sm lg:rounded-lg lg:px-3 lg:py-2.5
+                                            {active ? 'lg:bg-orange-50 lg:font-semibold lg:text-orange-700 dark:lg:bg-orange-950/40 dark:lg:text-orange-400' : 'text-stone-700 hover:bg-stone-50 lg:hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}"
+                                    >
+                                        <svg class="h-5 w-5 shrink-0 lg:h-4 lg:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block font-medium text-stone-900 lg:font-[inherit] lg:text-inherit dark:text-stone-100 dark:lg:text-inherit">{s.label}</span>
+                                            <span class="block truncate text-xs text-stone-500 lg:hidden dark:text-stone-400">{s.hint}</span>
+                                        </span>
+                                        <svg class="h-4 w-4 shrink-0 text-stone-400 lg:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                                    </a>
+                                </li>
+                            {/each}
+                            </ul>
+                        </div>
                     {/each}
-                </ul>
+                </div>
             </nav>
 
             <!-- Section content -->
@@ -223,13 +247,32 @@
 
                 <div class="flex flex-col gap-4">
                 {#if shown === 'account'}
-                    <section class={card} aria-labelledby="acc-signin">
-                        <h3 id="acc-signin" class={h2}>Sign-in</h3>
+                    <section class={card} aria-labelledby="acc-details">
+                        <h3 id="acc-details" class={h2}>Account details</h3>
                         <div class="mt-4">
                             <div class={row}>
                                 <div><p class="m-0 {label}">Email</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">{email}</p></div>
                                 <button type="button" class={outline} onclick={() => say('We’ll send a confirmation link to the new address before it changes.')}>Change email</button>
                             </div>
+                            <div class={row}>
+                                <div><p class="m-0 {label}">Profile address</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">acoustoverse.com/mara-reyes</p></div>
+                                <a href="/profile/edit" class="{outline} inline-flex items-center">Edit profile</a>
+                            </div>
+                            <div class={row}>
+                                <div><p class="m-0 {label}">Account type</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Personal · Free plan</p></div>
+                                <a href="/settings?section=subscription" class="{outline} inline-flex items-center">See plans</a>
+                            </div>
+                            <div class={row}>
+                                <div><p class="m-0 {label}">Organizations you manage</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">The Velvet Static (Owner) · Northlight Studio (Editor)</p></div>
+                                <a href="/organizations" class="{outline} inline-flex items-center">Manage</a>
+                            </div>
+                        </div>
+                    </section>
+
+                {:else if shown === 'security'}
+                    <section class={card} aria-labelledby="sec-signin">
+                        <h3 id="sec-signin" class={h2}>Sign-in</h3>
+                        <div class="mt-4">
                             <div class={row}>
                                 <div><p class="m-0 {label}">Password</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Last changed 3 months ago</p></div>
                                 <button type="button" class={outline} onclick={() => say('We’ve emailed you a secure link to set a new password.')}>Change password</button>
@@ -244,7 +287,12 @@
                             </div>
                         </div>
                     </section>
+                    <section class={card} aria-labelledby="sec-alerts">
+                        <h3 id="sec-alerts" class={h2}>Security alerts</h3>
+                        <p class={sub}>We always email you about a new sign-in, a password change or a new two-step method. These can’t be turned off.</p>
+                    </section>
 
+                {:else if shown === 'sessions'}
                     <section class={card} aria-labelledby="acc-sessions">
                         <h3 id="acc-sessions" class={h2}>Where you’re signed in</h3>
                         <ul class="m-0 mt-4 list-none p-0">
@@ -263,24 +311,10 @@
                             {/each}
                         </ul>
                     </section>
-
-                    <section class="{card} border-red-200 dark:border-red-900" aria-labelledby="acc-danger">
-                        <h3 id="acc-danger" class="{h2} !text-red-700 dark:!text-red-400">Delete account</h3>
-                        <p class={sub}>Permanently removes your profile, posts and messages. Organizations you own need a new owner first. This can’t be undone.</p>
-                        {#if !confirmingDelete}
-                            <button type="button" onclick={() => (confirmingDelete = true)} class="mt-4 h-9 cursor-pointer rounded-lg border border-red-300 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40">Delete my account…</button>
-                        {:else}
-                            <div class="mt-4 rounded-lg bg-red-50 p-3 dark:bg-red-950/40">
-                                <label for="delete-confirm" class="block text-sm font-medium text-red-800 dark:text-red-300">Type DELETE to confirm</label>
-                                <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-                                    <input id="delete-confirm" bind:value={deleteText} autocomplete="off" class={field} />
-                                    <button type="button" class={outline} onclick={() => { confirmingDelete = false; deleteText = ''; }}>Cancel</button>
-                                    <button type="button" disabled={deleteText !== 'DELETE'} onclick={() => { confirmingDelete = false; deleteText = ''; say('We’ve emailed you a link to confirm deletion.'); }} class="h-9 cursor-pointer rounded-lg bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">Delete account</button>
-                                </div>
-                                <p class="m-0 mt-2 text-xs text-red-800 dark:text-red-300">For your protection we’ll ask you to confirm from your email before anything is deleted.</p>
-                            </div>
-                        {/if}
-                    </section>
+                    {#if sessions.some((x) => !x.current)}
+                        <button type="button" class="{outline} self-start" onclick={() => { sessions = sessions.filter((x) => x.current); say('Signed out of all other sessions.'); }}>Sign out of all other sessions</button>
+                    {/if}
+                    <p class="m-0 text-xs text-stone-500 dark:text-stone-400">Don’t recognise a device? Sign it out, then change your password.</p>
 
                 {:else if shown === 'visibility'}
                     <section class={card} aria-labelledby="vis-profile">
@@ -300,15 +334,8 @@
                         <div class="mt-4">
                             {@render switchRow('Show me in search results', 'People can find you by name, role and skills in Discover.', visibility.searchable, () => { visibility.searchable = !visibility.searchable; saved(); })}
                             {@render switchRow('Show when I’m active', 'Others see a green dot when you’re online. If off, you won’t see theirs either.', visibility.activeStatus, () => { visibility.activeStatus = !visibility.activeStatus; saved(); })}
+                            {@render switchRow('Personalized suggestions', 'Use your activity to suggest people, opportunities and events.', personalizedSuggestions, () => { personalizedSuggestions = !personalizedSuggestions; saved(); })}
                             {@render switchRow('Show my “Open to” badge', 'Displays your availability on your profile and in search.', visibility.openBadge, () => { visibility.openBadge = !visibility.openBadge; saved(); })}
-                            <div class={row}>
-                                <label for="who-message" class={label}>Who can message you</label>
-                                <select id="who-message" class={field} bind:value={visibility.messages} onchange={saved}>
-                                    <option value="everyone">Everyone</option>
-                                    <option value="connections">Connections only</option>
-                                    <option value="nobody">No one (requests only)</option>
-                                </select>
-                            </div>
                             <div class={row}>
                                 <label for="who-connections" class={label}>Who can see your connections</label>
                                 <select id="who-connections" class={field} bind:value={visibility.connectionsList} onchange={saved}>
@@ -317,6 +344,55 @@
                                     <option value="only-me">Only me</option>
                                 </select>
                             </div>
+                        </div>
+                    </section>
+
+                    <section class={card} aria-labelledby="priv-cookies">
+                        <h3 id="priv-cookies" class={h2}>Cookies</h3>
+                        <p class={sub}>Essential cookies keep you signed in and secure, and can’t be turned off. <a href="/legal/cookies" class="font-semibold text-orange-700 hover:underline dark:text-orange-400">Cookie policy</a></p>
+                        <div class="mt-4">
+                            {@render switchRow('Essential', 'Sign-in, security and your settings.', true, () => say('Essential cookies can’t be turned off.'))}
+                            {@render switchRow('Analytics', 'Anonymous usage that helps us improve Acoustoverse.', cookies.analytics, () => { cookies.analytics = !cookies.analytics; saved(); })}
+                            {@render switchRow('Personalization', 'Remember choices to tailor what you see.', cookies.personalization, () => { cookies.personalization = !cookies.personalization; saved(); })}
+                        </div>
+                    </section>
+
+                {:else if shown === 'messaging'}
+                    <section class={card} aria-labelledby="msg-who">
+                        <h3 id="msg-who" class={h2}>Who can message you</h3>
+                        <p class={sub}>Anyone else can still send a message request, which you can accept or ignore.</p>
+                        <div class="mt-4">
+                            {@render radioCards('message-who', [
+                                { value: 'everyone', title: 'Everyone', hint: 'Any member can message you directly' },
+                                { value: 'connections', title: 'Connections only', hint: 'Others send a request first' },
+                                { value: 'nobody', title: 'No one', hint: 'Requests only, from anyone' }
+                            ], messaging.who, (v) => { messaging.who = v; saved(); })}
+                        </div>
+                    </section>
+                    <section class={card} aria-labelledby="msg-requests">
+                        <h3 id="msg-requests" class={h2}>Message requests</h3>
+                        <div class="mt-4">
+                            <div class={row}>
+                                <div><label for="msg-filter" class={label}>Request filtering</label><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Likely spam and bulk promotions go to a separate folder.</p></div>
+                                <select id="msg-filter" class={field} bind:value={messaging.requests} onchange={saved}>
+                                    <option value="filtered">Filter likely spam</option>
+                                    <option value="all">Show all requests</option>
+                                </select>
+                            </div>
+                            <div class={row}>
+                                <div><label for="msg-links" class={label}>Allow links from</label><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Links from others show as plain text until you accept.</p></div>
+                                <select id="msg-links" class={field} bind:value={messaging.links} onchange={saved}>
+                                    <option value="everyone">Everyone</option>
+                                    <option value="connections">Connections only</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+                    <section class={card} aria-labelledby="msg-convo">
+                        <h3 id="msg-convo" class={h2}>In conversations</h3>
+                        <div class="mt-4">
+                            {@render switchRow('Read receipts', 'Let people see when you’ve read their message. If off, you won’t see theirs.', messaging.readReceipts, () => { messaging.readReceipts = !messaging.readReceipts; saved(); })}
+                            {@render switchRow('Typing indicator', 'Show when you’re typing a reply.', messaging.typing, () => { messaging.typing = !messaging.typing; saved(); })}
                         </div>
                     </section>
 
@@ -358,31 +434,13 @@
                         </div>
                     </section>
 
-                {:else if shown === 'privacy'}
-                    <section class={card} aria-labelledby="priv-data">
-                        <h3 id="priv-data" class={h2}>Your data</h3>
-                        <div class="mt-4">
-                            <div class={row}>
-                                <div><p class="m-0 {label}">Download your data</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Profile, posts, messages and connections as a file. We email you when it’s ready.</p></div>
-                                <button type="button" class={outline} onclick={() => say('Request received. We’ll email you a download link.')}>Request download</button>
-                            </div>
-                            {@render switchRow('Personalized suggestions', 'Use your activity to suggest people, opportunities and events.', personalizedSuggestions, () => { personalizedSuggestions = !personalizedSuggestions; saved(); })}
-                        </div>
-                    </section>
+                {:else if shown === 'integrations'}
+                    <Integrations onstatus={say} />
 
-                    <section class={card} aria-labelledby="priv-cookies">
-                        <h3 id="priv-cookies" class={h2}>Cookies</h3>
-                        <p class={sub}>Essential cookies keep you signed in and secure, and can’t be turned off. <a href="/legal/cookies" class="font-semibold text-orange-700 hover:underline dark:text-orange-400">Cookie policy</a></p>
-                        <div class="mt-4">
-                            {@render switchRow('Essential', 'Sign-in, security and your settings.', true, () => say('Essential cookies can’t be turned off.'))}
-                            {@render switchRow('Analytics', 'Anonymous usage that helps us improve Acoustoverse.', cookies.analytics, () => { cookies.analytics = !cookies.analytics; saved(); })}
-                            {@render switchRow('Personalization', 'Remember choices to tailor what you see.', cookies.personalization, () => { cookies.personalization = !cookies.personalization; saved(); })}
-                        </div>
-                    </section>
-
+                {:else if shown === 'blocked'}
                     <section class={card} aria-labelledby="priv-blocked">
-                        <h3 id="priv-blocked" class={h2}>Blocked accounts</h3>
-                        <p class={sub}>Blocked people and organizations can’t see your profile or contact you.</p>
+                        <h3 id="priv-blocked" class="sr-only">Blocked accounts</h3>
+                        <p class="m-0 text-sm text-stone-500 dark:text-stone-400">Blocked people and organizations can’t see your profile or contact you.</p>
                         {#if blocked.length}
                             <ul class="m-0 mt-4 list-none p-0">
                                 {#each blocked as b (b.id)}
@@ -397,6 +455,43 @@
                             </ul>
                         {:else}
                             <p class="m-0 mt-4 rounded-lg bg-stone-100 px-4 py-5 text-center text-sm text-stone-500 dark:bg-stone-800 dark:text-stone-400">You haven’t blocked anyone.</p>
+                        {/if}
+                    </section>
+                    <p class="m-0 text-xs text-stone-500 dark:text-stone-400">To block someone, open the ⋯ menu on their profile or a message. They aren’t told.</p>
+
+                {:else if shown === 'subscription'}
+                    <Subscription onstatus={say} />
+
+                {:else if shown === 'data'}
+                    <section class={card} aria-labelledby="data-download">
+                        <h3 id="data-download" class={h2}>Your data</h3>
+                        <div class="mt-4">
+                            <div class={row}>
+                                <div><p class="m-0 {label}">Download your data</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Profile, posts, messages and connections as a file. We email you when it’s ready.</p></div>
+                                <button type="button" class={outline} onclick={() => say('Request received. We’ll email you a download link.')}>Request download</button>
+                            </div>
+                            <div class={row}>
+                                <div><p class="m-0 {label}">How we use your data</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">What we collect, why, and how long we keep it.</p></div>
+                                <a href="/legal/privacy" class="{outline} inline-flex items-center">Privacy policy</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="{card} border-red-200 dark:border-red-900" aria-labelledby="acc-danger">
+                        <h3 id="acc-danger" class="{h2} !text-red-700 dark:!text-red-400">Delete account</h3>
+                        <p class={sub}>Permanently removes your profile, posts and messages. Organizations you own need a new owner first. This can’t be undone.</p>
+                        {#if !confirmingDelete}
+                            <button type="button" onclick={() => (confirmingDelete = true)} class="mt-4 h-9 cursor-pointer rounded-lg border border-red-300 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40">Delete my account…</button>
+                        {:else}
+                            <div class="mt-4 rounded-lg bg-red-50 p-3 dark:bg-red-950/40">
+                                <label for="delete-confirm" class="block text-sm font-medium text-red-800 dark:text-red-300">Type DELETE to confirm</label>
+                                <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+                                    <input id="delete-confirm" bind:value={deleteText} autocomplete="off" class={field} />
+                                    <button type="button" class={outline} onclick={() => { confirmingDelete = false; deleteText = ''; }}>Cancel</button>
+                                    <button type="button" disabled={deleteText !== 'DELETE'} onclick={() => { confirmingDelete = false; deleteText = ''; say('We’ve emailed you a link to confirm deletion.'); }} class="h-9 cursor-pointer rounded-lg bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">Delete account</button>
+                                </div>
+                                <p class="m-0 mt-2 text-xs text-red-800 dark:text-red-300">For your protection we’ll ask you to confirm from your email before anything is deleted.</p>
+                            </div>
                         {/if}
                     </section>
 
