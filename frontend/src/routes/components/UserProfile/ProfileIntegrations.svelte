@@ -2,7 +2,7 @@
     let {
         integrations = [],
         isOwner = true,
-        manageHref = '/settings/integrations'
+        manageHref = '/settings?section=integrations'
     } = $props();
 </script>
 
