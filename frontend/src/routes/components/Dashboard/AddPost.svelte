@@ -2,6 +2,8 @@
     import { MediaQuery } from 'svelte/reactivity';
     import { tick } from 'svelte';
     import RequiredMark from '#lib/RequiredMark.svelte';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const confirm = useConfirm();
     // Identity and audience are chosen in the "Post settings" dialog. They are
     // only a request: the API must check the user may post as the chosen
     // identity (e.g. is an admin of that organization) and must enforce the
@@ -158,9 +160,11 @@
     }
 
     /** @param {SubmitEvent} event */
-    function submit(event) {
+    async function submit(event) {
         event.preventDefault();
         if (!canPost) return;
+        // Asked before anything is cleared, so "Cancel" keeps the draft as it was.
+        if (!(await confirm.ask({ title: `Publish as ${identity.name}?`, body: `Audience: ${audience.label}.`, confirmLabel: 'Publish' }))) return;
 
         onpost({ text: text.trim(), postAs: identity.name, audience: audience.id, image, audio, link: link.trim(), work: work.trim() });
 

@@ -18,6 +18,8 @@
     import { PREVIEW_ORG_SLUG, memberRole, orgHref } from '#lib/organizations.js';
     import { PREVIEW_STORE_SLUG, merchants, storeRole, storeHref } from '#lib/shop.js';
     const activity = useOrgActivity();
+    import { useToasts } from '#lib/toast.svelte.js';
+    const toasts = useToasts();
 
     // Every account type's home is the newsfeed. Organizations and stores see who they're acting
     // as in the sidebar, with links to their management pages (listings, auditions, members;
@@ -215,6 +217,7 @@
             },
             ...posts
         ];
+        toasts.show({ title: 'Posted', body: `Shared as ${author.name}.`, key: `posted-${Date.now()}` });
     }
     // ---- Hub panel (phones and tablets) ----
     const wide = new MediaQuery('(min-width: 64rem) and (orientation: landscape)', true);

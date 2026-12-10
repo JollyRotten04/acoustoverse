@@ -5,6 +5,10 @@
     import { orgs } from '#lib/organizations.js';
     import { projectHref } from '#lib/projects.js';
     import { addProject, uniqueSlug } from '#lib/myProjects.svelte.js';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const toasts = useToasts();
+    const confirm = useConfirm();
 
     // Checks here are for quick feedback. The API must validate every field again, make the
     // creator the owner, and only allow an organization owner if they manage that page.
@@ -76,6 +80,7 @@
             document.getElementById(first.startsWith('m') ? `milestone-${first.slice(1)}` : first)?.focus();
             return;
         }
+        if (!(await confirm.ask({ title: `Create “${title.trim().slice(0, 60)}”?`, body: 'You’ll be its owner and can invite people next.', confirmLabel: 'Create project' }))) return;
 
         saving = true;
         const owner = owners.find((o) => o.id === ownerId) ?? owners[0];
@@ -104,6 +109,7 @@
             pending: []
         });
 
+        toasts.show({ title: 'Project created', body: title.trim().slice(0, 120) });
         await goto(projectHref(slug));
     }
 

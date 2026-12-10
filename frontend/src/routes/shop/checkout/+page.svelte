@@ -6,6 +6,10 @@
     import { findProduct, findMerchant, money2, productHref, PROMOS } from '#lib/shop.js';
     import { useCart, unitPrice, lineDetail, MAX_QTY } from '#lib/cart.svelte.js';
     import Icon from '#lib/Icon.svelte';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const toasts = useToasts();
+    const confirm = useConfirm();
 
     let { form } = $props();
     const cart = useCart();
@@ -185,13 +189,15 @@
                     <div class="flex justify-between"><button type="button" onclick={() => (step = 1)} class="h-11 px-4 {outline}">Back</button><button type="button" onclick={() => (step = 3)} class="h-11 px-5 {primary}">Review order</button></div>
                 {:else}
                     <form method="POST" action="?/place" class="space-y-4"
-                          use:enhance={() => {
+                          use:enhance={async ({ cancel }) => {
+                              if (!(await confirm.ask({ title: `Place order for ${money2(total)}?`, body: 'Next you’ll pay on the payment provider’s secure page.', confirmLabel: 'Place order' }))) return cancel();
                               placing = true;
                               return async ({ result, update }) => {
                                   placing = false;
                                   if (result.type === 'success' && result.data?.placed) {
                                       placed = /** @type {any} */ (result.data);
                                       cart.clear();
+                                      toasts.show({ title: 'Order placed', body: `Order ${placed?.orderId}. Each store will confirm its part.` });
                                   } else await update({ reset: false });
                               };
                           }}>

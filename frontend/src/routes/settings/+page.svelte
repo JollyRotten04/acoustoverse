@@ -11,6 +11,10 @@
     import { usePrivacyPrefs } from '#lib/privacyPrefs.svelte.js';
     import Integrations from '../components/Settings/Integrations.svelte';
     import Subscription from '../components/Settings/Subscription.svelte';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const toasts = useToasts();
+    const confirm = useConfirm();
 
     // IMPORTANT: everything outside "Display" and "Accessibility" is a UI preview.
     // Account, visibility, notification and privacy settings must be stored and enforced
@@ -54,6 +58,15 @@
         statusTimer = setTimeout(() => (status = ''), 4000);
     }
     const saved = () => say('Saved.');
+    // Bigger account actions ask first and confirm with a toast. Everyday toggles above save
+    // instantly with the quiet "Saved." line, so flipping switches doesn't fill the screen.
+    /** @param {import('#lib/confirm.svelte.js').ConfirmOptions} ask @param {() => void} run @param {string} done */
+    async function confirmThen(ask, run, done) {
+        if (!(await confirm.ask(ask))) return;
+        run();
+        say(done);
+        toasts.show({ title: done });
+    }
 
     // ---- Account (preview) ----
     const email = 'mara@example.com';
@@ -265,7 +278,7 @@
                             </div>
                             <div class={row}>
                                 <div><p class="m-0 {label}">Google</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">{googleLinked ? 'Connected — you can sign in with Google' : 'Not connected'}</p></div>
-                                <button type="button" class={outline} onclick={() => { googleLinked = !googleLinked; saved(); }}>{googleLinked ? 'Disconnect' : 'Connect'}</button>
+                                <button type="button" class={outline} onclick={() => confirmThen(googleLinked ? { title: 'Disconnect Google?', body: 'You won’t be able to sign in with Google until you connect it again.', confirmLabel: 'Disconnect', tone: 'danger' } : { title: 'Connect Google?', confirmLabel: 'Connect' }, () => (googleLinked = !googleLinked), googleLinked ? 'Google disconnected' : 'Google connected')}>{googleLinked ? 'Disconnect' : 'Connect'}</button>
                             </div>
                             <div class={row}>
                                 <div><p class="m-0 {label}">Two-step verification</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Ask for a code from an authenticator app when signing in somewhere new.</p></div>
@@ -291,14 +304,14 @@
                                     {#if s.current}
                                         <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Current session</span>
                                     {:else}
-                                        <button type="button" class={outline} onclick={() => { sessions = sessions.filter((x) => x.id !== s.id); say(`Signed out of ${s.device}.`); }}>Sign out</button>
+                                        <button type="button" class={outline} onclick={() => confirmThen({ title: `Sign out of ${s.device}?`, confirmLabel: 'Sign out', tone: 'danger' }, () => (sessions = sessions.filter((x) => x.id !== s.id)), `Signed out of ${s.device}`)}>Sign out</button>
                                     {/if}
                                 </li>
                             {/each}
                         </ul>
                     </section>
                     {#if sessions.some((x) => !x.current)}
-                        <button type="button" class="{outline} self-start" onclick={() => { sessions = sessions.filter((x) => x.current); say('Signed out of all other sessions.'); }}>Sign out of all other sessions</button>
+                        <button type="button" class="{outline} self-start" onclick={() => confirmThen({ title: 'Sign out of all other sessions?', body: 'Every other device will need to sign in again.', confirmLabel: 'Sign out all', tone: 'danger' }, () => (sessions = sessions.filter((x) => x.current)), 'Signed out of all other sessions')}>Sign out of all other sessions</button>
                     {/if}
                     <p class="m-0 text-xs text-stone-500 dark:text-stone-400">Don’t recognise a device? Sign it out, then change your password.</p>
 
@@ -443,7 +456,7 @@
                                             <span class="flex h-9 w-9 items-center justify-center rounded-lg text-xs font-bold text-white {b.color}" aria-hidden="true">{b.initials}</span>
                                             <span class={label}>{b.name}</span>
                                         </div>
-                                        <button type="button" class={outline} onclick={() => { blocked = blocked.filter((x) => x.id !== b.id); say(`Unblocked ${b.name}.`); }}>Unblock</button>
+                                        <button type="button" class={outline} onclick={() => confirmThen({ title: `Unblock ${b.name}?`, body: 'They’ll be able to see your profile and message you again.', confirmLabel: 'Unblock' }, () => (blocked = blocked.filter((x) => x.id !== b.id)), `Unblocked ${b.name}`)}>Unblock</button>
                                     </li>
                                 {/each}
                             </ul>
@@ -462,7 +475,7 @@
                         <div class="mt-4">
                             <div class={row}>
                                 <div><p class="m-0 {label}">Download your data</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Profile, posts, messages and connections as a file. We email you when it’s ready.</p></div>
-                                <button type="button" class={outline} onclick={() => say('Request received. We’ll email you a download link.')}>Request download</button>
+                                <button type="button" class={outline} onclick={() => confirmThen({ title: 'Request a copy of your data?', body: 'We’ll email you a download link when it’s ready.', confirmLabel: 'Request' }, () => {}, 'Data download requested')}>Request download</button>
                             </div>
                             <div class={row}>
                                 <div><p class="m-0 {label}">How we use your data</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">What we collect, why, and how long we keep it.</p></div>
@@ -482,7 +495,7 @@
                                 <div class="mt-2 flex flex-col gap-2 sm:flex-row">
                                     <input id="delete-confirm" bind:value={deleteText} autocomplete="off" class={field} />
                                     <button type="button" class={outline} onclick={() => { confirmingDelete = false; deleteText = ''; }}>Cancel</button>
-                                    <button type="button" disabled={deleteText !== 'DELETE'} onclick={() => { confirmingDelete = false; deleteText = ''; say('We’ve emailed you a link to confirm deletion.'); }} class="h-9 cursor-pointer rounded-lg bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">Delete account</button>
+                                    <button type="button" disabled={deleteText !== 'DELETE'} onclick={() => { confirmingDelete = false; deleteText = ''; say('We’ve emailed you a link to confirm deletion.'); toasts.show({ title: 'Check your email', body: 'We sent a link to confirm deleting your account.', tone: 'info' }); }} class="h-9 cursor-pointer rounded-lg bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">Delete account</button>
                                 </div>
                                 <p class="m-0 mt-2 text-xs text-red-800 dark:text-red-300">For your protection we’ll ask you to confirm from your email before anything is deleted.</p>
                             </div>

@@ -10,6 +10,10 @@
 	import { provideAccount } from '#lib/accountType.svelte.js';
 	import { provideOrgActivity } from '#lib/orgActivity.svelte.js';
 	import { provideCart } from '#lib/cart.svelte.js';
+	import { provideToasts } from '#lib/toast.svelte.js';
+	import { provideConfirm } from '#lib/confirm.svelte.js';
+	import Toaster from './components/Toaster.svelte';
+	import ConfirmDialog from './components/ConfirmDialog.svelte';
 
 	// Per-request/per-app state shared by pages (never a module-level variable; see the file).
 	provideNotificationPrefs();
@@ -17,6 +21,8 @@
 	provideOrgActivity();
 	providePrivacyPrefs();
 	const cart = provideCart();
+	provideToasts();
+	provideConfirm();
 	onMount(() => cart.restore());
 	let { children, data }: LayoutProps = $props();
 	// Starts from the server-rendered value so organizations never see the musician view flash.
@@ -70,3 +76,7 @@
 </svelte:head>
 
 {@render children()}
+
+<!-- App-wide: toasts after major actions, and the confirmation dialog. -->
+<Toaster />
+<ConfirmDialog />

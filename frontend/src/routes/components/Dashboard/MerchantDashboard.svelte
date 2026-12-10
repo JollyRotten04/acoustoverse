@@ -3,6 +3,10 @@
     import ProductArt from '../Shop/ProductArt.svelte';
     import { chip, chipRow } from '#lib/chips.js';
     import { page } from '$app/state';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const toasts = useToasts();
+    const confirm = useConfirm();
     import { untrack } from 'svelte';
     import { findMerchant, products, money, storeHref, productHref, storeRole, PREVIEW_STORE_SLUG } from '#lib/shop.js';
 
@@ -274,8 +278,8 @@
                             <p class="m-0 text-xs {muted}">{o.id} · {o.buyer} · {o.area} · {money(o.total)}</p>
                         </div>
                         <span class="rounded-full px-2 py-0.5 text-xs font-semibold {statusTone(o.status)}">{o.status}</span>
-                        {#if o.status === 'To ship'}<button type="button" onclick={() => setStatus(o.id, 'Shipped')} class={smallBtn}>Mark shipped</button>{/if}
-                        {#if o.status === 'Return requested'}<button type="button" onclick={() => setStatus(o.id, 'Completed')} class={smallBtn}>Approve return</button>{/if}
+                        {#if o.status === 'To ship'}<button type="button" onclick={async () => { if (await confirm.ask({ title: `Mark ${o.id} as shipped?`, body: `${o.buyer} will be told it’s on the way.`, confirmLabel: 'Mark shipped' })) { setStatus(o.id, 'Shipped'); toasts.show({ title: 'Marked as shipped', body: o.id }); } }} class={smallBtn}>Mark shipped</button>{/if}
+                        {#if o.status === 'Return requested'}<button type="button" onclick={async () => { if (await confirm.ask({ title: `Approve the return for ${o.id}?`, body: `${money(o.total)} is refunded once the item arrives back.`, confirmLabel: 'Approve return' })) { setStatus(o.id, 'Completed'); toasts.show({ title: 'Return approved', body: o.id }); } }} class={smallBtn}>Approve return</button>{/if}
                     </li>
                 {:else}
                     <li class="{card} p-6 text-center text-sm {muted}">No orders with this status.</li>
@@ -320,7 +324,7 @@
                         {#if r.reply}
                             <p class="m-0 mt-2 rounded-lg bg-stone-50 p-2.5 text-sm text-stone-700 dark:bg-stone-800/60 dark:text-stone-300"><span class="font-semibold">Your reply:</span> {r.reply}</p>
                         {:else}
-                            <form class="mt-2 flex gap-2" onsubmit={(e) => { e.preventDefault(); const t = drafts[i].trim(); if (t) { r.reply = t.slice(0, 500); drafts[i] = ''; } }}>
+                            <form class="mt-2 flex gap-2" onsubmit={async (e) => { e.preventDefault(); const t = drafts[i].trim(); if (!t || !(await confirm.ask({ title: 'Post this public reply?', body: 'Everyone who views the product will see it.', confirmLabel: 'Post reply' }))) return; r.reply = t.slice(0, 500); drafts[i] = ''; toasts.show({ title: 'Reply posted' }); }}>
                                 <input bind:value={drafts[i]} maxlength="500" placeholder="Write a public reply…" aria-label="Reply to {r.who}" class="h-9 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100" />
                                 <button class="h-9 cursor-pointer rounded-lg bg-orange-600 px-3 text-sm font-semibold text-white hover:bg-orange-700">Reply</button>
                             </form>

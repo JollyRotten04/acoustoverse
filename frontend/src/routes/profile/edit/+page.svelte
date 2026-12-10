@@ -4,6 +4,10 @@
     import TagInput from '../../components/UserProfile/TagInput.svelte';
     import RequiredMark from '#lib/RequiredMark.svelte';
     import { myProfile, saveMyProfile } from '#lib/myProfile.svelte.js';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const toasts = useToasts();
+    const confirm = useConfirm();
 
     // Mock editor. The real save must go to an authenticated API that checks the user owns
     // this profile and re-validates every field and upload; the checks here are for feedback only.
@@ -39,13 +43,19 @@
         if (!draft.profile.roles.includes(primaryRole)) primaryRole = draft.profile.roles[0] ?? '';
     });
 
+    // Leaving with unsaved edits: hold the navigation, ask in the app's dialog, then continue
+    // only if the user chooses to discard (navigation hooks can't wait for an answer).
+    let discarding = false;
     beforeNavigate((nav) => {
-        if (saved || !dirty) return;
-        if (nav.type === 'leave') {
-            nav.cancel(); // browser shows its own "leave site?" prompt
-            return;
-        }
-        if (!confirm('Discard your unsaved changes?')) nav.cancel();
+        if (saved || !dirty || discarding) return;
+        nav.cancel(); // for a tab close or reload the browser shows its own "leave site?" prompt
+        if (nav.type === 'leave' || !nav.to) return;
+        const to = nav.to.url;
+        confirm.ask({ title: 'Discard your unsaved changes?', body: 'Your edits to this profile will be lost.', confirmLabel: 'Discard', cancelLabel: 'Keep editing', tone: 'danger' }).then((ok) => {
+            if (!ok) return;
+            discarding = true;
+            goto(to.pathname + to.search + to.hash);
+        });
     });
 
     // Release previews that were picked but not saved.
@@ -128,6 +138,7 @@
             document.getElementById(first === 'headline' ? 'headline' : first)?.focus();
             return;
         }
+        if (!(await confirm.ask({ title: 'Save changes to your profile?', body: 'Your updated profile will be visible to people who can see it.', confirmLabel: 'Save changes' }))) return;
         const p = draft.profile;
         const roles = [primaryRole, ...p.roles.filter((r) => r !== primaryRole)].filter(Boolean);
         saveMyProfile({
@@ -159,6 +170,7 @@
             })
         });
         saved = true;
+        toasts.show({ title: 'Profile updated', body: 'Your changes are saved.' });
         await goto('/profile');
     }
 

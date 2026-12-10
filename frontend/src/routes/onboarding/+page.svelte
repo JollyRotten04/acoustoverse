@@ -9,6 +9,8 @@
         displayNameFromEmail, initials
     } from '#lib/profile';
     import RequiredMark from '#lib/RequiredMark.svelte';
+    import { useToasts } from '#lib/toast.svelte.js';
+    const toasts = useToasts();
 
     // Place at: src/routes/onboarding/+page.svelte
     // Fully frontend: progress is saved to localStorage, email verification is simulated
@@ -332,6 +334,7 @@
             clearDraft();
             saved = profile;
             done = true;
+            toasts.show({ title: 'Profile set up', body: 'You’re all set.' });
         } catch (e) {
             error = 'Something went wrong saving your profile. Please try again.';
         } finally {

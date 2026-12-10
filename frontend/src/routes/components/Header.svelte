@@ -9,6 +9,11 @@
     import { orgs, memberRole, PREVIEW_ORG_SLUG } from '#lib/organizations.js';
     import { useOrgActivity } from '#lib/orgActivity.svelte.js';
     import { merchants, storeRole, storeHref, PREVIEW_STORE_SLUG } from '#lib/shop.js';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+
+    const toasts = useToasts();
+    const confirm = useConfirm();
 
     // Unread dot on the bell; cleared when everything is read on the Notifications page.
     const inbox = useNotificationInbox();
@@ -196,9 +201,11 @@
     // Signing out must happen on the server: it ends the session and clears the
     // HttpOnly session cookie, so nothing here can keep a user signed in or out.
     // Until that endpoint exists, this only returns to the sign-in page.
-    function logOut() {
+    async function logOut() {
         closeMenu();
-        goto('/auth');
+        if (!(await confirm.ask({ title: 'Log out of Acoustoverse?', body: 'You’ll need to sign in again to see your feed and messages.', confirmLabel: 'Log out' }))) return;
+        toasts.show({ title: 'Signed out', body: 'See you soon.' });
+        await goto('/auth');
     }
 
     // PREVIEW ONLY: switch between the musician, organization and store views to try them. A real
@@ -224,6 +231,7 @@
         if (isOrg) activity.record(PREVIEW_ORG_SLUG, 'Access', 'Stopped acting as the organization');
         if (type === 'organization') activity.record(PREVIEW_ORG_SLUG, 'Access', 'Started acting as the organization');
         setAccountType(account, type);
+        toasts.show({ title: type === 'musician' ? 'Back to your musician account' : `Now acting as ${type === 'merchant' ? store.name : previewOrgName}`, tone: 'info' });
         await goto('/dashboard');
     }
 

@@ -6,6 +6,10 @@
     import { CATEGORIES, storeRole, storeHref, PREVIEW_STORE_SLUG } from '#lib/shop.js';
     import { useAccount, setAccountType } from '#lib/accountType.svelte.js';
     import Icon from '#lib/Icon.svelte';
+    import { useToasts } from '#lib/toast.svelte.js';
+    import { useConfirm } from '#lib/confirm.svelte.js';
+    const toasts = useToasts();
+    const confirm = useConfirm();
 
     let { form } = $props();
     const account = useAccount();
@@ -120,12 +124,15 @@
             </ol>
 
             <form method="POST" action="?/launch" class="{card} min-w-0 p-5 sm:p-6"
-                  use:enhance={() => {
+                  use:enhance={async ({ cancel }) => {
+                      if (!(await confirm.ask({ title: `Launch ${name.trim() || 'your store'}?`, body: 'It goes live once verification with our payment provider passes.', confirmLabel: 'Launch store' }))) return cancel();
                       submitting = true;
                       return async ({ result, update }) => {
                           submitting = false;
-                          if (result.type === 'success' && result.data?.launched) launched = true;
-                          else await update({ reset: false });
+                          if (result.type === 'success' && result.data?.launched) {
+                              launched = true;
+                              toasts.show({ title: 'Store submitted', body: 'Finish verification to go live.' });
+                          } else await update({ reset: false });
                       };
                   }}>
                 <!-- Step 1 -->

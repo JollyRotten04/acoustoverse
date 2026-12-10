@@ -4,8 +4,10 @@
     import { saveAccount } from '#lib/profile';
     import RequiredMark from '#lib/RequiredMark.svelte';
     import { useAccount, isAccountType, setAccountType } from '#lib/accountType.svelte.js';
+    import { useToasts } from '#lib/toast.svelte.js';
 
     const account = useAccount();
+    const toasts = useToasts();
     // Musician or organization. Only these two values are accepted, from the buttons or the URL.
     /** @type {'musician' | 'organization' | 'merchant' | ''} */
     let accountType = $state('');
@@ -74,6 +76,8 @@
             // New accounts go through the setup flow (with their account type); returning users go
             // straight in. The server must store the type at sign-up and use it from the session.
             // Merchants set up their store first; the merchant view starts once the store is launched.
+            // The toast is fired here, by the action itself, so it can't replay on navigation.
+            toasts.show(mode === 'signup' ? { title: 'Account created', body: 'Welcome to Acoustoverse.' } : { title: 'Signed in', body: 'Welcome back.' });
             if (mode === 'signup' && accountType === 'merchant') {
                 await goto('/shop/sell');
             } else if (mode === 'signup' && accountType) {
