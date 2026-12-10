@@ -3,7 +3,7 @@
     import { enhance } from '$app/forms';
     import { goto } from '$app/navigation';
     import { chip } from '#lib/chips.js';
-    import { CATEGORIES, storeRole, PREVIEW_STORE_SLUG } from '#lib/shop.js';
+    import { CATEGORIES, storeRole, storeHref, PREVIEW_STORE_SLUG } from '#lib/shop.js';
     import { useAccount, setAccountType } from '#lib/accountType.svelte.js';
     import Icon from '#lib/Icon.svelte';
 
@@ -68,7 +68,7 @@
         // Preview: the dashboard shows the sample store this user is already on the team of.
         if (!storeRole(PREVIEW_STORE_SLUG)) return goto('/shop');
         setAccountType(account, 'merchant');
-        await goto('/dashboard');
+        await goto(`${storeHref(PREVIEW_STORE_SLUG)}/manage`);
     }
 
     const card = 'rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900';

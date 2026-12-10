@@ -2,13 +2,10 @@
     import Header from '../../../components/Header.svelte';
     import ProductArt from '../../../components/Shop/ProductArt.svelte';
     import { chip, chipRow } from '#lib/chips.js';
-    import { goto } from '$app/navigation';
-    import { SHOP_ICONS, findMerchant, products, money, productHref } from '#lib/shop.js';
-    import { useAccount, setAccountType } from '#lib/accountType.svelte.js';
+    import { SHOP_ICONS, findMerchant, products, money, productHref, storeHref } from '#lib/shop.js';
     import Icon from '#lib/Icon.svelte';
 
     let { data } = $props();
-    const account = useAccount();
 
     let m = $derived(/** @type {import('#lib/shop.js').Merchant} */ (findMerchant(data.slug)));
     let items = $derived(products.filter((p) => p.merchant === data.slug));
@@ -36,12 +33,6 @@
         }
     }
 
-    // Only the store's team sees the link to its dashboard (role decided by the server load).
-    async function manage() {
-        if (!data.role) return;
-        setAccountType(account, 'merchant');
-        await goto('/dashboard');
-    }
 
     const DAYS = ['Tue 15', 'Wed 16', 'Thu 17', 'Sat 19'];
     const card = 'rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900';
@@ -75,7 +66,7 @@
         </div>
         <div class="flex flex-wrap gap-2 sm:pb-1">
             {#if data.role}
-                <button type="button" onclick={manage} class="h-10 cursor-pointer rounded-lg bg-stone-900 px-4 text-sm font-semibold text-white hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900">Manage store</button>
+                <a href="{storeHref(data.slug)}/manage" class="inline-flex h-10 items-center rounded-lg bg-stone-900 px-4 text-sm font-semibold text-white hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900">Manage store</a>
             {/if}
             <button type="button" onclick={() => (following = !following)} aria-pressed={following}
                     class="h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold {following ? 'border border-stone-300 bg-white text-stone-800 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100' : 'bg-orange-600 text-white hover:bg-orange-700'}">{following ? 'Following' : 'Follow store'}</button>
@@ -166,7 +157,7 @@
             </div>
             {#if data.role}
                 <p class="m-0 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-stone-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-stone-300">
-                    <strong class="text-stone-900 dark:text-stone-100">You’re on this store’s team ({data.role}).</strong> This is the public view; manage it from the store dashboard.
+                    <strong class="text-stone-900 dark:text-stone-100">You’re on this store’s team ({data.role}).</strong> This is the public view; manage it from the <a href="{storeHref(data.slug)}/manage" class="font-semibold text-orange-700 underline dark:text-orange-400">store dashboard</a>.
                 </p>
             {/if}
         </aside>

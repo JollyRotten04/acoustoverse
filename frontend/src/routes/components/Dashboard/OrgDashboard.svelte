@@ -5,7 +5,8 @@
 
     const activity = useOrgActivity();
 
-    // Organization home: the page, its listings and applicants, talent suggestions, events and team.
+    // Organization management (members only; the page's server load checks membership): the page,
+    // its listings, auditions and applicants, talent suggestions, events and team.
     // Sample data. The API returns only this organization's data, and only to its team members;
     // applicant details are visible to the team for the listing they applied to, nothing more.
     const org = {
@@ -114,10 +115,10 @@
             <div class="h-14 {org.color}" aria-hidden="true"></div>
             <div class="-mt-7 px-4 pb-4">
                 <span class="{avatar} h-14 w-14 rounded-xl border-4 border-white bg-stone-900 text-base dark:border-stone-900" aria-hidden="true">{org.initials}</span>
-                <h1 class="m-0 mt-2 flex items-center gap-1.5 text-lg font-bold text-stone-900 dark:text-stone-100">
+                <p class="m-0 mt-2 flex items-center gap-1.5 text-lg font-bold text-stone-900 dark:text-stone-100">
                     <a href={page} class="hover:underline">{org.name}</a>
                     {#if org.verified}<span class="text-teal-700 dark:text-teal-400" title="Verified organization"><Icon name="check" class="h-4 w-4" /><span class="sr-only">Verified</span></span>{/if}
-                </h1>
+                </p>
                 <p class="m-0 text-sm {muted}">{org.type} · {org.location}</p>
                 <p class="m-0 mt-2 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-300">Organization account · {org.role}</p>
                 <div class="mt-4 flex gap-2">
@@ -144,8 +145,8 @@
     <!-- Main column (first on phones) -->
     <div class="order-first flex min-w-0 flex-col gap-4 desk:order-none">
         <div>
-            <h2 class="m-0 text-2xl font-bold text-stone-900 dark:text-stone-100">Good to see you, {org.name}</h2>
-            <p class="m-0 mt-1 text-sm {muted}">Here’s how your page, listings and applicants are doing.</p>
+            <h1 class="m-0 text-2xl font-bold text-stone-900 dark:text-stone-100">Manage {org.name}</h1>
+            <p class="m-0 mt-1 text-sm {muted}">Listings, auditions and applicants, inquiries and your team. Only members of {org.name} can see this page.</p>
         </div>
 
         <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4" aria-label="At a glance">
@@ -311,7 +312,7 @@
             </ol>
         </section>
 
-        <section class="{card} p-4" aria-labelledby="team-h">
+        <section id="team" class="{card} scroll-mt-20 p-4" aria-labelledby="team-h">
             <div class="flex items-center justify-between">
                 <h2 id="team-h" class={h2}>Team</h2>
                 <a href="{page}?tab=team" class="text-sm {link}">Invite</a>

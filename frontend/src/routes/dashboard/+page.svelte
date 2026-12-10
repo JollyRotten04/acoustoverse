@@ -12,15 +12,56 @@
     import PostCard from '../components/Dashboard/PostCard.svelte';
     import { MediaQuery } from 'svelte/reactivity';
     import { tick } from 'svelte';
-    import OrgDashboard from '../components/Dashboard/OrgDashboard.svelte';
-    import MerchantDashboard from '../components/Dashboard/MerchantDashboard.svelte';
+    import PageHubCard from '../components/Dashboard/PageHubCard.svelte';
     import { useAccount } from '#lib/accountType.svelte.js';
     import { useOrgActivity } from '#lib/orgActivity.svelte.js';
-    import { PREVIEW_ORG_SLUG } from '#lib/organizations.js';
+    import { PREVIEW_ORG_SLUG, memberRole, orgHref } from '#lib/organizations.js';
+    import { PREVIEW_STORE_SLUG, merchants, storeRole, storeHref } from '#lib/shop.js';
     const activity = useOrgActivity();
 
-    // Organizations get their own home (listings, applicants, talent, team).
+    // Every account type's home is the newsfeed. Organizations and stores see who they're acting
+    // as in the sidebar, with links to their management pages (listings, auditions, members;
+    // sales, orders, products), which are separate, members-only pages.
     const account = useAccount();
+    const ORG_PAGE = orgHref(PREVIEW_ORG_SLUG);
+    const ORG_MANAGE = `${ORG_PAGE}/manage`;
+    const store = merchants[PREVIEW_STORE_SLUG];
+    const STORE_MANAGE = `${storeHref(store.slug)}/manage`;
+    /** Sidebar card, shortcuts and composer identity for organization and store views. */
+    let pageHub = $derived(
+        account.type === 'organization'
+            ? {
+                  identity: { name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', banner: 'bg-purple-900', sub: 'Band · Lisbon, Portugal', role: memberRole(PREVIEW_ORG_SLUG) ?? 'a member', href: ORG_PAGE, manageHref: ORG_MANAGE, manageLabel: 'Manage', pageLabel: 'View page', kind: 'Organization' },
+                  stats: [
+                      { label: 'Followers', value: '2,418', href: '/analytics' },
+                      { label: 'New applicants', value: '7', href: `${ORG_MANAGE}#applicants` }
+                  ],
+                  shortcuts: [
+                      { label: 'Listings & auditions', href: `${ORG_MANAGE}#listings`, icon: 'M4 8h16v12H4zM9 8V4h6v4M4 13h16' },
+                      { label: 'Applicants', href: `${ORG_MANAGE}#applicants`, icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M17 11l2 2 4-4', count: 7 },
+                      { label: 'Members', href: `${ORG_MANAGE}#team`, icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M16 3.5a4 4 0 010 7.5M18 14.5a6 6 0 014 5.5v1' },
+                      { label: 'Find talent', href: '/discover', icon: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3' },
+                      { label: 'Activity log', href: `${ORG_PAGE}/activity`, icon: 'M12 8v4l3 2M12 21a9 9 0 100-18 9 9 0 000 18z' },
+                      { label: 'Events', href: '/events', icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4' }
+                  ]
+              }
+            : account.type === 'merchant'
+              ? {
+                    identity: { name: store.name, initials: store.initials, color: store.color, banner: 'bg-emerald-900', sub: `${store.kind} · ${store.location}`, role: storeRole(store.slug) ?? 'on the team', href: storeHref(store.slug), manageHref: STORE_MANAGE, manageLabel: 'Store dashboard', pageLabel: 'View store', kind: 'Store' },
+                    stats: [
+                        { label: 'Followers', value: store.followers, href: storeHref(store.slug) },
+                        { label: 'Orders to ship', value: '3', href: `${STORE_MANAGE}?section=orders` }
+                    ],
+                    shortcuts: [
+                        { label: 'Orders', href: `${STORE_MANAGE}?section=orders`, icon: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3', count: 4 },
+                        { label: 'Products', href: `${STORE_MANAGE}?section=products`, icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5' },
+                        { label: 'Reviews & Q&A', href: `${STORE_MANAGE}?section=reviews`, icon: 'M4 4h16v12H9l-5 4z', count: 3 },
+                        { label: 'Team & settings', href: `${STORE_MANAGE}?section=team`, icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M17 11l2 2 4-4' },
+                        { label: 'Browse the shop', href: '/shop', icon: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0' }
+                    ]
+                }
+              : null
+    );
 
     let { children } = $props();
 
@@ -126,9 +167,15 @@
 
     /** @param {{ text: string, postAs: string, audience: string, image: File | null, audio: File | null, link: string, work: string }} post */
     function createPost(post) {
+        // Acting as an organization or store: every post is that page's, signed with who posted it.
+        if (pageHub) {
+            const p = pageHub.identity;
+            pages[p.name] ??= { initials: p.initials, color: p.color, badge: p.kind, headline: p.sub.split(' · ')[0], href: p.href };
+            post = { ...post, postAs: p.name };
+        }
         const asPage = pages[post.postAs];
         // Posting as a page is logged for that organization's team (the action, not the text).
-        if (asPage) activity.record(PREVIEW_ORG_SLUG, 'Posts', 'Posted as the organization', `Audience: ${audienceLabels[post.audience] ?? 'Public'}`);
+        if (asPage?.badge === 'Organization') activity.record(PREVIEW_ORG_SLUG, 'Posts', 'Posted as the organization', `Audience: ${audienceLabels[post.audience] ?? 'Public'}`);
         const author = asPage
             ? { name: post.postAs, ...asPage, headline: `${asPage.headline} · posted by ${data.user.name}` }
             : { name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', headline: data.user.headline, href: '/profile' };
@@ -212,11 +259,6 @@
         <Header />
     </div>
 
-    {#if account.type === 'organization'}
-        <OrgDashboard />
-    {:else if account.type === 'merchant'}
-        <MerchantDashboard />
-    {:else}
     <!-- Below lg the page is the newsfeed alone; profile, shortcuts, communities and suggestions
          live in a "hub" panel that slides in from the left. desk: sidebar + feed, with suggestions
          under the sidebar. deskxl: three columns. -->
@@ -246,21 +288,26 @@
             </div>
 
             <div class="flex min-w-0 flex-col gap-4 desk:col-start-1 desk:row-start-1">
-                <DashboardProfileContainer
-                    user={data.user}
-                    stats={data.stats}
-                    communities={data.communities}
-                />
+                {#if pageHub}
+                    <PageHubCard identity={pageHub.identity} stats={pageHub.stats} shortcuts={pageHub.shortcuts} />
+                {:else}
+                    <DashboardProfileContainer
+                        user={data.user}
+                        stats={data.stats}
+                        communities={data.communities}
+                    />
 
-                <DashboardQuickLinks/>
+                    <DashboardQuickLinks/>
 
-                <YourCommunities communities={data.communities} />
+                    <YourCommunities communities={data.communities} />
+                {/if}
             </div>
 
             <div class="flex min-w-0 flex-col gap-4 desk:col-start-1 desk:row-start-2 deskxl:col-start-3 deskxl:row-start-1">
-                <PeopleYouMayKnow/>
+                <!-- Person-to-person suggestions; a page finds people through its management tools. -->
+                {#if !pageHub}<PeopleYouMayKnow/>{/if}
 
-                <OpportunitiesForYou/>
+                {#if !pageHub}<OpportunitiesForYou/>{/if}
 
                 <UpcomingEvents/>
             </div>
@@ -278,22 +325,28 @@
                 aria-controls="dashboard-hub"
                 class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 text-left hover:bg-stone-50 desk:hidden dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800"
             >
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white" aria-hidden="true">{data.user.initials}</span>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center text-sm font-bold text-white {pageHub ? `rounded-lg ${pageHub.identity.color}` : 'rounded-full bg-orange-700'}" aria-hidden="true">{pageHub?.identity.initials ?? data.user.initials}</span>
                 <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-semibold text-stone-900 dark:text-stone-100">Your hub</span>
-                    <span class="block truncate text-xs text-stone-500 dark:text-stone-400">Profile, shortcuts, communities and suggestions</span>
+                    <span class="block truncate text-sm font-semibold text-stone-900 dark:text-stone-100">{pageHub ? pageHub.identity.name : 'Your hub'}</span>
+                    <span class="block truncate text-xs text-stone-500 dark:text-stone-400">{pageHub ? `${pageHub.identity.manageLabel}, shortcuts and suggestions` : 'Profile, shortcuts, communities and suggestions'}</span>
                 </span>
                 <svg class="h-5 w-5 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
             </button>
 
-            <AddPost
-                user={data.user}
-                identities={['Mara Reyes', 'Pickle Tornado']}
-                onpost={createPost}
-            />
+            {#key account.type}
+                <AddPost
+                    user={pageHub ? { name: pageHub.identity.name, initials: pageHub.identity.initials } : data.user}
+                    identities={pageHub
+                        ? [{ id: 'me', name: pageHub.identity.name, initials: pageHub.identity.initials, kind: 'organization', color: pageHub.identity.color }]
+                        : ['Mara Reyes', 'Pickle Tornado']}
+                    onpost={createPost}
+                />
+            {/key}
 
             {#each posts as post (post.id)}
-                <PostCard {post} viewer={{ name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', role: data.user.headline.split(' · ')[0], href: '/profile' }} />
+                <PostCard {post} viewer={pageHub
+                    ? { name: pageHub.identity.name, initials: pageHub.identity.initials, color: pageHub.identity.color, role: pageHub.identity.kind, href: pageHub.identity.href }
+                    : { name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', role: data.user.headline.split(' · ')[0], href: '/profile' }} />
             {/each}
 
             <!-- End of feed -->
@@ -306,5 +359,4 @@
             </div>
         </div>
     </div>
-    {/if}
 </div>

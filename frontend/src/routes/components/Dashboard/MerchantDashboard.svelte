@@ -2,9 +2,12 @@
     import Icon from '#lib/Icon.svelte';
     import ProductArt from '../Shop/ProductArt.svelte';
     import { chip, chipRow } from '#lib/chips.js';
+    import { page } from '$app/state';
+    import { untrack } from 'svelte';
     import { findMerchant, products, money, storeHref, productHref, storeRole, PREVIEW_STORE_SLUG } from '#lib/shop.js';
 
-    // Store home for merchant accounts: sales, orders, products, payouts and the store's team.
+    // Store dashboard (team only; the page's server load checks the role): sales, orders, products,
+    // payouts and the store's team.
     // Sample data. The API returns only this store's data, and only to its team; buyer details are
     // limited to what's needed to fulfil an order (name and delivery area, never payment details).
     const store = /** @type {import('#lib/shop.js').Merchant} */ (findMerchant(PREVIEW_STORE_SLUG));
@@ -22,7 +25,9 @@
         { id: 'reviews', label: 'Reviews & Q&A', icon: 'M4 4h16v12H9l-5 4z', count: 3 },
         { id: 'team', label: 'Team & settings', icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M17 11l2 2 4-4' }
     ];
-    let section = $state('overview');
+    // Opens on ?section=… (only a known section; anything else shows the overview).
+    const requested = untrack(() => page.url.searchParams.get('section'));
+    let section = $state(SECTIONS.some((s) => s.id === requested) ? /** @type {string} */ (requested) : 'overview');
     let range = $state(30);
     let vacation = $state(false);
 
@@ -154,7 +159,7 @@
         {#if section === 'overview'}
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 class="m-0 text-2xl font-bold text-stone-900 dark:text-stone-100">{greeting}, {short}</h2>
+                    <h1 class="m-0 text-2xl font-bold text-stone-900 dark:text-stone-100">{greeting}, {short}</h1>
                     <p class="m-0 mt-1 text-sm {muted}">Here’s how your store is doing. Sample data for the prototype.</p>
                 </div>
                 <div class="flex overflow-hidden rounded-lg border border-stone-300 dark:border-stone-700" role="group" aria-label="Date range">

@@ -122,7 +122,8 @@
     const orgMenuGroups = [
         [
             { label: 'Organization page', href: ORG_PAGE, icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' },
-            { label: 'Listings & applicants', href: '/dashboard#listings', icon: 'M4 8h16v12H4zM9 8V4h6v4M4 13h16' },
+            { label: 'Manage organization', href: `${ORG_PAGE}/manage`, icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2M18 12h2M12 4v2M12 18v2' },
+            { label: 'Listings & auditions', href: `${ORG_PAGE}/manage#listings`, icon: 'M4 8h16v12H4zM9 8V4h6v4M4 13h16' },
             { label: 'Find talent', href: '/discover', icon: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3' },
             { label: 'Activity log', href: `${ORG_PAGE}/activity`, icon: 'M12 8v4l3 2M12 21a9 9 0 100-18 9 9 0 000 18z' },
             { label: 'Events', href: '/events', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
@@ -135,7 +136,7 @@
     const merchantMenuGroups = [
         [
             { label: 'Public store', href: storeHref(PREVIEW_STORE_SLUG), icon: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0' },
-            { label: 'Store dashboard', href: '/dashboard', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+            { label: 'Store dashboard', href: `${storeHref(PREVIEW_STORE_SLUG)}/manage`, icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
             { label: 'Browse the shop', href: SHOP, icon: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3' },
             { label: 'Bookmarks', href: '/bookmarks', icon: 'M6 3h12v18l-6-4-6 4z' }
         ],

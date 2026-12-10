@@ -2,13 +2,10 @@
     import Header from '../components/Header.svelte';
     import ProductCard from '../components/Shop/ProductCard.svelte';
     import { chip, chipRow } from '#lib/chips.js';
-    import { goto } from '$app/navigation';
     import { CATEGORIES, marketplace, merchants, findMerchant, storeHref, storeRole, PREVIEW_STORE_SLUG } from '#lib/shop.js';
     import { useCart } from '#lib/cart.svelte.js';
-    import { useAccount, setAccountType } from '#lib/accountType.svelte.js';
 
     const cart = useCart();
-    const account = useAccount();
 
     // Sample: stores run by people in your network.
     const CONNECTIONS = new Set(['jonah-okafor', 'lena-park']);
@@ -64,14 +61,8 @@
     /** @param {string[]} list @param {string} v */
     const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-    // Preview: only the store's official team members can open its dashboard (the server checks
-    // this too, and again on every store action).
+    // Only the store's official team members get the link (its page checks this on the server too).
     const myStoreRole = storeRole(PREVIEW_STORE_SLUG);
-    async function openDashboard() {
-        if (!myStoreRole) return;
-        setAccountType(account, 'merchant');
-        await goto('/dashboard');
-    }
 
     const featured = ['pudding-gorilla', 'llama-pancake', 'biscuit-moped', 'jonah-okafor'].map((s) => merchants[s]);
     const card = 'rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900';
@@ -107,7 +98,7 @@
             <div class="mt-4 flex flex-wrap gap-2">
                 <a href="/shop/sell" class="inline-flex h-10 items-center rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">Open a store</a>
                 {#if myStoreRole}
-                    <button type="button" onclick={openDashboard} class="h-10 cursor-pointer rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800">Go to my store dashboard</button>
+                    <a href="{storeHref(PREVIEW_STORE_SLUG)}/manage" class="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800">Go to my store dashboard</a>
                 {/if}
             </div>
             <p class="m-0 mt-3 text-xs {muted}">Fees shown in onboarding are proposals, pending finance review.</p>
