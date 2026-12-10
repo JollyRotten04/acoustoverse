@@ -1,4 +1,5 @@
 <script>
+    import VerifiedBadge from '../../../components/Shop/VerifiedBadge.svelte';
     import Header from '../../../components/Header.svelte';
     import ProductArt from '../../../components/Shop/ProductArt.svelte';
     import { chip, chipRow } from '#lib/chips.js';
@@ -55,11 +56,11 @@
         <svg class="absolute -bottom-6 right-6 h-40 w-40 text-white/20 sm:h-56 sm:w-56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d={SHOP_ICONS[m.bannerIcon]} /></svg>
     </div>
     <div class="flex flex-col gap-4 px-1 sm:flex-row sm:items-end sm:px-4">
-        <span class="-mt-10 grid h-20 w-20 shrink-0 place-items-center rounded-2xl text-2xl font-bold text-white ring-4 ring-stone-50 sm:-mt-12 sm:h-24 sm:w-24 sm:text-3xl dark:ring-stone-950 {m.color}" aria-hidden="true">{m.initials}</span>
+        <span class="relative z-10 -mt-10 grid h-20 w-20 shrink-0 place-items-center rounded-2xl text-2xl font-bold text-white ring-4 ring-stone-50 sm:-mt-12 sm:h-24 sm:w-24 sm:text-3xl dark:ring-stone-950 {m.color}" aria-hidden="true">{m.initials}</span>
         <div class="min-w-0 flex-1 sm:pb-1">
             <div class="flex flex-wrap items-center gap-2">
                 <h1 class="m-0 text-2xl font-bold text-stone-900 dark:text-stone-100">{m.name}</h1>
-                {#if m.verified}<span class="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-700 dark:bg-orange-950/50 dark:text-orange-300">Verified {m.kind === 'Business' ? 'business' : 'seller'}</span>{/if}
+                {#if m.verified}<VerifiedBadge label="Verified {m.kind === 'Business' ? 'business' : 'seller'}" class="h-6 w-6" />{/if}
                 {#if m.topSeller}<span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-300">Top seller 2026</span>{/if}
             </div>
             <p class="m-0 mt-1 text-sm {muted}">{m.tagline}</p>

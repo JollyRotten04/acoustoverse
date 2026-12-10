@@ -1,4 +1,5 @@
 <script>
+    import VerifiedBadge from '../../components/Shop/VerifiedBadge.svelte';
     import Header from '../../components/Header.svelte';
     import ProductArt from '../../components/Shop/ProductArt.svelte';
     import { enhance } from '$app/forms';
@@ -97,7 +98,7 @@
                             <header class="flex flex-wrap items-center gap-2 border-b border-stone-100 bg-stone-50/70 px-4 py-3 dark:border-stone-800 dark:bg-stone-800/40">
                                 <span class="grid h-7 w-7 place-items-center rounded-full text-[10px] font-bold text-white {g.merchant?.color}" aria-hidden="true">{g.merchant?.initials}</span>
                                 <span class="font-semibold text-stone-900 dark:text-stone-100">{g.merchant?.name}</span>
-                                {#if g.merchant?.verified}<span class="text-xs font-semibold text-orange-700 dark:text-orange-400">Verified</span>{/if}
+                                {#if g.merchant?.verified}<VerifiedBadge class="h-4 w-4" />{/if}
                                 <span class="ml-auto text-xs {muted}">{fulfilment(g.merchant, g.lines)}</span>
                             </header>
                             <ul class="m-0 list-none divide-y divide-stone-100 p-0 dark:divide-stone-800">

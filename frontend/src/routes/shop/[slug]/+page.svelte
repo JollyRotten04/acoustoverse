@@ -1,4 +1,5 @@
 <script>
+    import VerifiedBadge from '../../components/Shop/VerifiedBadge.svelte';
     import Header from '../../components/Header.svelte';
     import ProductArt from '../../components/Shop/ProductArt.svelte';
     import Stars from '../../components/Shop/Stars.svelte';
@@ -145,7 +146,7 @@
             <p class="m-0 flex items-center gap-1.5 text-sm">
                 <span class="grid h-6 w-6 place-items-center rounded-full text-[9px] font-bold text-white {m.color}" aria-hidden="true">{m.initials}</span>
                 <a href={storeHref(m.slug)} class="font-medium text-orange-700 hover:underline dark:text-orange-400">{m.name}</a>
-                {#if m.verified}<span class="text-xs font-semibold text-orange-700 dark:text-orange-400">· Verified</span>{/if}
+                {#if m.verified}<VerifiedBadge />{/if}
             </p>
             <h1 class="m-0 mt-2 text-2xl font-bold leading-tight text-stone-900 sm:text-3xl dark:text-stone-100">{p.title}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">

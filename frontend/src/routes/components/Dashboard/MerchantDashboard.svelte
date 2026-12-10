@@ -125,7 +125,7 @@
             <div class="flex items-center gap-3">
                 <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-sm font-bold text-white {store.color}" aria-hidden="true">{store.initials}</span>
                 <div class="min-w-0">
-                    <p class="m-0 truncate font-bold text-stone-900 dark:text-stone-100">{store.name}</p>
+                    <p class="m-0 break-words font-bold leading-snug text-stone-900 dark:text-stone-100">{store.name}</p>
                     <p class="m-0 text-xs {muted}">Pro merchant · {role}</p>
                 </div>
             </div>
@@ -155,7 +155,8 @@
         </div>
     </aside>
 
-    <div class="order-first flex min-w-0 flex-col gap-4 desk:order-none">
+    <!-- Phones: the store card and section tabs come first, since the tabs switch this content. -->
+    <div class="flex min-w-0 flex-col gap-4">
         {#if section === 'overview'}
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
