@@ -77,6 +77,7 @@
             <span>{org.followers} followers</span>
             {#if org.viewerRole}
                 <span>Admin view: you are <strong class="font-semibold text-stone-900 dark:text-stone-100">{org.viewerRole}</strong></span>
+                {#if org.slug}<a href="/organizations/{org.slug}/activity" class="font-semibold text-orange-700 hover:underline dark:text-orange-400">Activity log</a>{/if}
             {/if}
         </div>
 

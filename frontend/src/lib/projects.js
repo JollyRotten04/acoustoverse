@@ -20,7 +20,7 @@ export const projects = [
         kind: 'Production project',
         visibility: 'Participants only',
         summary: 'Three new tracks and live string versions for the deluxe reissue.',
-        owner: { name: 'The Velvet Static', href: '/organizations/the-velvet-static' },
+        owner: { name: 'Pickle Tornado', href: '/organizations/pickle-tornado' },
         coverColor: 'bg-orange-900',
         viewerRole: 'Owner',
         updated: '2h ago',
@@ -44,7 +44,7 @@ export const projects = [
             { name: 'Mara Reyes', initials: 'MR', color: 'bg-orange-700', role: 'Owner', part: 'Producer', href: '/profile' },
             { name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', role: 'Lead', part: 'Strings', href: '/profile/ana-lima' },
             { name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-800', role: 'Contributor', part: 'Drums', href: '/profile/bruno-faria' },
-            { name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', role: 'Organization', part: 'Mixing', href: '/organizations/northlight-studio', isOrg: true }
+            { name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', role: 'Organization', part: 'Mixing', href: '/organizations/kazoo-lagoon', isOrg: true }
         ],
         pending: [
             { id: 1, name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', type: 'invited', part: 'Mastering', href: '/profile/dae-jin-kim' },
@@ -58,7 +58,7 @@ export const projects = [
         kind: 'Live recording',
         visibility: 'Participants only',
         summary: 'A one-day live-in-the-room session of four album tracks, filmed for release.',
-        owner: { name: 'Harbour Records', href: '/organizations/harbour-records' },
+        owner: { name: 'Noodle Avalanche', href: '/organizations/noodle-avalanche' },
         coverColor: 'bg-teal-700',
         viewerRole: 'Contributor',
         updated: 'Yesterday',

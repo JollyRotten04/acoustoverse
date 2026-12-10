@@ -30,15 +30,15 @@ function makeOrg(o) {
     };
 }
 
-const harbour = { name: 'Harbour Records', initials: 'HR', color: 'bg-amber-700', kind: 'Label', href: '/organizations/harbour-records' };
-const northlight = { name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', kind: 'Studio', href: '/organizations/northlight-studio' };
-const velvet = { name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', kind: 'Band', href: '/organizations/the-velvet-static' };
+const harbour = { name: 'Noodle Avalanche', initials: 'NA', color: 'bg-amber-700', kind: 'Label', href: '/organizations/noodle-avalanche' };
+const northlight = { name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', kind: 'Studio', href: '/organizations/kazoo-lagoon' };
+const velvet = { name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', kind: 'Band', href: '/organizations/pickle-tornado' };
 
 /** @type {Record<string, Record<string, any>>} */
 export const orgs = {
-    'the-velvet-static': makeOrg({
-        name: 'The Velvet Static',
-        initials: 'VS',
+    'pickle-tornado': makeOrg({
+        name: 'Pickle Tornado',
+        initials: 'PT',
         avatarColor: 'bg-stone-900',
         coverColor: 'bg-purple-700',
         verified: true,
@@ -66,17 +66,17 @@ export const orgs = {
         },
         discography: [
             { id: 1, title: 'Salt & Glass', meta: 'EP · 2025 · 5 tracks', note: 'Produced by Mara Reyes', color: 'bg-orange-900', href: '/works/salt-and-glass' },
-            { id: 2, title: 'Live at Musicbox', meta: 'Live performance · 2024', note: 'Video', color: 'bg-stone-800', href: '/works/live-at-musicbox' },
+            { id: 2, title: 'Live at Sockpuppet Saloon', meta: 'Live performance · 2024', note: 'Video', color: 'bg-stone-800', href: '/works/live-at-sockpuppet-saloon' },
             { id: 3, title: 'Sundays in Alfama', meta: 'Single · 2023', note: 'Single', color: 'bg-teal-700', href: null }
         ],
         shows: [
-            { id: 1, month: 'Feb', day: '07', title: 'Winter Session — headline show', venue: 'Musicbox, Lisbon · 21:30 WET (UTC+0)', ticketsUrl: 'https://example.com/' }
+            { id: 1, month: 'Feb', day: '07', title: 'Winter Session — headline show', venue: 'Sockpuppet Saloon, Lisbon · 21:30 WET (UTC+0)', ticketsUrl: 'https://example.com/' }
         ],
         about: [
             { label: 'Type', value: 'Band' },
             { label: 'Members', value: '4 active' },
             { label: 'Based in', value: 'Lisbon, PT' },
-            { label: 'Label', value: 'Harbour Records', href: harbour.href },
+            { label: 'Label', value: 'Noodle Avalanche', href: harbour.href },
             { label: 'Booking', value: 'Via message' },
             { label: 'Website', value: '[website]', url: null }
         ],
@@ -84,9 +84,9 @@ export const orgs = {
         affiliations: [harbour, northlight]
     }),
 
-    'northlight-studio': makeOrg({
-        name: 'Northlight Studio',
-        initials: 'NS',
+    'kazoo-lagoon': makeOrg({
+        name: 'Kazoo Lagoon',
+        initials: 'KL',
         avatarColor: 'bg-stone-900',
         coverColor: 'bg-stone-800',
         verified: true,
@@ -117,9 +117,9 @@ export const orgs = {
         affiliations: [velvet]
     }),
 
-    'harbour-records': makeOrg({
-        name: 'Harbour Records',
-        initials: 'HR',
+    'noodle-avalanche': makeOrg({
+        name: 'Noodle Avalanche',
+        initials: 'NA',
         avatarColor: 'bg-amber-700',
         coverColor: 'bg-amber-800',
         tagline: 'Independent label for soul, folk and everything in between.',
@@ -145,3 +145,14 @@ export const orgs = {
 
 /** @param {string} slug */
 export const orgHref = (slug) => `/organizations/${slug}`;
+
+/** The organization the preview's organization view acts as. */
+export const PREVIEW_ORG_SLUG = 'pickle-tornado';
+
+/**
+ * The signed-in user's official role in an organization (granted by the organization, e.g.
+ * Owner, Admin, Editor), or null if they aren't a member. Self-reported experience on a profile
+ * doesn't count. In production the server answers this from its membership records.
+ * @param {string} slug @returns {string | null}
+ */
+export const memberRole = (slug) => /** @type {Record<string, any>} */ (orgs)[slug]?.viewerRole ?? null;

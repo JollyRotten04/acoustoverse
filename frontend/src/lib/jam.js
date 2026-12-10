@@ -15,18 +15,18 @@ export const PART_GROUP = /** @type {Record<string, string>} */ ({
 
 export const songs = [
     { slug: 'low-tide', title: 'Low Tide', artist: 'Jonah Okafor', genre: 'Indie folk', parts: ['LG', 'RG', 'BS', 'DR', 'VO', 'VN'], difficulty: 3, tuning: 'Standard', bpm: 84, key: 'Dm', best: { pct: 64, part: 'Lead' }, xp: 60, color: 'bg-orange-600', lyrics: true, verified: true, popular: 98, techniques: ['hammer-on', 'pull-off', 'slide', 'bend'] },
-    { slug: 'salt-and-glass', title: 'Salt & Glass', artist: 'The Velvet Static', genre: 'Alt rock', parts: ['LG', 'RG', 'BS', 'DR', 'VO', 'PN'], difficulty: 4, tuning: 'Drop D', bpm: 102, key: 'D', best: null, xp: 80, color: 'bg-orange-900', lyrics: true, verified: true, popular: 77, techniques: ['palm muting', 'power chords'] },
-    { slug: 'harbour-lights', title: 'Harbour Lights', artist: 'Harbour Records sessions', genre: 'Lo-fi', parts: ['RG', 'BS', 'DR', 'PN', 'SY'], difficulty: 2, tuning: 'Standard', bpm: 92, key: 'G', best: null, xp: 40, color: 'bg-teal-700', lyrics: false, verified: true, popular: 64, techniques: ['strumming'] },
+    { slug: 'salt-and-glass', title: 'Salt & Glass', artist: 'Pickle Tornado', genre: 'Alt rock', parts: ['LG', 'RG', 'BS', 'DR', 'VO', 'PN'], difficulty: 4, tuning: 'Drop D', bpm: 102, key: 'D', best: null, xp: 80, color: 'bg-orange-900', lyrics: true, verified: true, popular: 77, techniques: ['palm muting', 'power chords'] },
+    { slug: 'harbour-lights', title: 'Harbour Lights', artist: 'Noodle Avalanche sessions', genre: 'Lo-fi', parts: ['RG', 'BS', 'DR', 'PN', 'SY'], difficulty: 2, tuning: 'Standard', bpm: 92, key: 'G', best: null, xp: 40, color: 'bg-teal-700', lyrics: false, verified: true, popular: 64, techniques: ['strumming'] },
     { slug: 'greensleeves', title: 'Greensleeves', artist: 'Traditional · arr. Ana Lima', genre: 'Folk', parts: ['LG', 'VN', 'PN'], difficulty: 2, tuning: 'Standard', bpm: 70, key: 'Am', best: { pct: 81, part: 'Lead' }, xp: 40, color: 'bg-emerald-700', lyrics: true, verified: true, popular: 88, techniques: ['fingerstyle'] },
     { slug: 'scarborough-fair', title: 'Scarborough Fair', artist: 'Traditional · arr. community', genre: 'Folk', parts: ['LG', 'VO', 'VN'], difficulty: 2, tuning: 'DADGAD', bpm: 76, key: 'Dm', best: null, xp: 40, color: 'bg-stone-700', lyrics: true, verified: false, popular: 52, techniques: ['fingerstyle', 'open tuning'] },
     { slug: 'midnight-tram', title: 'Midnight Tram', artist: 'Kofi Mensah', genre: 'Electronic', parts: ['BS', 'DR', 'SY'], difficulty: 5, tuning: 'Standard', bpm: 128, key: 'Fm', best: null, xp: 100, color: 'bg-indigo-700', lyrics: false, verified: true, popular: 71, techniques: ['slap', 'syncopation'] },
-    { slug: 'event-horizon', title: 'Event Horizon', artist: 'Abyssal Choir', genre: 'Metal', parts: ['LG', 'RG', 'BS', 'DR'], difficulty: 5, tuning: 'Standard', bpm: 162, key: 'Em', best: null, xp: 666, color: 'bg-stone-950', lyrics: false, verified: true, popular: 66, techniques: ['shred', 'sweep picking', 'tapping', 'pinch harmonics', 'harmonic minor', 'breakdown', 'whammy'] }
+    { slug: 'event-horizon', title: 'Event Horizon', artist: 'Gravy Volcano', genre: 'Metal', parts: ['LG', 'RG', 'BS', 'DR'], difficulty: 5, tuning: 'Standard', bpm: 162, key: 'Em', best: null, xp: 666, color: 'bg-stone-950', lyrics: false, verified: true, popular: 66, techniques: ['shred', 'sweep picking', 'tapping', 'pinch harmonics', 'harmonic minor', 'breakdown', 'whammy'] }
 ];
 
 export const continuePlaying = [
     { slug: 'low-tide', title: 'Low Tide', meta: 'Jonah Okafor · Lead guitar', pct: 64, color: 'bg-orange-600' },
     { slug: 'greensleeves', title: 'Greensleeves', meta: 'Traditional · Fingerstyle', pct: 81, color: 'bg-emerald-700' },
-    { slug: 'salt-and-glass', title: 'Sundays in Alfama', meta: 'The Velvet Static · Bass', pct: 92, color: 'bg-purple-700' }
+    { slug: 'salt-and-glass', title: 'Sundays in Alfama', meta: 'Pickle Tornado · Bass', pct: 92, color: 'bg-purple-700' }
 ];
 
 /** The player's level (display only; from the server in production). */

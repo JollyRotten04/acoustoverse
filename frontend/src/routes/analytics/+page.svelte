@@ -12,7 +12,7 @@
 
     const subjects = [
         { id: 'me', label: 'My profile — Mara Reyes' },
-        { id: 'velvet', label: 'The Velvet Static (organization)' }
+        { id: 'velvet', label: 'Pickle Tornado (organization)' }
     ];
     let subject = $state('me');
 

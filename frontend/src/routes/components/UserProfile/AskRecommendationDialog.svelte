@@ -16,8 +16,8 @@
     // Sample connections. Only connections can be asked.
     const connections = [
         { id: 'jonah-okafor', name: 'Jonah Okafor', headline: 'Composer · Songwriter', initials: 'JO', color: 'bg-blue-700' },
-        { id: 'tom-ashby', name: 'Tom Ashby', headline: 'Studio manager, Northlight Studio', initials: 'TA', color: 'bg-stone-700' },
-        { id: 'rui-santos', name: 'Rui Santos', headline: 'Vocalist, The Velvet Static', initials: 'RS', color: 'bg-teal-700' },
+        { id: 'tom-ashby', name: 'Tom Ashby', headline: 'Studio manager, Kazoo Lagoon', initials: 'TA', color: 'bg-stone-700' },
+        { id: 'rui-santos', name: 'Rui Santos', headline: 'Vocalist, Pickle Tornado', initials: 'RS', color: 'bg-teal-700' },
         { id: 'ines-costa', name: 'Inês Costa', headline: 'Keys · Arranger', initials: 'IC', color: 'bg-indigo-700' },
         { id: 'bruno-faria', name: 'Bruno Faria', headline: 'Drummer', initials: 'BF', color: 'bg-amber-700' }
     ];

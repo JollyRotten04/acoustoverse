@@ -62,7 +62,7 @@
     let publishNote = $state('');
     const TAB_TYPES = ['.gp', '.gpx', '.gp5', '.musicxml', '.xml', '.mxl', '.mid', '.midi'];
     const MAX_TAB_BYTES = 10 * 1024 * 1024;
-    const myWorks = ['Low Tide', 'Salt & Glass', 'Harbour Lights', 'Live at Musicbox'];
+    const myWorks = ['Low Tide', 'Salt & Glass', 'Harbour Lights', 'Live at Sockpuppet Saloon'];
 
     /** @param {Event & { currentTarget: HTMLInputElement }} e */
     function pickFile(e) {

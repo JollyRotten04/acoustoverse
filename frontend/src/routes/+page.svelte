@@ -166,7 +166,7 @@
                         {/each}
                     </div>
                     <p class="mt-3 text-xs text-white/70">
-                        Composer · J. Okafor &nbsp;·&nbsp; Producer · M. Reyes &nbsp;·&nbsp; Mix · Northlight Studio
+                        Composer · J. Okafor &nbsp;·&nbsp; Producer · M. Reyes &nbsp;·&nbsp; Mix · Kazoo Lagoon
                     </p>
                 </div>
 
@@ -174,7 +174,7 @@
                 <div class="flex items-center justify-between rounded-xl bg-orange-400 p-4 text-stone-900">
                     <div>
                         <p class="font-semibold">Audition · Bassist wanted</p>
-                        <p class="text-sm">The Velvet Static · Lisbon or remote</p>
+                        <p class="text-sm">Pickle Tornado · Lisbon or remote</p>
                     </div>
                     <a href="/auth" class="text-sm font-semibold hover:underline">Apply →</a>
                 </div>
@@ -235,7 +235,7 @@
                         </li>
                     {/each}
                 </ul>
-                <a href="/organizations/northlight-studio"
+                <a href="/organizations/kazoo-lagoon"
                    class="mt-6 inline-block rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700">
                     See an organization profile
                 </a>
@@ -243,9 +243,9 @@
 
             <div class="rounded-xl border border-stone-200 bg-stone-100 p-4 dark:border-stone-700 dark:bg-stone-900">
                 <div class="mb-4 flex items-center gap-3.5">
-                    <span class="grid h-11 w-11 place-items-center rounded-lg bg-stone-900 text-xs font-bold text-white">NS</span>
+                    <span class="grid h-11 w-11 place-items-center rounded-lg bg-stone-900 text-xs font-bold text-white">KL</span>
                     <div>
-                        <p class="font-semibold">Northlight Studio</p>
+                        <p class="font-semibold">Kazoo Lagoon</p>
                         <p class="text-xs text-stone-500">Recording studio · Manchester, UK</p>
                     </div>
                 </div>

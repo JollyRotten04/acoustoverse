@@ -249,7 +249,7 @@
                                 <a href="/settings?section=subscription" class="{outline} inline-flex items-center">See plans</a>
                             </div>
                             <div class={row}>
-                                <div><p class="m-0 {label}">Organizations you manage</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">The Velvet Static (Owner) · Northlight Studio (Editor)</p></div>
+                                <div><p class="m-0 {label}">Organizations you manage</p><p class="m-0 text-sm text-stone-500 dark:text-stone-400">Pickle Tornado (Owner) · Kazoo Lagoon (Editor)</p></div>
                                 <a href="/organizations" class="{outline} inline-flex items-center">Manage</a>
                             </div>
                         </div>
@@ -544,7 +544,7 @@
                             {/each}
                         </div>
                         <p class="m-0 mt-4 rounded-lg border border-dashed border-stone-300 p-3 text-sm text-stone-700 dark:border-stone-600 dark:text-stone-300">
-                            Preview: The Velvet Static play the new deluxe tracks live for the first time.
+                            Preview: Pickle Tornado play the new deluxe tracks live for the first time.
                         </p>
                     </section>
 

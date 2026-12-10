@@ -31,16 +31,16 @@ const sent = [
 ];
 
 const orgInvitations = [
-    { id: 'hr', org: 'Harbour Records', initials: 'HR', color: 'bg-amber-700', href: '/organizations/harbour-records', role: 'Editor', invitedBy: 'Priya Nair', expires: 'expires in 6 days' }
+    { id: 'hr', org: 'Noodle Avalanche', initials: 'NA', color: 'bg-amber-700', href: '/organizations/noodle-avalanche', role: 'Editor', invitedBy: 'Priya Nair', expires: 'expires in 6 days' }
 ];
 
 const suggestions = [
     { id: 'lf', name: 'Luísa Ferreira', initials: 'LF', color: 'bg-orange-700', href: null, kind: 'person', role: 'Recording engineer', meta: '6 mutual' },
     { id: 'km', name: 'Kofi Mensah', initials: 'KM', color: 'bg-blue-700', href: null, kind: 'person', role: 'Drummer · Session', meta: '3 mutual' },
     { id: 'ev', name: 'Elena Vidal', initials: 'EV', color: 'bg-teal-700', href: null, kind: 'person', role: 'Vocal coach', meta: '2 mutual' },
-    { id: 'mb', name: 'Musicbox Lisboa', initials: 'MB', color: 'bg-stone-900', href: null, kind: 'organization', role: 'Venue', meta: 'Organization' },
+    { id: 'mb', name: 'Sockpuppet Saloon', initials: 'SS', color: 'bg-stone-900', href: null, kind: 'organization', role: 'Venue', meta: 'Organization' },
     { id: 'bf', name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', href: '/profile/bruno-faria', kind: 'person', role: 'Drums', meta: '5 mutual' },
-    { id: 'ns', name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', href: '/organizations/northlight-studio', kind: 'organization', role: 'Recording studio', meta: 'Organization' }
+    { id: 'ns', name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', href: '/organizations/kazoo-lagoon', kind: 'organization', role: 'Recording studio', meta: 'Organization' }
 ];
 
 const lists = {
@@ -59,7 +59,7 @@ const lists = {
         { id: 'ok', name: 'Omar Khalil', initials: 'OK', color: 'bg-indigo-700', href: null, meta: 'Sound designer · Remote' }
     ],
     following: [
-        { id: 'vs', name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static', meta: 'Band · Lisbon', kind: 'organization' },
+        { id: 'vs', name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', href: '/organizations/pickle-tornado', meta: 'Band · Lisbon', kind: 'organization' },
         { id: 'jo', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', href: '/profile/jonah-okafor', meta: 'Composer · Porto' }
     ],
     followers: [
@@ -72,15 +72,15 @@ const lists = {
         { id: 'pd', name: 'Pedro Duarte', initials: 'PD', color: 'bg-stone-800', href: null, meta: 'Booking agent · Lisbon' }
     ],
     organizations: [
-        { id: 'ns', name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', href: '/organizations/northlight-studio', meta: 'Editor · Studio', kind: 'organization' },
-        { id: 'vs', name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static', meta: 'Owner · Band', kind: 'organization' }
+        { id: 'ns', name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', href: '/organizations/kazoo-lagoon', meta: 'Editor · Studio', kind: 'organization' },
+        { id: 'vs', name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', href: '/organizations/pickle-tornado', meta: 'Owner · Band', kind: 'organization' }
     ],
     communities: [
         { id: 'sp', name: 'Session Players Guild', initials: 'SP', color: 'bg-teal-700', href: '/communities/session-players-guild', meta: 'Community', kind: 'organization' },
         { id: 'mm', name: 'Mix & Master Clinic', initials: 'MM', color: 'bg-blue-700', href: '/communities/mix-and-master-clinic', meta: 'Community', kind: 'organization' }
     ],
     projects: [
-        { id: 'ws', name: 'Winter Session 2027', initials: 'WS', color: 'bg-stone-800', href: null, meta: 'Project · The Velvet Static', kind: 'organization' }
+        { id: 'ws', name: 'Winter Session 2027', initials: 'WS', color: 'bg-stone-800', href: null, meta: 'Project · Pickle Tornado', kind: 'organization' }
     ],
     blocked: []
 };

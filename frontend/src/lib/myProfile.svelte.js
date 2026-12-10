@@ -30,8 +30,8 @@ export const myProfile = $state({
         instruments: ['Electric guitar', 'Acoustic guitar', 'Portuguese guitar', 'Keys']
     },
     experience: [
-        { id: 1, title: 'Resident producer', org: 'Northlight Studio', orgHref: /** @type {string | null} */ ('/organizations/northlight-studio'), initials: 'NS', color: 'bg-stone-900', meta: '2023 – present · Manchester / Remote', description: 'Produce and arrange for visiting artists; run guitar-led tracking sessions in Live Room B.' },
-        { id: 2, title: 'Lead guitarist', org: 'The Velvet Static', orgHref: '/organizations/the-velvet-static', initials: 'VS', color: 'bg-purple-700', meta: '2019 – present · Band member', description: '' },
+        { id: 1, title: 'Resident producer', org: 'Kazoo Lagoon', orgHref: /** @type {string | null} */ ('/organizations/kazoo-lagoon'), initials: 'KL', color: 'bg-stone-900', meta: '2023 – present · Manchester / Remote', description: 'Produce and arrange for visiting artists; run guitar-led tracking sessions in Live Room B.' },
+        { id: 2, title: 'Lead guitarist', org: 'Pickle Tornado', orgHref: '/organizations/pickle-tornado', initials: 'PT', color: 'bg-purple-700', meta: '2019 – present · Band member', description: '' },
         { id: 3, title: 'BA Music Production', org: '[Institution name]', orgHref: null, initials: 'ED', color: 'bg-blue-700', meta: 'Education · 2012 – 2015', description: '' }
     ]
 });

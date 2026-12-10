@@ -3,9 +3,9 @@
     // /organizations/[slug]. Replace with suggestions from the API later.
     let people = $state([
         { slug: 'jonah-okafor', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', description: 'Composer and songwriter', image: null, type: 'individual' },
-        { slug: 'the-velvet-static', name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', description: 'Indie soul band from Lisbon', image: null, type: 'group' },
+        { slug: 'pickle-tornado', name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', description: 'Indie soul band from Lisbon', image: null, type: 'group' },
         { slug: 'ana-lima', name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', description: 'Violinist and singer-songwriter', image: null, type: 'individual' },
-        { slug: 'harbour-records', name: 'Harbour Records', initials: 'HR', color: 'bg-amber-700', description: 'Independent soul and folk label', image: null, type: 'group' }
+        { slug: 'noodle-avalanche', name: 'Noodle Avalanche', initials: 'NA', color: 'bg-amber-700', description: 'Independent soul and folk label', image: null, type: 'group' }
     ]);
 
     let visible = $derived(people.slice(0, 2));

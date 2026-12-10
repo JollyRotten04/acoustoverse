@@ -1,7 +1,7 @@
 <script>
     let {
         events = [
-            { month: 'JAN', day: '18', title: 'Producers’ Night', location: 'Lisbon', host: 'Harbour Records', href: '/events/producers-night' }
+            { month: 'JAN', day: '18', title: 'Producers’ Night', location: 'Lisbon', host: 'Noodle Avalanche', href: '/events/producers-night' }
         ],
         moreHref = '/events'
     } = $props();

@@ -8,7 +8,7 @@
     // audience when serving the post.
     let {
         user = { name: 'Mara Reyes', initials: 'MR' },
-        identities = ['Mara Reyes', 'The Velvet Static'],
+        identities = ['Mara Reyes', 'Pickle Tornado'],
         defaultAudience = 'public',
         onpost = (/** @type {any} */ post) => console.log(post),
         ondefaultaudience = (/** @type {string} */ audience) => {}

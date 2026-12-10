@@ -4,6 +4,10 @@
     import Header from '../components/Header.svelte';
     import Filter from '../components/Discover/Filter.svelte';
     import Pager, { pageOf } from '#lib/Pager.svelte';
+    import { useAccount } from '#lib/accountType.svelte.js';
+
+    // Organizations come here to find talent, so they start on People.
+    const isOrg = useAccount().type === 'organization';
 
     // Sample data. Replace with real data (e.g. from +page.server.js) later.
     const tabs = [
@@ -96,12 +100,12 @@
 
     /** Organizations in the same results list. */
     const organizations = [
-        { name: 'Northlight Studio', initials: 'NS', line: 'Recording studio — Manchester, UK · Mixing & mastering services', meta: 'You are a member', href: '/organizations/northlight-studio' }
+        { name: 'Kazoo Lagoon', initials: 'KL', line: 'Recording studio — Manchester, UK · Mixing & mastering services', meta: 'You are a member', href: '/organizations/kazoo-lagoon' }
     ];
 
     let keyword = $state('mixing engineer');
     let place = $state('Europe');
-    let activeTab = $state('All');
+    let activeTab = $state(isOrg ? 'People' : 'All');
     let showFilters = $state(false);
     let sort = $state('Most relevant');
     // 5 results per page; sorting or a new search goes back to page 1.
@@ -166,8 +170,8 @@
 
             <!-- Title -->
             <div>
-                <h1 class="m-0 text-2xl leading-9 font-bold">Discover</h1>
-                <p class="m-0 text-sm {muted}">People, organizations, creative works and communities.</p>
+                <h1 class="m-0 text-2xl leading-9 font-bold">{isOrg ? 'Find talent' : 'Discover'}</h1>
+                <p class="m-0 text-sm {muted}">{isOrg ? 'Musicians, engineers and crew for your listings, plus organizations, works and communities.' : 'People, organizations, creative works and communities.'}</p>
             </div>
 
             <!-- ============ Search and filter container ============ -->

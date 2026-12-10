@@ -7,9 +7,9 @@ import { error, redirect } from '@sveltejs/kit';
 // Stand-in for the signed-in user's slug; must come from the server session.
 const CURRENT_USER_SLUG = 'mara-reyes';
 
-const velvet = { id: 'vs', name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static' };
-const northlight = { id: 'ns', name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', href: '/organizations/northlight-studio' };
-const harbour = { id: 'hr', name: 'Harbour Records', initials: 'HR', color: 'bg-amber-700', href: '/organizations/harbour-records' };
+const velvet = { id: 'vs', name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', href: '/organizations/pickle-tornado' };
+const northlight = { id: 'ns', name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', href: '/organizations/kazoo-lagoon' };
+const harbour = { id: 'hr', name: 'Noodle Avalanche', initials: 'NA', color: 'bg-amber-700', href: '/organizations/noodle-avalanche' };
 
 /**
  * Fills in the fields every profile needs so the shared view never breaks.
@@ -72,7 +72,7 @@ const users = {
         ],
         experience: [
             { id: 1, title: 'Composer in residence', org: '[Theatre name]', orgHref: null, initials: 'TH', color: 'bg-stone-700', meta: '2022 – present · Porto' },
-            { id: 2, title: 'Signed songwriter', org: 'Harbour Records', orgHref: harbour.href, initials: 'HR', color: 'bg-amber-700', meta: '2020 – present' }
+            { id: 2, title: 'Signed songwriter', org: 'Noodle Avalanche', orgHref: harbour.href, initials: 'NA', color: 'bg-amber-700', meta: '2020 – present' }
         ],
         recommendations: [
             { id: 1, author: 'Mara Reyes', href: '/profile', initials: 'MR', color: 'bg-orange-700', context: 'Producer · worked together on “Low Tide”', text: 'Jonah arrives with songs that are already finished in his head and still stays open to the room.' }
@@ -117,21 +117,21 @@ const users = {
     }),
 
     'rui-santos': makeProfile({
-        profile: { slug: 'rui-santos', avatarColor: 'bg-teal-700', name: 'Rui Santos', pronouns: null, initials: 'RS', bio: 'Lead vocalist of The Velvet Static.', location: 'Lisbon, Portugal', roles: ['Vocalist'] },
+        profile: { slug: 'rui-santos', avatarColor: 'bg-teal-700', name: 'Rui Santos', pronouns: null, initials: 'RS', bio: 'Lead vocalist of Pickle Tornado.', location: 'Lisbon, Portugal', roles: ['Vocalist'] },
         about: { bio: 'Singing soul in Portuguese and English since 2015.', instruments: ['Vocals'] },
         experience: [{ id: 1, title: 'Lead vocalist', org: velvet.name, orgHref: velvet.href, initials: velvet.initials, color: velvet.color, meta: '2019 – present · Band member' }],
         organizations: [{ ...velvet, role: 'Member · Band' }]
     }),
 
     'ines-costa': makeProfile({
-        profile: { slug: 'ines-costa', avatarColor: 'bg-blue-700', name: 'Inês Costa', pronouns: null, initials: 'IC', bio: 'Keys player for The Velvet Static.', location: 'Lisbon, Portugal', roles: ['Keys'] },
+        profile: { slug: 'ines-costa', avatarColor: 'bg-blue-700', name: 'Inês Costa', pronouns: null, initials: 'IC', bio: 'Keys player for Pickle Tornado.', location: 'Lisbon, Portugal', roles: ['Keys'] },
         about: { bio: 'Rhodes, organ and synths.', instruments: ['Keys', 'Organ', 'Synths'] },
         experience: [{ id: 1, title: 'Keys', org: velvet.name, orgHref: velvet.href, initials: velvet.initials, color: velvet.color, meta: '2020 – present · Band member' }],
         organizations: [{ ...velvet, role: 'Member · Band' }]
     }),
 
     'bruno-faria': makeProfile({
-        profile: { slug: 'bruno-faria', avatarColor: 'bg-amber-700', name: 'Bruno Faria', pronouns: null, initials: 'BF', bio: 'Drummer for The Velvet Static.', location: 'Lisbon, Portugal', roles: ['Drums'] },
+        profile: { slug: 'bruno-faria', avatarColor: 'bg-amber-700', name: 'Bruno Faria', pronouns: null, initials: 'BF', bio: 'Drummer for Pickle Tornado.', location: 'Lisbon, Portugal', roles: ['Drums'] },
         about: { bio: 'Groove-first drummer.', instruments: ['Drums', 'Percussion'] },
         experience: [{ id: 1, title: 'Drums', org: velvet.name, orgHref: velvet.href, initials: velvet.initials, color: velvet.color, meta: '2019 – present · Band member' }],
         organizations: [{ ...velvet, role: 'Member · Band' }, { ...northlight, role: 'Session drummer · Studio' }]
@@ -149,7 +149,7 @@ const users = {
     }),
 
     'tiago-melo': makeProfile({
-        profile: { slug: 'tiago-melo', avatarColor: 'bg-stone-700', name: 'Tiago Melo', pronouns: null, initials: 'TM', bio: 'Bassist. Former member of The Velvet Static.', location: 'Lisbon, Portugal', roles: ['Bassist'] },
+        profile: { slug: 'tiago-melo', avatarColor: 'bg-stone-700', name: 'Tiago Melo', pronouns: null, initials: 'TM', bio: 'Bassist. Former member of Pickle Tornado.', location: 'Lisbon, Portugal', roles: ['Bassist'] },
         about: { bio: 'Electric and upright bass.', instruments: ['Electric bass', 'Upright bass'] },
         experience: [{ id: 1, title: 'Bass', org: velvet.name, orgHref: velvet.href, initials: velvet.initials, color: velvet.color, meta: '2019 – 2025 · Band member' }]
     }),
@@ -213,7 +213,7 @@ const users = {
             skills: ['Live photography', 'Studio photography', 'Press shots', 'Lightroom']
         },
         experience: [
-            { id: 1, title: 'House photographer', org: 'Musicbox Lisboa', orgHref: null, initials: 'MB', color: 'bg-stone-900', meta: '2023 – present · Lisbon' }
+            { id: 1, title: 'House photographer', org: 'Sockpuppet Saloon', orgHref: null, initials: 'SS', color: 'bg-stone-900', meta: '2023 – present · Lisbon' }
         ],
         connectionsAudience: 'connections',
         connectionList: [],

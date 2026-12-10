@@ -23,7 +23,7 @@
             seen: 'Seen 10:44'
         },
         {
-            id: 'velvet', name: 'The Velvet Static · group', initials: 'VS', color: 'bg-purple-700', shape: 'rounded-xl',
+            id: 'velvet', name: 'Pickle Tornado · group', initials: 'PT', color: 'bg-purple-700', shape: 'rounded-xl',
             subtitle: 'Group · 4 members', time: '09:15', unread: true,
             messages: [{ from: 'them', text: 'Rui: Setlist for Feb 7 attached' }]
         },
@@ -36,7 +36,7 @@
             ]
         },
         {
-            id: 'northlight', name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-800', shape: 'rounded-xl',
+            id: 'northlight', name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-800', shape: 'rounded-xl',
             subtitle: 'Organization · You are a member', time: 'Nov 28', unread: true,
             messages: [{ from: 'them', text: 'Lena: Room B confirmed for Jan 12–13' }]
         }
@@ -73,7 +73,7 @@
             id: 'req-marta', name: 'Marta Figueira', initials: 'MF', color: 'bg-pink-700', href: '/profile/marta-figueira',
             role: 'Photographer', location: 'Lisbon, Portugal', mutual: 2, time: 'Mon',
             messages: [
-                { from: 'them', text: 'Hello! I photographed The Velvet Static at Musicbox last month. I’d love to shoot your next studio session for my portfolio — happy to share the photos with you for free.' }
+                { from: 'them', text: 'Hello! I photographed Pickle Tornado at Sockpuppet Saloon last month. I’d love to shoot your next studio session for my portfolio — happy to share the photos with you for free.' }
             ]
         }
     ]);

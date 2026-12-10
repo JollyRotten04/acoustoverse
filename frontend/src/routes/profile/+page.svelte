@@ -11,7 +11,7 @@
         { id: 1, title: 'Low Tide', type: 'Single', role: 'Producer, Guitar', year: 2026, color: 'bg-orange-600', cover: null, categories: ['Singles', 'Productions'], href: '/works/low-tide' },
         { id: 2, title: 'Salt & Glass', type: 'EP', role: 'Producer', year: 2025, color: 'bg-orange-900', cover: null, categories: ['Albums & EPs', 'Productions'], href: '/works/salt-and-glass' },
         { id: 3, title: 'Harbour Lights', type: 'Album', role: 'Session guitar', year: 2024, color: 'bg-teal-700', cover: null, categories: ['Albums & EPs'], href: '/works/harbour-lights' },
-        { id: 4, title: 'Live at Musicbox', type: 'Live', role: 'Guitar, MD', year: 2024, color: 'bg-stone-800', cover: null, categories: ['Live'], href: '/works/live-at-musicbox' }
+        { id: 4, title: 'Live at Sockpuppet Saloon', type: 'Live', role: 'Guitar, MD', year: 2024, color: 'bg-stone-800', cover: null, categories: ['Live'], href: '/works/live-at-sockpuppet-saloon' }
     ];
 
     const recommendations = [
@@ -25,8 +25,8 @@
     ];
 
     const organizations = [
-        { id: 1, name: 'Northlight Studio', role: 'Editor', initials: 'NS', color: 'bg-stone-900', href: '/organizations/northlight-studio' },
-        { id: 2, name: 'The Velvet Static', role: 'Owner · Band', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static' }
+        { id: 1, name: 'Kazoo Lagoon', role: 'Editor', initials: 'KL', color: 'bg-stone-900', href: '/organizations/kazoo-lagoon' },
+        { id: 2, name: 'Pickle Tornado', role: 'Owner · Band', initials: 'PT', color: 'bg-purple-700', href: '/organizations/pickle-tornado' }
     ];
 
     // Connections shown on the profile's Connections tab (first page; the server pages the rest).

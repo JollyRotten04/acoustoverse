@@ -5,7 +5,9 @@
     import { page } from '$app/state';
     import { MediaQuery } from 'svelte/reactivity';
     import { useNotificationInbox } from '#lib/notificationInbox.svelte.js';
-    import { useAccount } from '#lib/accountType.svelte.js';
+    import { useAccount, setAccountType } from '#lib/accountType.svelte.js';
+    import { orgs, memberRole, PREVIEW_ORG_SLUG } from '#lib/organizations.js';
+    import { useOrgActivity } from '#lib/orgActivity.svelte.js';
 
     // Unread dot on the bell; cleared when everything is read on the Notifications page.
     const inbox = useNotificationInbox();
@@ -34,10 +36,21 @@
     const wide = new MediaQuery('min-width: 40rem', true);
     // Desktop bar: Jam and Practice sit after Discover for musicians. The phone tab bar keeps its
     // five items; on phones Jam and Practice are in the profile menu.
+    // Organizations: Discover is framed as finding talent; no Jam or Practice.
+    const isOrg = $derived(account.type === 'organization');
+    const orgNavItems = baseNavItems.map((i) => (i.href === '/discover' ? { ...i, label: 'Talent' } : i));
     let navItems = $derived(
-        account.type === 'musician' ? [...baseNavItems.slice(0, 3), ...musicianItems, ...baseNavItems.slice(3)] : baseNavItems
+        isOrg ? orgNavItems : [...baseNavItems.slice(0, 3), ...musicianItems, ...baseNavItems.slice(3)]
     );
-    const tabItems = baseNavItems.filter((i) => i.href !== '/notifications');
+    let tabItems = $derived((isOrg ? orgNavItems : baseNavItems).filter((i) => i.href !== '/notifications'));
+
+    // Who the header shows as signed in (sample; comes from the session).
+    const ORG_PAGE = '/organizations/pickle-tornado';
+    let me = $derived(
+        isOrg
+            ? { initials: 'PT', name: 'Pickle Tornado', sub: 'Band · Organization account', href: ORG_PAGE, cta: 'View organization page', color: 'bg-purple-700', rounded: 'rounded-lg' }
+            : { initials: 'MR', name: 'Mara Reyes', sub: 'Producer · Session guitarist', href: '/profile', cta: 'View profile', color: 'bg-orange-700', rounded: 'rounded-full' }
+    );
     const notifications = /** @type {(typeof baseNavItems)[number]} */ (baseNavItems.find((i) => i.href === '/notifications'));
 
     let dark = $state(false);
@@ -94,8 +107,21 @@
             { label: 'Help & support', href: '/settings?section=help', icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01' }
         ]
     ];
+    const orgMenuGroups = [
+        [
+            { label: 'Organization page', href: ORG_PAGE, icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' },
+            { label: 'Listings & applicants', href: '/dashboard#listings', icon: 'M4 8h16v12H4zM9 8V4h6v4M4 13h16' },
+            { label: 'Find talent', href: '/discover', icon: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3' },
+            { label: 'Activity log', href: `${ORG_PAGE}/activity`, icon: 'M12 8v4l3 2M12 21a9 9 0 100-18 9 9 0 000 18z' },
+            { label: 'Events', href: '/events', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+            { label: 'Projects', href: '/projects', icon: 'M3 6h6l2 2h10v11H3z' },
+            { label: 'Bookmarks', href: '/bookmarks', icon: 'M6 3h12v18l-6-4-6 4z' },
+            { label: 'Analytics', href: '/analytics', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
+        ],
+        baseMenuGroups[1]
+    ];
     let menuGroups = $derived(
-        account.type === 'musician' ? [baseMenuGroups[0], musicianItems.map((i) => ({ ...i, phoneOnly: true })), baseMenuGroups[1]] : baseMenuGroups
+        isOrg ? orgMenuGroups : [baseMenuGroups[0], musicianItems.map((i) => ({ ...i, phoneOnly: true })), baseMenuGroups[1]]
     );
 
     /** @returns {HTMLElement[]} */
@@ -148,6 +174,24 @@
     function logOut() {
         closeMenu();
         goto('/auth');
+    }
+
+    // PREVIEW ONLY: flip between the musician and organization views to try both. A real account
+    // has one type, set by the server; this control must not ship.
+    // Offered only to official members of the organization (cosmetic here: the layout's server
+    // load checks membership too, and a real server checks it on every organization action).
+    const previewOrgRole = memberRole(PREVIEW_ORG_SLUG);
+    const previewOrgName = /** @type {Record<string, any>} */ (orgs)[PREVIEW_ORG_SLUG]?.name ?? 'organization';
+    let canSwitch = $derived(isOrg || previewOrgRole !== null);
+    const activity = useOrgActivity();
+
+    async function switchView() {
+        if (!canSwitch) return;
+        closeMenu();
+        // Taking on (or putting down) the organization's identity is logged for the whole team.
+        activity.record(PREVIEW_ORG_SLUG, 'Access', isOrg ? 'Stopped acting as the organization' : 'Started acting as the organization');
+        setAccountType(account, isOrg ? 'musician' : 'organization');
+        await goto('/dashboard');
     }
 
     function toggleTheme() {
@@ -235,8 +279,8 @@
                 aria-controls="profile-menu"
                 onclick={() => (menuOpen ? closeMenu() : openMenu())}
                 onkeydown={onButtonKey}
-                class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-full bg-orange-700 short:h-9 short:w-9 lg:h-9 lg:w-9 tall:h-10 tall:w-10 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-sm font-bold text-white lg:text-xs tall:text-sm">
-                MR
+                class="flex cursor-pointer h-11 w-11 items-center justify-center {me.rounded} {me.color} short:h-9 short:w-9 lg:h-9 lg:w-9 tall:h-10 tall:w-10 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-sm font-bold text-white lg:text-xs tall:text-sm">
+                {me.initials}
             </button>
 
             {#if menuOpen}
@@ -249,12 +293,12 @@
                     onkeydown={onMenuKey}
                     class="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
                 >
-                    <a href="/profile" role="menuitem" class="flex items-center gap-3 px-4 py-3 outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white" aria-hidden="true">MR</span>
+                    <a href={me.href} role="menuitem" class="flex items-center gap-3 px-4 py-3 outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center {me.rounded} {me.color} text-sm font-bold text-white" aria-hidden="true">{me.initials}</span>
                         <span class="min-w-0">
-                            <span class="block truncate text-sm font-semibold text-stone-900 dark:text-stone-100">Mara Reyes</span>
-                            <span class="block truncate text-xs text-stone-500 dark:text-stone-400">Producer · Session guitarist</span>
-                            <span class="mt-0.5 block text-xs font-semibold text-orange-700 dark:text-orange-400">View profile</span>
+                            <span class="block truncate text-sm font-semibold text-stone-900 dark:text-stone-100">{me.name}</span>
+                            <span class="block truncate text-xs text-stone-500 dark:text-stone-400">{me.sub}</span>
+                            <span class="mt-0.5 block text-xs font-semibold text-orange-700 dark:text-orange-400">{me.cta}</span>
                         </span>
                     </a>
 
@@ -274,6 +318,18 @@
                     {/each}
 
                     <div class="my-1 border-t border-stone-200 dark:border-stone-700" role="separator"></div>
+                    {#if canSwitch}
+                    <button
+                        type="button"
+                        role="menuitem"
+                        onclick={switchView}
+                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left text-sm text-stone-700 outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800"
+                    >
+                        <svg class="h-4 w-4 shrink-0 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /></svg>
+                        <span class="min-w-0 flex-1">{isOrg ? 'Switch to musician view' : `Act as ${previewOrgName}`}{#if !isOrg}<span class="block text-xs text-stone-500 dark:text-stone-400">{previewOrgRole}</span>{/if}</span>
+                        <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">Preview</span>
+                    </button>
+                    {/if}
                     <button
                         type="button"
                         role="menuitem"

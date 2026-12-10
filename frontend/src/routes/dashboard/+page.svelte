@@ -12,6 +12,14 @@
     import PostCard from '../components/Dashboard/PostCard.svelte';
     import { MediaQuery } from 'svelte/reactivity';
     import { tick } from 'svelte';
+    import OrgDashboard from '../components/Dashboard/OrgDashboard.svelte';
+    import { useAccount } from '#lib/accountType.svelte.js';
+    import { useOrgActivity } from '#lib/orgActivity.svelte.js';
+    import { PREVIEW_ORG_SLUG } from '#lib/organizations.js';
+    const activity = useOrgActivity();
+
+    // Organizations get their own home (listings, applicants, talent, team).
+    const account = useAccount();
 
     let { children } = $props();
 
@@ -33,7 +41,7 @@
         posts: [
             {
                 id: 1,
-                author: { name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-800', badge: 'Organization', verified: true, headline: 'Recording studio · posted by Tom Ashby' },
+                author: { name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-800', badge: 'Organization', verified: true, headline: 'Recording studio · posted by Tom Ashby' },
                 time: '2h',
                 audience: 'Public',
                 community: null,
@@ -112,12 +120,14 @@
     /** Pages the user can post as (sample). */
     /** @type {Record<string, any>} */
     const pages = {
-        'The Velvet Static': { initials: 'VS', color: 'bg-purple-700', badge: 'Organization', headline: 'Band', href: '/organizations/the-velvet-static' }
+        'Pickle Tornado': { initials: 'PT', color: 'bg-purple-700', badge: 'Organization', headline: 'Band', href: '/organizations/pickle-tornado' }
     };
 
     /** @param {{ text: string, postAs: string, audience: string, image: File | null, audio: File | null, link: string, work: string }} post */
     function createPost(post) {
         const asPage = pages[post.postAs];
+        // Posting as a page is logged for that organization's team (the action, not the text).
+        if (asPage) activity.record(PREVIEW_ORG_SLUG, 'Posts', 'Posted as the organization', `Audience: ${audienceLabels[post.audience] ?? 'Public'}`);
         const author = asPage
             ? { name: post.postAs, ...asPage, headline: `${asPage.headline} · posted by ${data.user.name}` }
             : { name: data.user.name, initials: data.user.initials, color: 'bg-orange-700', headline: data.user.headline, href: '/profile' };
@@ -201,6 +211,9 @@
         <Header />
     </div>
 
+    {#if account.type === 'organization'}
+        <OrgDashboard />
+    {:else}
     <!-- Below lg the page is the newsfeed alone; profile, shortcuts, communities and suggestions
          live in a "hub" panel that slides in from the left. desk: sidebar + feed, with suggestions
          under the sidebar. deskxl: three columns. -->
@@ -272,7 +285,7 @@
 
             <AddPost
                 user={data.user}
-                identities={['Mara Reyes', 'The Velvet Static']}
+                identities={['Mara Reyes', 'Pickle Tornado']}
                 onpost={createPost}
             />
 
@@ -290,4 +303,5 @@
             </div>
         </div>
     </div>
+    {/if}
 </div>

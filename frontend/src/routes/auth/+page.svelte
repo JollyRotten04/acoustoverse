@@ -3,7 +3,7 @@
     import { goto } from '$app/navigation';
     import { saveAccount } from '#lib/profile';
     import RequiredMark from '#lib/RequiredMark.svelte';
-    import { useAccount, isAccountType } from '#lib/accountType.svelte.js';
+    import { useAccount, isAccountType, setAccountType } from '#lib/accountType.svelte.js';
 
     const account = useAccount();
     // Musician or organization. Only these two values are accepted, from the buttons or the URL.
@@ -73,7 +73,7 @@
             // New accounts go through the setup flow (with their account type); returning users go
             // straight in. The server must store the type at sign-up and use it from the session.
             if (mode === 'signup' && accountType) {
-                account.type = accountType;
+                setAccountType(account, accountType);
                 await goto(`/onboarding?type=${accountType}`);
             } else {
                 await goto('/dashboard');

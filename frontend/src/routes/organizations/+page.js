@@ -22,9 +22,9 @@ export function load() {
         }));
 
     // Pending invitation to join an organization (sample).
-    const harbour = orgs['harbour-records'];
+    const harbour = orgs['noodle-avalanche'];
     const invitations = harbour && !harbour.viewerRole
-        ? [{ id: 1, slug: 'harbour-records', href: orgHref('harbour-records'), name: harbour.name, initials: harbour.initials, avatarColor: harbour.avatarColor, type: harbour.type, role: 'Editor', from: 'Inês Costa', when: 'Yesterday' }]
+        ? [{ id: 1, slug: 'noodle-avalanche', href: orgHref('noodle-avalanche'), name: harbour.name, initials: harbour.initials, avatarColor: harbour.avatarColor, type: harbour.type, role: 'Editor', from: 'Inês Costa', when: 'Yesterday' }]
         : [];
 
     return { mine, invitations };

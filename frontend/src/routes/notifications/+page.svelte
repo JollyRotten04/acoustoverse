@@ -63,13 +63,13 @@
             label: 'Earlier',
             items: [
                 {
-                    unread: false, avatar: { type: 'org', initials: 'HR', color: 'bg-amber-800' },
-                    text: [['Harbour Records', 1], [' invited you to join the organization as '], ['Editor', 1], ['.']],
+                    unread: false, avatar: { type: 'org', initials: 'NA', color: 'bg-amber-800' },
+                    text: [['Noodle Avalanche', 1], [' invited you to join the organization as '], ['Editor', 1], ['.']],
                     meta: 'Yesterday · Organizations',
-                    id: 'n4', kind: 'invite', who: 'Harbour Records',
+                    id: 'n4', kind: 'invite', who: 'Noodle Avalanche',
                     category: 'Organizations',
                     actions: [{ label: 'Accept', primary: true, do: 'confirm' }, { label: 'Decline', do: 'decline' }],
-                    link: 'View organization', href: '/organizations/harbour-records'
+                    link: 'View organization', href: '/organizations/noodle-avalanche'
                 },
                 {
                     unread: false, avatar: { type: 'icon', icon: briefcase, color: 'bg-amber-400 text-stone-900' },

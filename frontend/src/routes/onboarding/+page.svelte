@@ -3,7 +3,7 @@
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { page } from '$app/state';
-    import { useAccount, isAccountType } from '#lib/accountType.svelte.js';
+    import { useAccount, isAccountType, setAccountType } from '#lib/accountType.svelte.js';
     import {
         loadAccount, loadDraft, saveDraft, clearDraft, saveProfile,
         displayNameFromEmail, initials
@@ -22,7 +22,7 @@
     const account = useAccount();
     const requestedType = page.url.searchParams.get('type');
     const accountType = isAccountType(requestedType) ? requestedType : account.type;
-    account.type = accountType;
+    setAccountType(account, accountType);
     const isOrg = accountType === 'organization';
 
     const TOTAL = 5;
@@ -603,7 +603,7 @@
                         <div class="{card} space-y-4">
                             <div>
                                 <label for="name" class={label}>{isOrg ? 'Organization name' : 'Display name'}</label>
-                                <input id="name" type="text" maxlength="80" autocomplete={isOrg ? 'organization' : 'name'} placeholder={isOrg ? 'e.g. Harbour Records' : 'e.g. Mara Reyes'} bind:value={name} class={input} />
+                                <input id="name" type="text" maxlength="80" autocomplete={isOrg ? 'organization' : 'name'} placeholder={isOrg ? 'e.g. Noodle Avalanche' : 'e.g. Mara Reyes'} bind:value={name} class={input} />
                             </div>
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <div>

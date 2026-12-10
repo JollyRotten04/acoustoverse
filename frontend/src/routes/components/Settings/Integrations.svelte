@@ -9,8 +9,8 @@
 
     const owners = [
         { id: 'me', label: 'Me', canManage: true },
-        { id: 'velvet', label: 'The Velvet Static', canManage: true, role: 'Owner' },
-        { id: 'northlight', label: 'Northlight Studio', canManage: false, role: 'Editor' }
+        { id: 'velvet', label: 'Pickle Tornado', canManage: true, role: 'Owner' },
+        { id: 'northlight', label: 'Kazoo Lagoon', canManage: false, role: 'Editor' }
     ];
 
     /** Catalogue of services. Icons are initials on a brand-neutral tint (no third-party logos). */
@@ -35,10 +35,10 @@
             { id: 'soundcloud', state: 'reauth', details: ['3 retries failed — authorization error'], note: 'Access expired on 29 Nov. Your existing portfolio entries are unaffected; new tracks won’t import until you reconnect.', lastSync: '28 Nov' }
         ],
         velvet: [
-            { id: 'spotify', state: 'connected', details: ['Artist: The Velvet Static', 'Permissions: profile read'], lastSync: 'today, 06:30' }
+            { id: 'spotify', state: 'connected', details: ['Artist: Pickle Tornado', 'Permissions: profile read'], lastSync: 'today, 06:30' }
         ],
         northlight: [
-            { id: 'google', state: 'connected', details: ['Calendar: Northlight bookings', 'Permissions: calendar events'], lastSync: 'today, 09:02' }
+            { id: 'google', state: 'connected', details: ['Calendar: Kazoo Lagoon bookings', 'Permissions: calendar events'], lastSync: 'today, 09:02' }
         ]
     });
 

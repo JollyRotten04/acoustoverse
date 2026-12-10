@@ -176,7 +176,7 @@ export const communities = [
             }
         ],
         memberList: [{ name: 'Tiago Melo', initials: 'TM', color: 'bg-teal-700', role: 'Producer', badge: 'Moderator', href: '/profile/tiago-melo' }],
-        events: [{ month: 'Jan', day: '18', title: 'Producers’ Night Lisbon', meta: 'Musicbox · 20:00', href: '/events/producers-night' }]
+        events: [{ month: 'Jan', day: '18', title: 'Producers’ Night Lisbon', meta: 'Sockpuppet Saloon · 20:00', href: '/events/producers-night' }]
     },
     {
         slug: 'film-and-game-composers',

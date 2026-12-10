@@ -2,19 +2,22 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { provideNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
 	import { provideNotificationInbox } from '#lib/notificationInbox.svelte.js';
 	import { providePrivacyPrefs } from '#lib/privacyPrefs.svelte.js';
 	import { provideAccount } from '#lib/accountType.svelte.js';
+	import { provideOrgActivity } from '#lib/orgActivity.svelte.js';
 
 	// Per-request/per-app state shared by pages (never a module-level variable; see the file).
 	provideNotificationPrefs();
 	provideNotificationInbox();
+	provideOrgActivity();
 	providePrivacyPrefs();
-	provideAccount();
-
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
+	// Starts from the server-rendered value so organizations never see the musician view flash.
+	provideAccount(untrack(() => data.accountType));
 
 	// Tab title is always "Acoustoverse - <Page name>".
 	// Pages with a dynamic name (a person, band or work) return `title` from

@@ -15,7 +15,7 @@
     const LIMITS = { name: 80, slug: 40, location: 80, about: 160, website: 300 };
     // UX hints only; the server is the authority on reserved and taken addresses.
     const RESERVED = ['new', 'edit', 'admin', 'settings', 'api', 'acoustoverse', 'support', 'help'];
-    const TAKEN = ['harbour-records', 'northlight-studio', 'the-velvet-static'];
+    const TAKEN = ['noodle-avalanche', 'kazoo-lagoon', 'pickle-tornado'];
 
     let name = $state('');
     let kind = $state('Band');
@@ -148,7 +148,7 @@
                         </label>
                         <div class="min-w-0 flex-1">
                             <label for="org-name" class={label}>Name</label>
-                            <input id="org-name" bind:value={name} maxlength={LIMITS.name} autocomplete="organization" placeholder="e.g. The Velvet Static"
+                            <input id="org-name" bind:value={name} maxlength={LIMITS.name} autocomplete="organization" placeholder="e.g. Pickle Tornado"
                                 aria-invalid={tried && !!errors.name} aria-describedby="org-name-err" class="{field} {tried && errors.name ? bad : ok}" />
                             <p id="org-name-err" class={err}>{tried ? errors.name : ''}</p>
                             {#if logoError}<p class={err} role="alert">{logoError}</p>{/if}

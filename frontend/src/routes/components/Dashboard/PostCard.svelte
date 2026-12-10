@@ -5,13 +5,13 @@
     let {
         post = {
             author: {
-                name: 'Northlight Studio',
-                initials: 'NS',
+                name: 'Kazoo Lagoon',
+                initials: 'KL',
                 color: 'bg-stone-800',
                 badge: 'Organization',
                 verified: true,
                 headline: 'Recording studio · posted by Tom Ashby',
-                href: '/organizations/northlight-studio'
+                href: '/organizations/kazoo-lagoon'
             },
             time: '2h',
             audience: 'Public',

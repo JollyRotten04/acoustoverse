@@ -7,8 +7,8 @@ const creator = { name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', hr
 const jonah = creator;
 const mara = { name: 'Mara Reyes', initials: 'MR', color: 'bg-orange-700', href: '/profile' };
 const ana = { name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', href: '/profile/ana-lima' };
-const velvet = { name: 'The Velvet Static', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static' };
-const northlight = { name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', href: '/organizations/northlight-studio' };
+const velvet = { name: 'Pickle Tornado', initials: 'PT', color: 'bg-purple-700', href: '/organizations/pickle-tornado' };
+const northlight = { name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', href: '/organizations/kazoo-lagoon' };
 
 /** @param {{ name: string, initials: string, color: string, href: string }} p */
 const person = (p) => ({ ...p, shape: 'rounded-full' });
@@ -33,16 +33,16 @@ const works = {
         credits: [
             { id: 1, name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', shape: 'rounded-full', href: '/profile/jonah-okafor', roles: 'Composer, Songwriter, Vocalist', status: 'creator' },
             { id: 2, name: 'Mara Reyes', initials: 'MR', color: 'bg-orange-700', shape: 'rounded-full', href: '/profile', roles: 'Producer, Guitarist, Arranger', status: 'confirmed' },
-            { id: 3, name: 'Northlight Studio', initials: 'NS', color: 'bg-stone-900', shape: 'rounded-lg', href: '/organizations/northlight-studio', roles: 'Mixing engineer (org credit) · Tom Ashby', status: 'confirmed' },
+            { id: 3, name: 'Kazoo Lagoon', initials: 'KL', color: 'bg-stone-900', shape: 'rounded-lg', href: '/organizations/kazoo-lagoon', roles: 'Mixing engineer (org credit) · Tom Ashby', status: 'confirmed' },
             { id: 4, name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', shape: 'rounded-full', href: '/profile/ana-lima', roles: 'Session musician — violin', status: 'pending' }
         ],
-        about: 'Written on a ferry crossing and tracked live in two days at Northlight. The arrangement leaves room for the strings to answer the vocal in the last chorus.',
+        about: 'Written on a ferry crossing and tracked live in two days at Kazoo Lagoon. The arrangement leaves room for the strings to answer the vocal in the last chorus.',
         details: [
             { label: 'Type', value: 'Single (song)' },
             { label: 'Duration', value: '3:58' },
             { label: 'Key', value: 'D minor' },
             { label: 'Tempo', value: '84 BPM' },
-            { label: 'Recorded at', value: 'Northlight Studio', href: '/organizations/northlight-studio' },
+            { label: 'Recorded at', value: 'Kazoo Lagoon', href: '/organizations/kazoo-lagoon' },
             { label: 'Label', value: 'Self-released' },
             { label: 'ISRC', value: '[ISRC]' }
         ],
@@ -76,7 +76,7 @@ const works = {
         details: [
             { label: 'Type', value: 'EP (5 tracks)' },
             { label: 'Duration', value: '19:36' },
-            { label: 'Recorded at', value: 'Northlight Studio', href: northlight.href },
+            { label: 'Recorded at', value: 'Kazoo Lagoon', href: northlight.href },
             { label: 'Label', value: 'Self-released' },
             { label: 'UPC', value: '[UPC]' }
         ],
@@ -119,8 +119,8 @@ const works = {
         ]
     },
 
-    'live-at-musicbox': {
-        title: 'Live at Musicbox',
+    'live-at-sockpuppet-saloon': {
+        title: 'Live at Sockpuppet Saloon',
         coverColor: 'bg-stone-800',
         tags: ['Live', 'Video'],
         visibility: 'Public',
