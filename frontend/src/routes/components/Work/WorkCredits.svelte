@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     let { credits = [] } = $props();
 
     let confirmed = $derived(credits.filter((c) => c.status !== 'pending').length);
@@ -6,7 +7,7 @@
     /** @type {Record<string, { label: string, cls: string }>} */
     const statuses = {
         creator: { label: 'Creator', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
-        confirmed: { label: '✓ Confirmed', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+        confirmed: { label: 'Confirmed', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
         pending: { label: 'Awaiting confirmation', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' }
     };
 </script>
@@ -38,7 +39,7 @@
                         </td>
                         <td class="px-3 py-3 text-stone-800 dark:text-stone-200">{credit.roles}</td>
                         <td class="px-3 py-3">
-                            <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {status.cls}">{status.label}</span>
+                            <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {status.cls}">{#if status === statuses.confirmed}<Icon name="check" class="mr-1" />{/if}{status.label}</span>
                         </td>
                     </tr>
                 {/each}

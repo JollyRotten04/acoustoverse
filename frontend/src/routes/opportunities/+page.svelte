@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import { chip, chipRow } from '#lib/chips.js';
     import '../layout.css';
     import Header from '../components/Header.svelte';
@@ -216,7 +217,7 @@
                                 <h3 class="m-0 text-base font-bold">How to apply</h3>
                                 <p class="m-0 mt-2 text-sm leading-[22px] text-stone-700 dark:text-stone-300">{selected.howToApply}</p>
                                 <p class="m-0 mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                                    <span><span class="mr-1.5 font-bold text-teal-700 dark:text-teal-400" aria-hidden="true">✓</span>{selected.match}</span>
+                                    <span><Icon name="check" class="mr-1.5 text-teal-700 dark:text-teal-400" />{selected.match}</span>
                                     <span class="text-stone-500 dark:text-stone-400">{selected.applicants} applicants</span>
                                 </p>
                             </div>

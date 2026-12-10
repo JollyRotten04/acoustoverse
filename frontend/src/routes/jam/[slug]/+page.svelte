@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import Header from '../../components/Header.svelte';
     import MusicianOnly from '../../components/MusicianOnly.svelte';
     import { onDestroy, onMount, untrack } from 'svelte';
@@ -6,6 +7,7 @@
     import { chordShapes, CHORD_NOTES, PARTS, tabFor, TECHNIQUE_LABEL } from '#lib/jam.js';
     import { audio, click, chord, note } from '#lib/audio.js';
     import SheetMusic from '../../components/Jam/SheetMusic.svelte';
+    import SpeedMenu from '../../components/Jam/SpeedMenu.svelte';
 
     let { data } = $props();
     let song = $derived(data.song);
@@ -116,6 +118,8 @@
         if (playing) barEls[bar]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
 
+    let due = 0;
+
     function tick() {
         const a = audio();
         const now = a ? a.currentTime + 0.02 : 0;
@@ -143,8 +147,12 @@
                 }
             }
         }
-        slotStartedAt = performance.now();
-        timer = setTimeout(advance, slotSec * 1000);
+        // Schedule against the intended time, not "now", so timer lag doesn't add up at high speeds.
+        const t = performance.now();
+        if (!due || t - due > 100) due = t;
+        slotStartedAt = due;
+        due += slotSec * 1000;
+        timer = setTimeout(advance, Math.max(0, due - t));
     }
 
     function advance() {
@@ -179,6 +187,7 @@
         raf = requestAnimationFrame(animate);
     }
     function stop() {
+        due = 0;
         playing = false;
         counting = 0;
         clearTimeout(timer);
@@ -245,14 +254,14 @@
 <Header />
 
 <MusicianOnly feature="Jam">
-<main class="w-full p-4 px-4 pb-44 lg:px-16 lg:pb-24">
+<main class="w-full p-4 px-4 pb-44 short:pb-16 lg:px-16 lg:pb-24">
     <a href="/jam" class="inline-flex items-center gap-1 text-sm font-semibold text-orange-700 hover:underline dark:text-orange-400"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Jam</a>
 
     <div class="mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_17rem]">
         <!-- ============ Tracks ============ -->
         <details class="{card} group p-3 lg:row-span-3" bind:open={tracksOpen}>
             <summary class="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Tracks <span class="normal-case tracking-normal">{TRACKS.length} parts <span class="lg:hidden" aria-hidden="true">▾</span></span>
+                Tracks <span class="normal-case tracking-normal">{TRACKS.length} parts <Icon name="chevron-down" class="lg:hidden" /></span>
             </summary>
             <ul class="m-0 mt-2 grid list-none gap-1 p-0 sm:grid-cols-2 lg:grid-cols-1">
                 {#each TRACKS as t}
@@ -342,6 +351,9 @@
                     </div>
                 {:else}
                     <p class="m-0 mt-3 text-sm text-stone-600 dark:text-stone-400">Play the whole excerpt at full speed for a score and XP (+{song.xp} XP at ≥ 80%).</p>
+                    {#if speed !== 1}
+                        <p class="m-0 mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-300"><Icon name="alert" class="mt-0.5" />Playing at {Number(speed.toFixed(2))}×: this run won’t be scored. Scores and XP count at 1× only (the server checks the tempo too).</p>
+                    {/if}
                     <p class="m-0 mt-2 rounded-lg bg-stone-50 p-2 text-xs text-stone-500 dark:bg-stone-800/60 dark:text-stone-400">Scoring needs your instrument’s audio or MIDI input: [TBC — input analysis]. Scores are checked on the server before XP is given.</p>
                 {/if}
             </section>
@@ -435,7 +447,7 @@
                 </div>
                 <p class="m-0 border-t border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">Click a note to jump to its bar. Notation follows the transposer. Press Space to play or pause.</p>
             {:else}
-                <ol class="m-0 grid list-none grid-cols-1 gap-x-0 gap-y-4 p-3 sm:grid-cols-2 xl:grid-cols-4" style="font-size:{fontSize}px">
+                <ol class="m-0 grid list-none grid-cols-1 gap-x-0 gap-y-4 p-3 sm:grid-cols-2 short:grid-cols-4 short:gap-y-2 xl:grid-cols-4" style="font-size:{fontSize}px">
                     {#each tab.bars as tb, b}
                         {@const c = tb.chord}
                         {@const div = tb.div ?? 8}
@@ -495,25 +507,21 @@
 </main>
 
 <!-- ============ Transport ============ -->
-<div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-stone-200 bg-white/95 backdrop-blur lg:bottom-0 dark:border-stone-800 dark:bg-stone-900/95" role="region" aria-label="Player controls">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 lg:px-16">
-        <button type="button" onclick={play} aria-label={playing ? 'Pause' : 'Play'} class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-orange-600 text-white hover:bg-orange-700">
+<div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] short:bottom-[calc(2.75rem+env(safe-area-inset-bottom))] z-30 border-t border-stone-200 bg-white/95 backdrop-blur lg:bottom-0 dark:border-stone-800 dark:bg-stone-900/95" role="region" aria-label="Player controls">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 short:flex-nowrap short:gap-x-2 short:py-1.5 lg:px-16">
+        <button type="button" onclick={play} aria-label={playing ? 'Pause' : 'Play'} class="grid h-10 w-10 short:h-8 short:w-8 shrink-0 cursor-pointer place-items-center rounded-full bg-orange-600 text-white hover:bg-orange-700">
             {#if playing}<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
             {:else}<svg class="ml-0.5 h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>{/if}
         </button>
-        <button type="button" onclick={restart} aria-label="Back to start" class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-stone-300 text-stone-700 dark:border-stone-600 dark:text-stone-200">
+        <button type="button" onclick={restart} aria-label="Back to start" class="grid h-9 w-9 short:h-8 short:w-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-stone-300 text-stone-700 dark:border-stone-600 dark:text-stone-200">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z" /></svg>
         </button>
         <span class="font-mono text-xs tabular-nums" aria-live="off">{counting ? `Count-in ${5 - counting}` : fmt(elapsed)}</span>
-        <input type="range" min="0" max={BARS - 1} value={bar} oninput={(e) => goTo(Number(e.currentTarget.value))} aria-label="Position (bar)" aria-valuetext="Bar {bar + 1} of {BARS}" class="h-1 min-w-24 flex-1 accent-orange-600" />
+        <input type="range" min="0" max={BARS - 1} value={bar} oninput={(e) => goTo(Number(e.currentTarget.value))} aria-label="Position (bar)" aria-valuetext="Bar {bar + 1} of {BARS}" class="h-1 min-w-24 flex-1 accent-orange-600 short:min-w-16" />
         <span class="font-mono text-xs tabular-nums text-stone-500">{fmt(totalSec)}</span>
 
-        <div class="flex w-full items-center gap-2 overflow-x-auto sm:w-auto">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Speed</span>
-            <div class="flex shrink-0 overflow-hidden rounded-lg border border-stone-300 dark:border-stone-600" role="group" aria-label="Speed">
-                {#each [0.5, 0.75, 1, 1.25] as v}<button type="button" aria-pressed={speed === v} onclick={() => (speed = v)} class="{seg(speed === v)} !px-2">{v * 100}%</button>{/each}
-            </div>
-            <span class="shrink-0 font-mono text-xs tabular-nums">{Math.round(speed * 100)}%</span>
+        <div class="flex w-full items-center gap-2 overflow-x-auto sm:w-auto short:min-w-0">
+            <SpeedMenu value={speed} bpm={song.bpm} onchange={(v) => { speed = v; speedTrainer = false; }} />
             <span class="mx-1 h-5 w-px shrink-0 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></span>
             <button type="button" onclick={() => (transpose = Math.max(-6, transpose - 1))} aria-label="Transpose down" class="h-8 w-8 shrink-0 cursor-pointer rounded-lg border border-stone-300 font-bold dark:border-stone-600">−</button>
             <span class="w-10 shrink-0 text-center leading-tight"><span class="block text-sm font-bold">{tName(song.key)}</span><span class="block text-[10px] text-stone-500">{transpose > 0 ? '+' : ''}{transpose} st</span></span>

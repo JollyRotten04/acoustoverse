@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     // Plans & billing (UI preview).
     // Plan names, prices and entitlements are placeholders pending product and pricing decisions.
     // Payments never happen in this app: upgrading and managing the payment method hand off to
@@ -70,7 +71,7 @@
 
             <ul class="m-0 mt-4 list-none space-y-2 p-0 text-sm text-stone-700 dark:text-stone-300">
                 {#each plan.features as f}
-                    <li class="flex gap-2"><span class="font-bold text-emerald-700 dark:text-emerald-400" aria-hidden="true">✓</span>{f}</li>
+                    <li class="flex gap-2"><Icon name="check" class="mt-[0.2em] text-emerald-700 dark:text-emerald-400" />{f}</li>
                 {/each}
             </ul>
         </li>

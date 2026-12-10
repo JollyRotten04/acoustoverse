@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import Header from '../../components/Header.svelte';
     import MusicianOnly from '../../components/MusicianOnly.svelte';
     import { onDestroy } from 'svelte';
@@ -67,7 +68,7 @@
     </div>
 
     <ol class="m-0 flex list-none flex-col gap-2 p-0 sm:flex-row" aria-label="Lesson steps">
-        <li class="flex flex-1"><button type="button" onclick={() => (step = 'theory')} aria-current={step === 'theory' ? 'step' : undefined} class={stepCls(step === 'theory', theoryDone, false)}><span class="grid h-6 w-6 place-items-center rounded-full text-xs font-bold {theoryDone ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'}">{theoryDone ? '✓' : '1'}</span>Theory</button></li>
+        <li class="flex flex-1"><button type="button" onclick={() => (step = 'theory')} aria-current={step === 'theory' ? 'step' : undefined} class={stepCls(step === 'theory', theoryDone, false)}><span class="grid h-6 w-6 place-items-center rounded-full text-xs font-bold {theoryDone ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'}">{#if theoryDone}<Icon name="check" />{:else}1{/if}</span>Theory</button></li>
         <li class="flex flex-1"><button type="button" disabled={!theoryDone} onclick={() => (step = 'practice')} aria-current={step === 'practice' ? 'step' : undefined} class={stepCls(step === 'practice', passedRuns >= 3, !theoryDone)}><span class="grid h-6 w-6 place-items-center rounded-full bg-stone-200 text-xs font-bold text-stone-700 dark:bg-stone-700 dark:text-stone-200">2</span>Practice <span class="text-xs text-stone-500">({passedRuns} of 3)</span></button></li>
         <li class="flex flex-1"><button type="button" disabled={passedRuns < 3} onclick={() => (step = 'assessment')} aria-current={step === 'assessment' ? 'step' : undefined} class={stepCls(step === 'assessment', false, passedRuns < 3)}><span class="grid h-6 w-6 place-items-center rounded-full bg-stone-200 text-xs font-bold text-stone-700 dark:bg-stone-700 dark:text-stone-200">3</span>Assessment {#if passedRuns < 3}<span class="text-xs text-stone-500">(locked)</span>{/if}</button></li>
     </ol>
@@ -83,7 +84,7 @@
                     </li>
                 {/each}
             </ol>
-            <button type="button" onclick={playExample} class="mt-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3 text-sm font-semibold hover:bg-stone-50 dark:border-stone-600 dark:hover:bg-stone-800">{playing ? 'Stop' : '▶ Play example'} <span class="font-normal text-stone-500">80 BPM</span></button>
+            <button type="button" onclick={playExample} class="mt-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3 text-sm font-semibold hover:bg-stone-50 dark:border-stone-600 dark:hover:bg-stone-800">{#if playing}Stop{:else}<Icon name="play" class="mr-1.5" />Play example{/if} <span class="font-normal text-stone-500">80 BPM</span></button>
 
             <fieldset class="m-0 mt-5 rounded-lg border border-stone-200 p-4 dark:border-stone-800">
                 <legend class="px-1 text-sm font-semibold">Quick check: how many accented off-beats are in one bar?</legend>

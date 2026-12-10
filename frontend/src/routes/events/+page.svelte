@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import { chip, chipRow } from '#lib/chips.js';
     import Header from '../components/Header.svelte';
     import { events, eventTypes, eventHref } from '#lib/events.js';
@@ -70,7 +71,7 @@
                             <div class="hidden shrink-0 flex-col items-end justify-between text-right sm:flex">
                                 <span class="text-xs font-medium text-stone-900 dark:text-stone-100">{e.price}</span>
                                 {#if e.registered}
-                                    <span class="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700 dark:bg-teal-950 dark:text-teal-300">Registered ✓</span>
+                                    <span class="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700 dark:bg-teal-950 dark:text-teal-300"><Icon name="check" class="mr-1" />Registered</span>
                                 {:else}
                                     <span class="text-[11px] text-stone-500 dark:text-stone-400">{e.going} going</span>
                                 {/if}

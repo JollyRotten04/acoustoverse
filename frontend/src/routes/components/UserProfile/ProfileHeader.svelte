@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     let {
         profile = {
             name: 'Mara Reyes',
@@ -155,12 +156,12 @@
         <ul class="mt-4 flex flex-wrap gap-2">
             {#each profile.roles as role, i}
                 <li class="{chip} bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300">
-                    {#if i === 0}★ {/if}{role}
+                    {#if i === 0}<Icon name="star" class="mr-1" />{/if}{role}
                 </li>
             {/each}
             {#if profile.availability}
                 <li class="{chip} bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                    <span aria-hidden="true">●</span> {profile.availability}
+                    <Icon name="dot" class="h-2.5 w-2.5 align-middle" /> {profile.availability}
                 </li>
             {/if}
         </ul>

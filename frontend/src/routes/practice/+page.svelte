@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import Header from '../components/Header.svelte';
     import MusicianOnly from '../components/MusicianOnly.svelte';
     import { level, skillPaths, syncopationLessons, drills, quests, leaderboard, badges, xpRules } from '#lib/jam.js';
@@ -73,13 +74,13 @@
                     <ol class="m-0 mt-3 list-none space-y-2 p-0">
                         {#each syncopationLessons as l}
                             <li class="flex flex-wrap items-center gap-3 rounded-lg border p-3 {l.state === 'current' ? 'border-orange-300 bg-orange-50/60 dark:border-orange-800 dark:bg-orange-950/20' : 'border-stone-200 dark:border-stone-800'} {l.state === 'locked' ? 'opacity-60' : ''}">
-                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold {l.state === 'done' ? 'bg-emerald-600 text-white' : l.state === 'current' ? 'bg-orange-600 text-white' : 'bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-400'}" aria-hidden="true">{l.state === 'done' ? '✓' : l.n}</span>
+                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold {l.state === 'done' ? 'bg-emerald-600 text-white' : l.state === 'current' ? 'bg-orange-600 text-white' : 'bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-400'}" aria-hidden="true">{#if l.state === 'done'}<Icon name="check" />{:else}{l.n}{/if}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-sm font-semibold">{l.title}</span>
                                     <span class="block text-xs text-stone-500 dark:text-stone-400">{l.sub}</span>
                                     {#if l.state === 'current'}
                                         <span class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                                            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">Theory ✓</span>
+                                            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"><Icon name="check" class="mr-1" />Theory</span>
                                             <span class="rounded-full bg-amber-100 px-2 py-0.5 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">Practice {l.runs}/3</span>
                                             <span class="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600 dark:bg-stone-800 dark:text-stone-300">Assessment locked</span>
                                         </span>
@@ -146,7 +147,7 @@
                 <ul class="m-0 mt-3 grid list-none grid-cols-4 gap-2 p-0">
                     {#each badges as b}
                         <li class="flex flex-col items-center gap-1 text-center" title={b.earned ? b.name : `${b.name} (not earned yet)`}>
-                            <span class="grid h-10 w-10 place-items-center rounded-full {b.earned ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-stone-100 text-stone-400 dark:bg-stone-800'}" aria-hidden="true">★</span>
+                            <span class="grid h-10 w-10 place-items-center rounded-full {b.earned ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-stone-100 text-stone-400 dark:bg-stone-800'}" aria-hidden="true"><Icon name="star" class="h-5 w-5" /></span>
                             <span class="text-[10px] leading-tight {b.earned ? '' : 'text-stone-400'}">{b.name}</span>
                         </li>
                     {/each}

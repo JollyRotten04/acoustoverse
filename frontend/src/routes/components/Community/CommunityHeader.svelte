@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     // `joined` only toggles the UI. The server decides membership and approves requests.
     let {
         community,
@@ -15,7 +16,7 @@
     const primary = 'h-9 cursor-pointer rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700';
 
     let joinLabel = $derived(
-        joined ? 'Joined ✓' : requested ? 'Request sent' : community.privacy === 'Private' ? 'Request to join' : '+ Join'
+        joined ? 'Joined' : requested ? 'Request sent' : community.privacy === 'Private' ? 'Request to join' : '+ Join'
     );
 </script>
 
@@ -57,7 +58,7 @@
                 onclick={onjoin}
                 class={joined || requested ? outline : primary}
             >
-                {joinLabel}
+                {#if joined}<Icon name="check" class="mr-1.5" />{/if}{joinLabel}
             </button>
         </div>
     </div>

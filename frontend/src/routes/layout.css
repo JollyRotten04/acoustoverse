@@ -9,6 +9,8 @@
 @custom-variant deskxl (@media (width >= 80rem) and (orientation: landscape));
 /* Large portrait screens (e.g. iPad Pro 13 upright): desktop header, sized up for touch. */
 @custom-variant tall (@media (width >= 64rem) and (orientation: portrait));
+/* Phones held sideways: wide but short. */
+@custom-variant short (@media (orientation: landscape) and (height < 32rem) and (width < 64rem));
 
 :root {
     color-scheme: light;
@@ -60,6 +62,21 @@
     /* In-page jumps (anchors, scrollIntoView) land below the fixed bar. */
     html:has(#app-header) {
         scroll-padding-top: 5rem;
+    }
+
+    /* Phones held sideways: slimmer top bar (min-h-12) and icon-only tab bar (h-11). */
+    @media (orientation: landscape) and (height < 32rem) and (width < 64rem) {
+        body:has(#mobile-tabbar) {
+            padding-bottom: calc(2.75rem + env(safe-area-inset-bottom));
+        }
+
+        body:has(#app-header) {
+            padding-top: calc(3rem + 1px + env(safe-area-inset-top));
+        }
+
+        html:has(#app-header) {
+            scroll-padding-top: 4rem;
+        }
     }
 
     @media (width >= 64rem) {
@@ -114,6 +131,14 @@ html[data-text-size='xl'] { --text-scale: 1.25; }
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
+    }
+}
+
+/* Narrow desktops (1024–1151px): the full nav, search and the 4rem page margin don't fit beside
+   the brand name, so the logo mark stands alone (the link keeps its aria-label). */
+@media (width >= 64rem) and (width < 72rem) {
+    #app-header .brand-word {
+        display: none;
     }
 }
 

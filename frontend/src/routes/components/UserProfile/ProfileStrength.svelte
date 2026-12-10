@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     // Profile strength: a score out of 100 built from a checklist, a level, and feedback that
     // changes at each level threshold and points at the most valuable next step.
     // Only the owner sees this card. It's guidance, not a ranking shown to anyone else.
@@ -48,7 +49,7 @@
     <div class="flex items-start justify-between gap-3">
         <div>
             <h2 id="strength-title" class="text-sm font-semibold text-stone-900 dark:text-stone-100">Profile strength</h2>
-            <p class="m-0 mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold {level.tone} {level.badge}">{#if score >= 100}★ {/if}{level.name}</p>
+            <p class="m-0 mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold {level.tone} {level.badge}">{#if score >= 100}<Icon name="star" class="mr-1" />{/if}{level.name}</p>
         </div>
         <p class="m-0 text-right leading-none">
             <span class="text-2xl font-bold tabular-nums transition-colors {level.tone}">{score}</span><span class="text-sm font-semibold text-stone-500 dark:text-stone-400">%</span>

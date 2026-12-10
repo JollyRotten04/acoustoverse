@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import Header from '../../components/Header.svelte';
     import ProjectMilestones from '../../components/Project/ProjectMilestones.svelte';
     import ProjectFiles from '../../components/Project/ProjectFiles.svelte';
@@ -186,7 +187,7 @@
     <form onsubmit={sendInvite} novalidate>
         <header class="flex items-center justify-between border-b border-stone-200 px-5 py-3 dark:border-stone-800">
             <h2 id="invite-title" class="text-sm font-semibold">Invite participant</h2>
-            <button type="button" aria-label="Close" class="cursor-pointer rounded p-1 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800" onclick={() => inviteDialog?.close()}>✕</button>
+            <button type="button" aria-label="Close" class="cursor-pointer rounded p-1 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800" onclick={() => inviteDialog?.close()}><Icon name="x" class="h-4 w-4" /></button>
         </header>
         <div class="space-y-4 px-5 py-4">
             <p class="text-xs text-stone-500 dark:text-stone-400"><span class="font-semibold text-red-600 dark:text-red-400" aria-hidden="true">*</span> Required</p>
@@ -211,7 +212,7 @@
     <form onsubmit={addContribution} novalidate>
         <header class="flex items-center justify-between border-b border-stone-200 px-5 py-3 dark:border-stone-800">
             <h2 id="contribution-title" class="text-sm font-semibold">Add contribution</h2>
-            <button type="button" aria-label="Close" class="cursor-pointer rounded p-1 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800" onclick={() => contributionDialog?.close()}>✕</button>
+            <button type="button" aria-label="Close" class="cursor-pointer rounded p-1 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800" onclick={() => contributionDialog?.close()}><Icon name="x" class="h-4 w-4" /></button>
         </header>
         <div class="space-y-4 px-5 py-4">
             <p class="text-xs text-stone-500 dark:text-stone-400"><span class="font-semibold text-red-600 dark:text-red-400" aria-hidden="true">*</span> Required</p>

@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import { opportunityHref } from '#lib/opportunities.js';
 
     // Votes are local UI state; the server records one vote per member.
@@ -19,10 +20,10 @@
 <article class="flex gap-4 rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
     <div class="flex w-8 shrink-0 flex-col items-center gap-0.5 pt-0.5">
         <button type="button" aria-label="Upvote" aria-pressed={vote === 1} onclick={() => cast(1)}
-                class="{voteButton} {vote === 1 ? 'text-orange-700 dark:text-orange-400' : 'text-stone-500'}">▲</button>
+                class="{voteButton} {vote === 1 ? 'text-orange-700 dark:text-orange-400' : 'text-stone-500'}"><Icon name="up" /></button>
         <span class="text-sm font-semibold text-stone-900 dark:text-stone-100" aria-label="{score} votes">{score}</span>
         <button type="button" aria-label="Downvote" aria-pressed={vote === -1} onclick={() => cast(-1)}
-                class="{voteButton} {vote === -1 ? 'text-orange-700 dark:text-orange-400' : 'text-stone-500'}">▼</button>
+                class="{voteButton} {vote === -1 ? 'text-orange-700 dark:text-orange-400' : 'text-stone-500'}"><Icon name="down" /></button>
     </div>
 
     <div class="min-w-0 flex-1">

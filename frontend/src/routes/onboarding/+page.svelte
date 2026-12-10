@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { page } from '$app/state';
@@ -532,7 +533,7 @@
                                 {#if extraSelected.length}
                                     <div class="mt-2 flex flex-wrap gap-2">
                                         {#each extraSelected as r}
-                                            <button type="button" onclick={() => (selectedRoles = toggle(selectedRoles, r))} class="{chip} {chipOn}">{r} ✕</button>
+                                            <button type="button" onclick={() => (selectedRoles = toggle(selectedRoles, r))} class="{chip} {chipOn}">{r}<Icon name="x" class="ml-1.5 h-3 w-3" /></button>
                                         {/each}
                                     </div>
                                 {/if}

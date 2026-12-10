@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     import '../../layout.css';
     import Header from '../../components/Header.svelte';
 
@@ -111,13 +112,13 @@
 
                             <div class="mt-5 flex flex-wrap gap-2.5">
                                 <button type="button" aria-pressed={registered} onclick={() => (registered = !registered)} class="h-11 cursor-pointer rounded-[10px] border-0 bg-[var(--accent)] px-[18px] text-sm font-semibold text-white hover:brightness-110">
-                                    {registered ? 'Registered ✓' : event.price === 'Free' ? 'Register — free' : `Register — ${event.price}`}
+                                    {#if registered}<Icon name="check" class="mr-1.5" />Registered{:else}{event.price === 'Free' ? 'Register — free' : `Register — ${event.price}`}{/if}
                                 </button>
                                 {#if tickets}
-                                    <a href={tickets} target="_blank" rel="noopener noreferrer" class="{outlineButton} inline-flex h-11 items-center">Buy tickets (external) ↗</a>
+                                    <a href={tickets} target="_blank" rel="noopener noreferrer" class="{outlineButton} inline-flex h-11 items-center">Buy tickets (external)<Icon name="external" class="ml-1.5" /></a>
                                 {/if}
                                 <button type="button" aria-pressed={interested} onclick={() => (interested = !interested)} class="{outlineButton} h-11">
-                                    {interested ? 'Interested ✓' : 'Interested'}
+                                    {#if interested}<Icon name="check" class="mr-1.5" />{/if}Interested
                                 </button>
                                 <button type="button" onclick={share} class="{outlineButton} h-11">{copied ? 'Link copied' : 'Share'}</button>
                             </div>

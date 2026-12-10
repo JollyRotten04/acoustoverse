@@ -157,10 +157,10 @@
 
 <!-- Below lg the bar stays fixed at the top; layout.css pads the body by its height. -->
 <header id="app-header" class="fixed inset-x-0 top-0 z-40 w-full border-b border-stone-200 bg-white pt-[env(safe-area-inset-top)] lg:static lg:z-auto dark:border-stone-800 dark:bg-stone-900">
-    <div class="flex min-h-16 items-center gap-2.5 px-4 sm:gap-4 lg:gap-6 lg:px-16 tall:min-h-[4.25rem] tall:gap-4 tall:px-8">
+    <div class="flex min-h-16 items-center gap-2.5 px-4 short:min-h-12 sm:gap-4 lg:gap-4 xl:gap-6 lg:px-16 tall:min-h-[4.25rem] tall:gap-4 tall:px-8">
         <!-- Logo -->
-        <a href="/dashboard" class="flex shrink-0 items-center gap-2.5">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-600 text-white lg:h-8 lg:w-8 lg:rounded-lg tall:h-10 tall:w-10 tall:rounded-xl">
+        <a href="/dashboard" aria-label="Acoustoverse, home" class="flex shrink-0 items-center gap-2.5">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-600 text-white short:h-8 short:w-8 short:rounded-lg lg:h-8 lg:w-8 lg:rounded-lg tall:h-10 tall:w-10 tall:rounded-xl">
                 <svg class="h-6 w-6 lg:h-5 lg:w-5 tall:h-6 tall:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="7" cy="12" r="1.5" fill="currentColor" />
                     <path d="M11.5 8.5a5 5 0 010 7M15.5 5.5a10 10 0 010 13" />
@@ -180,7 +180,7 @@
                 type="search"
                 placeholder={wide.current ? 'Search people, organizations, works' : 'Search'}
                 aria-label="Search people, organizations, works"
-                class="h-11 w-full rounded-xl border border-stone-200 bg-stone-100 pl-11 pr-3 text-base lg:h-10 lg:rounded-lg lg:pl-10 lg:text-sm tall:h-11 tall:rounded-xl tall:pl-11 tall:text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:bg-stone-800 dark:focus:ring-orange-900"
+                class="h-11 w-full rounded-xl border border-stone-200 bg-stone-100 pl-11 pr-3 text-base short:h-9 short:rounded-lg lg:h-10 lg:rounded-lg lg:pl-10 lg:text-sm tall:h-11 tall:rounded-xl tall:pl-11 tall:text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-400 dark:focus:bg-stone-800 dark:focus:ring-orange-900"
             />
         </label>
 
@@ -219,7 +219,7 @@
         <!-- Profile and theme -->
         <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 lg:ml-2">
             <a href="/notifications" onclick={onBell} aria-label={isActive('/notifications') ? 'Close notifications' : inbox.unread > 0 ? `Notifications, ${inbox.unread} unread` : 'Notifications'} aria-current={isActive('/notifications') ? 'page' : undefined}
-               class="relative flex h-11 w-11 items-center justify-center rounded-xl lg:hidden {isActive('/notifications') ? 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-400' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}">
+               class="relative flex h-11 w-11 items-center justify-center rounded-xl short:h-9 short:w-9 lg:hidden {isActive('/notifications') ? 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-400' : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'}">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={notifications.icon} /></svg>
                 {#if inbox.unread > 0}
                     <span class="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-700 dark:border-stone-900" aria-hidden="true"></span>
@@ -235,7 +235,7 @@
                 aria-controls="profile-menu"
                 onclick={() => (menuOpen ? closeMenu() : openMenu())}
                 onkeydown={onButtonKey}
-                class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-full bg-orange-700 lg:h-9 lg:w-9 tall:h-10 tall:w-10 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-sm font-bold text-white lg:text-xs tall:text-sm">
+                class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-full bg-orange-700 short:h-9 short:w-9 lg:h-9 lg:w-9 tall:h-10 tall:w-10 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 {menuOpen ? 'ring-2 ring-orange-600' : ''} text-sm font-bold text-white lg:text-xs tall:text-sm">
                 MR
             </button>
 
@@ -286,7 +286,7 @@
                 </div>
             {/if}
             </div>
-            <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} onclick={toggleTheme} class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-xl lg:h-9 lg:w-9 lg:rounded-lg tall:h-10 tall:w-10 tall:rounded-xl text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
+            <button type="button" aria-label="Toggle dark mode" aria-pressed={dark} onclick={toggleTheme} class="flex cursor-pointer h-11 w-11 items-center justify-center rounded-xl short:h-9 short:w-9 lg:h-9 lg:w-9 lg:rounded-lg tall:h-10 tall:w-10 tall:rounded-xl text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
                 <svg class="h-6 w-6 lg:h-5 lg:w-5 tall:h-6 tall:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />
@@ -301,13 +301,13 @@
 <!-- Phones and tablets: the main sections as a bottom tab bar (Notifications lives in the top bar).
      The body gets matching bottom padding in layout.css so nothing hides behind it. -->
 <nav id="mobile-tabbar" aria-label="Main" class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-stone-800 dark:bg-stone-900/95">
-    <ul class="grid h-16 grid-cols-5">
+    <ul class="grid h-16 grid-cols-5 short:h-11">
         {#each tabItems as item}
             <li>
                 <a
                     href={item.href}
                     aria-current={isActive(item.href) ? 'page' : undefined}
-                    class="relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium leading-none {isActive(item.href) ? 'text-orange-700 dark:text-orange-400' : 'text-stone-600 dark:text-stone-400'}"
+                    class="relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium leading-none short:gap-0 {isActive(item.href) ? 'text-orange-700 dark:text-orange-400' : 'text-stone-600 dark:text-stone-400'}"
                 >
                     {#if isActive(item.href)}<span class="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-orange-600" aria-hidden="true"></span>{/if}
                     <span class="relative">
@@ -316,7 +316,7 @@
                             <span class="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-700 px-1 text-[10px] font-bold text-white">{badge(item)}<span class="sr-only"> unread</span></span>
                         {/if}
                     </span>
-                    <span class="max-w-full truncate px-0.5">{item.label}</span>
+                    <span class="max-w-full truncate px-0.5 short:sr-only">{item.label}</span>
                 </a>
             </li>
         {/each}

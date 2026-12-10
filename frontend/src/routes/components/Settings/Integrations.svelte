@@ -1,4 +1,5 @@
 <script>
+    import Icon from '#lib/Icon.svelte';
     // Integrations (UI preview).
     // Real connections are made on the server: OAuth happens there, tokens are stored encrypted
     // and never reach the browser, and the server checks the user may manage the chosen owner
@@ -153,7 +154,7 @@
                                 {#if c.state === 'connected'}
                                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Connected</span>
                                 {:else}
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-400"><span aria-hidden="true">▲</span>Needs re-authorization</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-400"><Icon name="alert" />Needs re-authorization</span>
                                 {/if}
                                 <span class="text-xs text-stone-500 dark:text-stone-400">{s.kind}</span>
                             </div>
