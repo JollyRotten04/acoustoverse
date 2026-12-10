@@ -13,6 +13,7 @@
     import { MediaQuery } from 'svelte/reactivity';
     import { tick } from 'svelte';
     import OrgDashboard from '../components/Dashboard/OrgDashboard.svelte';
+    import MerchantDashboard from '../components/Dashboard/MerchantDashboard.svelte';
     import { useAccount } from '#lib/accountType.svelte.js';
     import { useOrgActivity } from '#lib/orgActivity.svelte.js';
     import { PREVIEW_ORG_SLUG } from '#lib/organizations.js';
@@ -213,6 +214,8 @@
 
     {#if account.type === 'organization'}
         <OrgDashboard />
+    {:else if account.type === 'merchant'}
+        <MerchantDashboard />
     {:else}
     <!-- Below lg the page is the newsfeed alone; profile, shortcuts, communities and suggestions
          live in a "hub" panel that slides in from the left. desk: sidebar + feed, with suggestions

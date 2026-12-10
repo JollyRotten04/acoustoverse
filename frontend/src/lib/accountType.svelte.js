@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
 
-// The signed-in account's type: a musician (a person) or an organization.
+// The signed-in account's type: a musician (a person), an organization, or a merchant (a store).
 // Jam and Practice are for musician accounts only.
 //
 // Provided through context from the root layout (not a module-level variable), so during server
@@ -10,9 +10,9 @@ import { getContext, setContext } from 'svelte';
 
 const KEY = Symbol('account-type');
 
-/** @typedef {'musician' | 'organization'} AccountType */
+/** @typedef {'musician' | 'organization' | 'merchant'} AccountType */
 
-export const ACCOUNT_TYPES = /** @type {const} */ (['musician', 'organization']);
+export const ACCOUNT_TYPES = /** @type {const} */ (['musician', 'organization', 'merchant']);
 
 /** @param {unknown} value @returns {value is AccountType} */
 export const isAccountType = (value) => ACCOUNT_TYPES.includes(/** @type {any} */ (value));

@@ -2,19 +2,22 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
-	import { untrack } from 'svelte';
+	import { untrack, onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { provideNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
 	import { provideNotificationInbox } from '#lib/notificationInbox.svelte.js';
 	import { providePrivacyPrefs } from '#lib/privacyPrefs.svelte.js';
 	import { provideAccount } from '#lib/accountType.svelte.js';
 	import { provideOrgActivity } from '#lib/orgActivity.svelte.js';
+	import { provideCart } from '#lib/cart.svelte.js';
 
 	// Per-request/per-app state shared by pages (never a module-level variable; see the file).
 	provideNotificationPrefs();
 	provideNotificationInbox();
 	provideOrgActivity();
 	providePrivacyPrefs();
+	const cart = provideCart();
+	onMount(() => cart.restore());
 	let { children, data }: LayoutProps = $props();
 	// Starts from the server-rendered value so organizations never see the musician view flash.
 	provideAccount(untrack(() => data.accountType));
@@ -46,7 +49,10 @@
 		'/jam/room': 'Jam room',
 		'/practice': 'Practice',
 		'/practice/lesson': 'Lesson',
-		'/practice/gym': 'Practice gym'
+		'/practice/gym': 'Practice gym',
+		'/shop': 'Shop',
+		'/shop/checkout': 'Checkout',
+		'/shop/sell': 'Open a store'
 	};
 
 	let pageName = $derived.by(() => {

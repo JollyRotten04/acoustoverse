@@ -7,16 +7,17 @@
 
     const account = useAccount();
     // Musician or organization. Only these two values are accepted, from the buttons or the URL.
-    /** @type {'musician' | 'organization' | ''} */
+    /** @type {'musician' | 'organization' | 'merchant' | ''} */
     let accountType = $state('');
     let typeMissing = $state(false);
 
     const ACCOUNT_OPTIONS = [
         { value: 'musician', title: 'Musician', hint: 'A personal profile for your music, credits and gigs. Includes Jam and Practice.', icon: 'M9 18V6l10-2v12M9 18a2 2 0 11-4 0 2 2 0 014 0zM19 16a2 2 0 11-4 0 2 2 0 014 0z' },
-        { value: 'organization', title: 'Organization', hint: 'A page for a band, studio, label, venue or school.', icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' }
+        { value: 'organization', title: 'Organization', hint: 'A page for a band, studio, label, venue or school.', icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' },
+        { value: 'merchant', title: 'Merchant', hint: 'A store for gear, sounds, lessons, merch or services.', icon: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0' }
     ];
 
-    /** Open "Create account" with a type already picked. @param {'musician' | 'organization'} type */
+    /** Open "Create account" with a type already picked. @param {'musician' | 'organization' | 'merchant'} type */
     function signUpAs(type) {
         accountType = type;
         typeMissing = false;
@@ -72,7 +73,10 @@
 
             // New accounts go through the setup flow (with their account type); returning users go
             // straight in. The server must store the type at sign-up and use it from the session.
-            if (mode === 'signup' && accountType) {
+            // Merchants set up their store first; the merchant view starts once the store is launched.
+            if (mode === 'signup' && accountType === 'merchant') {
+                await goto('/shop/sell');
+            } else if (mode === 'signup' && accountType) {
                 setAccountType(account, accountType);
                 await goto(`/onboarding?type=${accountType}`);
             } else {
@@ -184,7 +188,7 @@
                 {#if mode === 'signup'}
                     <fieldset aria-describedby={typeMissing ? 'account-type-err' : undefined}>
                         <legend class="mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300">I’m signing up as<RequiredMark /></legend>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-3 gap-2">
                             {#each ACCOUNT_OPTIONS as o}
                                 <label class="flex cursor-pointer flex-col gap-1 rounded-lg border bg-white p-3 text-left transition hover:border-orange-400 has-[:checked]:border-orange-600 has-[:checked]:bg-orange-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-orange-300 dark:bg-stone-800 dark:has-[:checked]:bg-orange-950/40
                                               {typeMissing ? 'border-red-500' : 'border-stone-300 dark:border-stone-700'}">
@@ -255,15 +259,19 @@
 
             {#if mode === 'signin'}
                 <div class="mt-6 border-t border-stone-300 pt-5 dark:border-stone-700">
-                    <p class="m-0 text-center text-sm text-stone-600 dark:text-stone-400">New to Acoustoverse?</p>
-                    <div class="mt-3 grid grid-cols-2 gap-2">
+                    <p class="m-0 text-center text-sm text-stone-600 dark:text-stone-400">New to Acoustoverse? Sign up as a…</p>
+                    <div class="mt-3 grid grid-cols-3 gap-2">
                         <button type="button" onclick={() => signUpAs('musician')}
                                 class="cursor-pointer rounded-lg border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700">
-                            Sign up as a musician
+                            <span class="sr-only">Sign up as a </span>Musician
                         </button>
                         <button type="button" onclick={() => signUpAs('organization')}
                                 class="cursor-pointer rounded-lg border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700">
-                            Sign up as an organization
+                            <span class="sr-only">Sign up as an </span>Organization
+                        </button>
+                        <button type="button" onclick={() => signUpAs('merchant')}
+                                class="cursor-pointer rounded-lg border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700">
+                            <span class="sr-only">Sign up as a </span>Merchant
                         </button>
                     </div>
                 </div>

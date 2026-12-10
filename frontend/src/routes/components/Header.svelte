@@ -8,6 +8,7 @@
     import { useAccount, setAccountType } from '#lib/accountType.svelte.js';
     import { orgs, memberRole, PREVIEW_ORG_SLUG } from '#lib/organizations.js';
     import { useOrgActivity } from '#lib/orgActivity.svelte.js';
+    import { merchants, storeRole, storeHref, PREVIEW_STORE_SLUG } from '#lib/shop.js';
 
     // Unread dot on the bell; cleared when everything is read on the Notifications page.
     const inbox = useNotificationInbox();
@@ -27,6 +28,7 @@
         { label: 'Home', href: '/dashboard', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
         { label: 'Network', href: '/network', icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M16 3.5a4 4 0 010 7.5M18 14.5a6 6 0 014 5.5v1' },
         { label: 'Discover', href: '/discover', icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z' },
+        { label: 'Shop', href: '/shop', icon: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0' },
         { label: 'Opportunities', href: '/opportunities', icon: 'M4 8h16v12H4zM9 8V4h6v4M4 13h16' },
         { label: 'Messages', href: '/messages', icon: 'M4 4h16v12H9l-5 4z', count: 3 },
         { label: 'Notifications', href: '/notifications', icon: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', dot: true }
@@ -37,17 +39,27 @@
     // Desktop bar: Jam and Practice sit after Discover for musicians. The phone tab bar keeps its
     // five items; on phones Jam and Practice are in the profile menu.
     // Organizations: Discover is framed as finding talent; no Jam or Practice.
+    // Merchants: a store's home, the Shop, its network and inbox; no Discover, Jam, Practice or
+    // Opportunities. The phone tab bar never shows Shop (it's in the profile menu) except for stores.
     const isOrg = $derived(account.type === 'organization');
+    const isMerchant = $derived(account.type === 'merchant');
+    const SHOP = '/shop';
     const orgNavItems = baseNavItems.map((i) => (i.href === '/discover' ? { ...i, label: 'Talent' } : i));
+    const merchantNavItems = baseNavItems.filter((i) => ['/dashboard', '/shop', '/network', '/messages', '/notifications'].includes(i.href));
     let navItems = $derived(
-        isOrg ? orgNavItems : [...baseNavItems.slice(0, 3), ...musicianItems, ...baseNavItems.slice(3)]
+        isMerchant ? merchantNavItems : isOrg ? orgNavItems : [...baseNavItems.slice(0, 3), ...musicianItems, ...baseNavItems.slice(3)]
     );
-    let tabItems = $derived((isOrg ? orgNavItems : baseNavItems).filter((i) => i.href !== '/notifications'));
+    let tabItems = $derived(
+        (isMerchant ? merchantNavItems : isOrg ? orgNavItems : baseNavItems).filter((i) => i.href !== '/notifications' && (isMerchant || i.href !== SHOP))
+    );
 
     // Who the header shows as signed in (sample; comes from the session).
     const ORG_PAGE = '/organizations/pickle-tornado';
+    const store = merchants[PREVIEW_STORE_SLUG];
     let me = $derived(
-        isOrg
+        isMerchant
+            ? { initials: store.initials, name: store.name, sub: `${store.kind} · Merchant account`, href: storeHref(store.slug), cta: 'View public store', color: store.color, rounded: 'rounded-lg' }
+            : isOrg
             ? { initials: 'PT', name: 'Pickle Tornado', sub: 'Band · Organization account', href: ORG_PAGE, cta: 'View organization page', color: 'bg-purple-700', rounded: 'rounded-lg' }
             : { initials: 'MR', name: 'Mara Reyes', sub: 'Producer · Session guitarist', href: '/profile', cta: 'View profile', color: 'bg-orange-700', rounded: 'rounded-full' }
     );
@@ -120,8 +132,20 @@
         ],
         baseMenuGroups[1]
     ];
+    const merchantMenuGroups = [
+        [
+            { label: 'Public store', href: storeHref(PREVIEW_STORE_SLUG), icon: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0' },
+            { label: 'Store dashboard', href: '/dashboard', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+            { label: 'Browse the shop', href: SHOP, icon: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3' },
+            { label: 'Bookmarks', href: '/bookmarks', icon: 'M6 3h12v18l-6-4-6 4z' }
+        ],
+        baseMenuGroups[1]
+    ];
+    const shopItem = { label: 'Shop', href: SHOP, icon: 'M6 8h12l-1 12H7zM9 8a3 3 0 016 0', phoneOnly: true };
     let menuGroups = $derived(
-        isOrg ? orgMenuGroups : [baseMenuGroups[0], musicianItems.map((i) => ({ ...i, phoneOnly: true })), baseMenuGroups[1]]
+        isMerchant ? merchantMenuGroups
+        : isOrg ? [orgMenuGroups[0], [shopItem], orgMenuGroups[1]]
+        : [baseMenuGroups[0], [...musicianItems.map((i) => ({ ...i, phoneOnly: true })), shopItem], baseMenuGroups[1]]
     );
 
     /** @returns {HTMLElement[]} */
@@ -176,21 +200,29 @@
         goto('/auth');
     }
 
-    // PREVIEW ONLY: flip between the musician and organization views to try both. A real account
-    // has one type, set by the server; this control must not ship.
-    // Offered only to official members of the organization (cosmetic here: the layout's server
-    // load checks membership too, and a real server checks it on every organization action).
+    // PREVIEW ONLY: switch between the musician, organization and store views to try them. A real
+    // account has one type, set by the server; this control must not ship.
+    // The organization and store are offered only to their official team members (cosmetic here:
+    // the layout's server load checks membership too, and a real server checks it on every action).
     const previewOrgRole = memberRole(PREVIEW_ORG_SLUG);
     const previewOrgName = /** @type {Record<string, any>} */ (orgs)[PREVIEW_ORG_SLUG]?.name ?? 'organization';
-    let canSwitch = $derived(isOrg || previewOrgRole !== null);
+    const previewStoreRole = storeRole(PREVIEW_STORE_SLUG);
+    /** @type {{ type: import('#lib/accountType.svelte.js').AccountType, label: string, role?: string }[]} */
+    let switchTargets = $derived([
+        ...(account.type !== 'musician' ? [{ type: /** @type {const} */ ('musician'), label: 'Switch to musician view' }] : []),
+        ...(account.type !== 'organization' && previewOrgRole ? [{ type: /** @type {const} */ ('organization'), label: `Act as ${previewOrgName}`, role: previewOrgRole }] : []),
+        ...(account.type !== 'merchant' && previewStoreRole ? [{ type: /** @type {const} */ ('merchant'), label: `Act as ${store.name}`, role: `Store · ${previewStoreRole}` }] : [])
+    ]);
     const activity = useOrgActivity();
 
-    async function switchView() {
-        if (!canSwitch) return;
+    /** @param {import('#lib/accountType.svelte.js').AccountType} type */
+    async function switchView(type) {
+        if (!switchTargets.some((t) => t.type === type)) return;
         closeMenu();
         // Taking on (or putting down) the organization's identity is logged for the whole team.
-        activity.record(PREVIEW_ORG_SLUG, 'Access', isOrg ? 'Stopped acting as the organization' : 'Started acting as the organization');
-        setAccountType(account, isOrg ? 'musician' : 'organization');
+        if (isOrg) activity.record(PREVIEW_ORG_SLUG, 'Access', 'Stopped acting as the organization');
+        if (type === 'organization') activity.record(PREVIEW_ORG_SLUG, 'Access', 'Started acting as the organization');
+        setAccountType(account, type);
         await goto('/dashboard');
     }
 
@@ -235,7 +267,7 @@
                     href={item.href}
                     onclick={item.href === '/notifications' ? onBell : undefined}
                     aria-current={isActive(item.href) ? 'page' : undefined}
-                    class="relative flex min-w-16 flex-col items-center justify-center gap-1 border-b-[3px] px-2 text-xs transition-colors tall:min-w-16 tall:px-1.5 tall:text-[0.8125rem]
+                    class="relative flex min-w-13 flex-col items-center justify-center gap-1 border-b-[3px] px-1.5 text-xs transition-colors xl:min-w-16 xl:px-2 tall:min-w-16 tall:px-1.5 tall:text-[0.8125rem]
                         {isActive(item.href)
                             ? 'border-orange-600 text-stone-900 dark:text-stone-100'
                             : 'border-transparent text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
@@ -318,18 +350,18 @@
                     {/each}
 
                     <div class="my-1 border-t border-stone-200 dark:border-stone-700" role="separator"></div>
-                    {#if canSwitch}
+                    {#each switchTargets as t (t.type)}
                     <button
                         type="button"
                         role="menuitem"
-                        onclick={switchView}
+                        onclick={() => switchView(t.type)}
                         class="flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left text-sm text-stone-700 outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800"
                     >
                         <svg class="h-4 w-4 shrink-0 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /></svg>
-                        <span class="min-w-0 flex-1">{isOrg ? 'Switch to musician view' : `Act as ${previewOrgName}`}{#if !isOrg}<span class="block text-xs text-stone-500 dark:text-stone-400">{previewOrgRole}</span>{/if}</span>
+                        <span class="min-w-0 flex-1">{t.label}{#if t.role}<span class="block text-xs text-stone-500 dark:text-stone-400">{t.role}</span>{/if}</span>
                         <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">Preview</span>
                     </button>
-                    {/if}
+                    {/each}
                     <button
                         type="button"
                         role="menuitem"
@@ -357,7 +389,7 @@
 <!-- Phones and tablets: the main sections as a bottom tab bar (Notifications lives in the top bar).
      The body gets matching bottom padding in layout.css so nothing hides behind it. -->
 <nav id="mobile-tabbar" aria-label="Main" class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-stone-800 dark:bg-stone-900/95">
-    <ul class="grid h-16 grid-cols-5 short:h-11">
+    <ul class="grid h-16 short:h-11" style="grid-template-columns: repeat({tabItems.length}, minmax(0, 1fr))">
         {#each tabItems as item}
             <li>
                 <a
