@@ -25,6 +25,10 @@ function makeProfile(p) {
         organizations: p.organizations ?? [],
         integrations: p.integrations ?? [],
         videoIntro: p.videoIntro ?? null,
+        // Connections the API returns for this viewer, and who this member lets see them.
+        // The API must apply the setting and return an empty list when the viewer isn't allowed.
+        connectionList: p.connectionList ?? [],
+        connectionsAudience: p.connectionsAudience ?? 'connections',
         profile: {
             coverUrl: null,
             avatarUrl: null,
@@ -148,6 +152,72 @@ const users = {
         profile: { slug: 'tiago-melo', avatarColor: 'bg-stone-700', name: 'Tiago Melo', pronouns: null, initials: 'TM', bio: 'Bassist. Former member of The Velvet Static.', location: 'Lisbon, Portugal', roles: ['Bassist'] },
         about: { bio: 'Electric and upright bass.', instruments: ['Electric bass', 'Upright bass'] },
         experience: [{ id: 1, title: 'Bass', org: velvet.name, orgHref: velvet.href, initials: velvet.initials, color: velvet.color, meta: '2019 – 2025 · Band member' }]
+    }),
+
+    'luisa-ferreira': makeProfile({
+        profile: {
+            slug: 'luisa-ferreira', avatarColor: 'bg-orange-700',
+            name: 'Luísa Ferreira',
+            pronouns: null,
+            initials: 'LF',
+            bio: 'Recording engineer for live-room sessions: strings, folk and small ensembles.',
+            location: 'Porto, Portugal',
+            languages: 'Portuguese · English · Spanish',
+            connections: '148',
+            followers: '410',
+            roles: ['Recording engineer', 'Mixing engineer'],
+            availability: 'Booking a live-room week in March'
+        },
+        about: {
+            bio: 'I record bands playing together in one room and keep overdubs to a minimum. Most of my work is acoustic and string-led.',
+            skills: ['Live-room recording', 'Mic placement', 'Pro Tools', 'Mixing'],
+            genres: ['Indie folk', 'Chamber pop', 'Jazz'],
+            instruments: ['Piano']
+        },
+        works: [
+            { id: 1, title: 'Harbour Lights', type: 'Album', role: 'Recording engineer', year: 2024, color: 'bg-teal-700', cover: null, categories: ['Albums & EPs'], href: '/works/harbour-lights' }
+        ],
+        experience: [
+            { id: 1, title: 'Recording engineer', org: 'Freelance', orgHref: null, initials: 'LF', color: 'bg-orange-700', meta: '2018 – present · Porto' }
+        ],
+        endorsements: [
+            { skill: 'Recording', count: 12 },
+            { skill: 'Mixing', count: 7 }
+        ],
+        connectionsAudience: 'everyone',
+        connectionList: [
+            { id: 'al', name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', href: '/profile/ana-lima', meta: 'Violinist · Lisbon' },
+            { id: 'jo', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', href: '/profile/jonah-okafor', meta: 'Composer · Porto' },
+            { id: 'dk', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', href: '/profile/dae-jin-kim', meta: 'Mastering engineer · Seoul' },
+            { id: 'bf', name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', href: '/profile/bruno-faria', meta: 'Drums · Lisbon' }
+        ],
+        integrations: [{ name: 'SoundCloud', connected: true }]
+    }),
+
+    'marta-figueira': makeProfile({
+        profile: {
+            slug: 'marta-figueira', avatarColor: 'bg-pink-700',
+            name: 'Marta Figueira',
+            pronouns: null,
+            initials: 'MF',
+            bio: 'Music and live photographer. Gigs, studio sessions and press shots.',
+            location: 'Lisbon, Portugal',
+            languages: 'Portuguese · English',
+            connections: '96',
+            followers: '1.1k',
+            roles: ['Photographer'],
+            availability: 'Open to studio and live shoots'
+        },
+        about: {
+            bio: 'I photograph bands at work, on stage and in the studio, and shoot press and release artwork.',
+            skills: ['Live photography', 'Studio photography', 'Press shots', 'Lightroom']
+        },
+        experience: [
+            { id: 1, title: 'House photographer', org: 'Musicbox Lisboa', orgHref: null, initials: 'MB', color: 'bg-stone-900', meta: '2023 – present · Lisbon' }
+        ],
+        connectionsAudience: 'connections',
+        connectionList: [],
+        integrations: [{ name: 'Instagram', connected: true }]
     }),
 
     'carla-dias': makeProfile({

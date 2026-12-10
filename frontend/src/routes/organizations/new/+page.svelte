@@ -104,7 +104,7 @@
 
 <Header />
 
-<main class="mx-auto w-full max-w-5xl p-4 px-4 sm:px-6 lg:px-16">
+<main class="mx-auto w-full max-w-6xl p-4 px-4 sm:px-6 lg:px-10 xl:px-16">
     <a href="/organizations" class="inline-flex items-center gap-1 text-sm font-semibold text-orange-700 hover:underline dark:text-orange-400">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         My organizations
@@ -131,7 +131,7 @@
         </div>
 
         <div class="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <form onsubmit={submit} novalidate class="flex flex-col gap-4">
+            <form onsubmit={submit} novalidate class="grid gap-4 lg:grid-cols-2">
                 <section class={card} aria-labelledby="org-basics">
                     <h2 id="org-basics" class="m-0 text-base font-bold text-stone-900 dark:text-stone-100">Basics</h2>
                     <div class="mt-4 flex gap-4">
@@ -173,8 +173,8 @@
                     <div class="mt-4">
                         <label for="org-slug" class={label}>Page address</label>
                         <div class="mt-1 flex items-center overflow-hidden rounded-lg border bg-white focus-within:border-orange-600 dark:bg-stone-800 {(tried || slugTouched) && errors.slug ? bad : ok}">
-                            <span class="hidden shrink-0 pl-3 text-sm text-stone-500 sm:inline dark:text-stone-400">acoustoverse.com/organizations/</span>
-                            <span class="shrink-0 pl-3 text-sm text-stone-500 sm:hidden dark:text-stone-400">…/</span>
+                            <span class="hidden shrink-0 pl-3 text-sm text-stone-500 sm:inline lg:hidden xl:inline dark:text-stone-400">acoustoverse.com/organizations/</span>
+                            <span class="shrink-0 pl-3 text-sm text-stone-500 sm:hidden lg:inline xl:hidden dark:text-stone-400">…/</span>
                             <input id="org-slug" value={address} maxlength={LIMITS.slug} autocomplete="off" spellcheck="false"
                                 oninput={(e) => { slugTouched = true; slug = e.currentTarget.value.toLowerCase(); }}
                                 aria-invalid={(tried || slugTouched) && !!errors.slug} aria-describedby="org-slug-err"
@@ -200,7 +200,7 @@
                     </div>
                 </section>
 
-                <section class={card}>
+                <section class="{card} lg:col-span-2">
                     <label class="flex cursor-pointer items-start gap-3">
                         <input type="checkbox" bind:checked={authorised} aria-invalid={tried && !!errors.authorised} aria-describedby="org-auth-err"
                             class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-orange-600" />
@@ -212,7 +212,7 @@
                     <p id="org-auth-err" class="{err} pl-8">{tried ? errors.authorised : ''}</p>
                 </section>
 
-                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-2">
                     <a href="/organizations" class="inline-flex h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700">Cancel</a>
                     <button type="submit" class="h-10 cursor-pointer rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700">Create organization</button>
                 </div>

@@ -4,6 +4,7 @@
     import Header from '../components/Header.svelte';
     import DeliveryPreferences from '../components/Notifications/DeliveryPreferences.svelte';
     import { useNotificationInbox } from '#lib/notificationInbox.svelte.js';
+    import { useNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
     import { untrack } from 'svelte';
     import { afterNavigate, goto } from '$app/navigation';
 
@@ -142,7 +143,25 @@
         remember('All notifications marked as read.');
         for (const sec of sections) for (const n of sec.items) n.unread = false;
     }
-    let unreadCount = $derived(sections.reduce((t, sec) => t + sec.items.filter((/** @type {any} */ n) => n.unread).length, 0));
+    // ---- Delivery preferences ----
+    // Each kind of notification follows one preference. Turning its in-app delivery off hides it
+    // here (in production the server simply stops creating them). Account and security notices
+    // (like a broken integration) have no preference and always show.
+    const prefs = useNotificationPrefs();
+    const PREF_FOR = /** @type {Record<string, string>} */ ({
+        credit: 'credits', request: 'requests', reaction: 'reactions', invite: 'orgs', opportunity: 'opportunities'
+    });
+    /** @param {any} n */
+    const allowed = (n) => {
+        const id = PREF_FOR[n.kind];
+        return !id || prefs.rows.find((r) => r.id === id)?.app !== false;
+    };
+    let showMuted = $state(false);
+    /** @param {any} n */
+    const visible = (n) => showMuted || allowed(n);
+    let mutedCount = $derived(sections.reduce((t, sec) => t + sec.items.filter((/** @type {any} */ n) => !allowed(n)).length, 0));
+
+    let unreadCount = $derived(sections.reduce((t, sec) => t + sec.items.filter((/** @type {any} */ n) => n.unread && allowed(n)).length, 0));
 
     // Shared with the header's notification dots. Items already read this visit start read.
     const inbox = useNotificationInbox();
@@ -157,11 +176,11 @@
     // Sections and counts for the chosen filter; empty sections are left out.
     let shownSections = $derived(
         sections
-            .map((s) => ({ ...s, items: activeFilter === 'All' ? s.items : s.items.filter((/** @type {any} */ n) => n.category === activeFilter) }))
+            .map((s) => ({ ...s, items: s.items.filter((/** @type {any} */ n) => visible(n) && (activeFilter === 'All' || n.category === activeFilter)) }))
             .filter((s) => s.items.length)
     );
     /** @param {string} f */
-    const countFor = (f) => sections.reduce((sum, s) => sum + (f === 'All' ? s.items.length : s.items.filter((/** @type {any} */ n) => n.category === f).length), 0);
+    const countFor = (f) => sections.reduce((sum, s) => sum + s.items.filter((/** @type {any} */ n) => visible(n) && (f === 'All' || n.category === f)).length, 0);
 
     // Delivery preferences are shared with Settings → Notifications (see DeliveryPreferences).
 
@@ -218,6 +237,14 @@
                     {/if}
                 </div>
 
+                {#if mutedCount}
+                    <p class="m-0 mb-3 flex flex-wrap items-center gap-x-2 text-xs text-stone-500 dark:text-stone-400">
+                        <span>{mutedCount} hidden because in-app delivery is off for {mutedCount === 1 ? 'its type' : 'their types'}.</span>
+                        <button type="button" onclick={() => (showMuted = !showMuted)} aria-pressed={showMuted} class="cursor-pointer font-semibold text-orange-700 hover:underline dark:text-orange-400">{showMuted ? 'Hide them' : 'Show them'}</button>
+                        <a href="/settings?section=notifications" class="font-semibold text-orange-700 hover:underline lg:hidden dark:text-orange-400">Change in settings</a>
+                    </p>
+                {/if}
+
                 <div class="overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
                     {#each shownSections as s, si}
                         <h2 class="bg-stone-50 px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-stone-600 dark:bg-stone-900/50 dark:text-stone-400
@@ -225,7 +252,7 @@
 
                         <ul>
                             {#each s.items as n, i (n.id)}
-                                <li class="flex gap-4 px-5 py-4 {n.unread ? 'bg-orange-50 dark:bg-orange-950/20' : ''}
+                                <li class="flex gap-4 px-5 py-4 lg:py-3 {n.unread && allowed(n) ? 'bg-orange-50 dark:bg-orange-950/20' : ''} {allowed(n) ? '' : 'opacity-60'}
                                            {i > 0 ? 'border-t border-stone-200 dark:border-stone-700' : ''}">
 
                                     <!-- Avatar -->
@@ -247,7 +274,7 @@
                                     <!-- Body -->
                                     <div class="min-w-0 flex-1">
                                         <p class="text-sm leading-snug">{#each n.text as [seg, bold]}{#if bold}<strong class="font-bold">{seg}</strong>{:else}{seg}{/if}{/each}</p>
-                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{n.meta}</p>
+                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{n.meta}{#if !allowed(n)}<span class="ml-2 rounded-full bg-stone-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:bg-stone-700 dark:text-stone-300">Off</span>{/if}</p>
 
                                         {#if n.actions}
                                             <div class="mt-2.5 flex flex-wrap gap-2">

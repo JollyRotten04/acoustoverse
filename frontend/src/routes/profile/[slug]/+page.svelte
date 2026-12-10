@@ -15,6 +15,8 @@
         organizations={data.organizations}
         integrations={data.integrations}
         videoIntro={data.videoIntro}
+        connections={data.connectionList}
+        connectionsAudience={data.connectionsAudience}
         isOwner={false}
     />
 {/key}

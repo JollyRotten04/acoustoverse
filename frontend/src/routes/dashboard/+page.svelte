@@ -24,8 +24,8 @@
             location: 'Lisbon, Portugal'
         },
         stats: [
-            { label: 'Profile views (7d)', value: '128' },
-            { label: 'Connections', value: '342' }
+            { label: 'Profile views (7d)', value: '128', href: '/analytics' },
+            { label: 'Connections', value: '342', href: '/network?view=connections' }
         ],
         communities: communities
             .filter((c) => c.joined)

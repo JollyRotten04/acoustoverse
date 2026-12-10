@@ -5,13 +5,23 @@
     import { page } from '$app/state';
     import { MediaQuery } from 'svelte/reactivity';
     import { useNotificationInbox } from '#lib/notificationInbox.svelte.js';
+    import { useAccount } from '#lib/accountType.svelte.js';
 
     // Unread dot on the bell; cleared when everything is read on the Notifications page.
     const inbox = useNotificationInbox();
     /** Badge number for a nav item; Messages follows unread conversations. @param {{ href: string, count?: number }} item */
     const badge = (item) => (item.href === '/messages' ? inbox.messages : item.count ?? 0);
 
-    const navItems = [
+    // Jam and Practice are for musician accounts only (the server must enforce this too).
+    const account = useAccount();
+    const JAM_ICON = 'M9 18V6l10-2v12M9 18a2 2 0 11-4 0 2 2 0 014 0zM19 16a2 2 0 11-4 0 2 2 0 014 0z';
+    const PRACTICE_ICON = 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 17a5 5 0 100-10 5 5 0 000 10zM12 13a1 1 0 100-2 1 1 0 000 2z';
+    const musicianItems = [
+        { label: 'Jam', href: '/jam', icon: JAM_ICON, count: 0, dot: false },
+        { label: 'Practice', href: '/practice', icon: PRACTICE_ICON, count: 0, dot: false }
+    ];
+
+    const baseNavItems = [
         { label: 'Home', href: '/dashboard', icon: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6' },
         { label: 'Network', href: '/network', icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0114 0v1M16 3.5a4 4 0 010 7.5M18 14.5a6 6 0 014 5.5v1' },
         { label: 'Discover', href: '/discover', icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z' },
@@ -22,8 +32,13 @@
 
     // Long search placeholder only where it fits (assumes a wide screen while rendering on the server).
     const wide = new MediaQuery('min-width: 40rem', true);
-    const tabItems = navItems.filter((i) => i.href !== '/notifications');
-    const notifications = /** @type {(typeof navItems)[number]} */ (navItems.find((i) => i.href === '/notifications'));
+    // Desktop bar: Jam and Practice sit after Discover for musicians. The phone tab bar keeps its
+    // five items; on phones Jam and Practice are in the profile menu.
+    let navItems = $derived(
+        account.type === 'musician' ? [...baseNavItems.slice(0, 3), ...musicianItems, ...baseNavItems.slice(3)] : baseNavItems
+    );
+    const tabItems = baseNavItems.filter((i) => i.href !== '/notifications');
+    const notifications = /** @type {(typeof baseNavItems)[number]} */ (baseNavItems.find((i) => i.href === '/notifications'));
 
     let dark = $state(false);
 
@@ -65,15 +80,6 @@
     /** @type {HTMLDivElement | undefined} */
     let menuList = $state();
 
-    // Admin link: shown to admins only. This is cosmetic: /admin is locked on the server
-    // (routes/admin/+layout.server.js). In production the role comes from the server session
-    // via page data; on the local dev server it's shown so the prototype console is reachable.
-    const ADMIN_ICON = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4';
-    let isAdmin = $derived(
-        import.meta.env.DEV ||
-        (/** @type {{ user?: { roles?: string[] } }} */ (page.data).user?.roles ?? []).includes('admin')
-    );
-
     const baseMenuGroups = [
         [
             { label: 'My profile', href: '/profile', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
@@ -89,9 +95,7 @@
         ]
     ];
     let menuGroups = $derived(
-        isAdmin
-            ? [...baseMenuGroups, [{ label: 'Admin console', href: '/admin', icon: ADMIN_ICON }]]
-            : baseMenuGroups
+        account.type === 'musician' ? [baseMenuGroups[0], musicianItems.map((i) => ({ ...i, phoneOnly: true })), baseMenuGroups[1]] : baseMenuGroups
     );
 
     /** @returns {HTMLElement[]} */
@@ -255,13 +259,13 @@
                     </a>
 
                     {#each menuGroups as group}
-                        <div class="my-1 border-t border-stone-200 dark:border-stone-700" role="separator"></div>
+                        <div class="my-1 border-t border-stone-200 dark:border-stone-700 {/** @type {any} */ (group[0]).phoneOnly ? 'lg:hidden' : ''}" role="separator"></div>
                         {#each group as item}
                             <a
                                 href={item.href}
                                 role="menuitem"
                                 aria-current={isActive(item.href) ? 'page' : undefined}
-                                class="flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800 {isActive(item.href) ? 'font-semibold text-orange-700 dark:text-orange-400' : 'text-stone-700 dark:text-stone-300'}"
+                                class="{/** @type {any} */ (item).phoneOnly ? 'lg:hidden' : ''} flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-stone-50 focus-visible:bg-stone-100 dark:hover:bg-stone-800 dark:focus-visible:bg-stone-800 {isActive(item.href) ? 'font-semibold text-orange-700 dark:text-orange-400' : 'text-stone-700 dark:text-stone-300'}"
                             >
                                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.icon} /></svg>
                                 {item.label}

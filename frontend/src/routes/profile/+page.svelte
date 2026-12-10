@@ -29,6 +29,19 @@
         { id: 2, name: 'The Velvet Static', role: 'Owner · Band', initials: 'VS', color: 'bg-purple-700', href: '/organizations/the-velvet-static' }
     ];
 
+    // Connections shown on the profile's Connections tab (first page; the server pages the rest).
+    const connections = [
+        { id: 'jo', name: 'Jonah Okafor', initials: 'JO', color: 'bg-blue-700', href: '/profile/jonah-okafor', meta: 'Composer · Porto' },
+        { id: 'bf', name: 'Bruno Faria', initials: 'BF', color: 'bg-amber-700', href: '/profile/bruno-faria', meta: 'Drums · Lisbon' },
+        { id: 'al', name: 'Ana Lima', initials: 'AL', color: 'bg-purple-700', href: '/profile/ana-lima', meta: 'Violinist · Lisbon' },
+        { id: 'dk', name: 'Dae-jin Kim', initials: 'DK', color: 'bg-teal-700', href: '/profile/dae-jin-kim', meta: 'Mastering engineer · Seoul' },
+        { id: 'ic', name: 'Inês Costa', initials: 'IC', color: 'bg-blue-700', href: '/profile/ines-costa', meta: 'Producer · Lisbon' },
+        { id: 'rs', name: 'Rui Santos', initials: 'RS', color: 'bg-stone-700', href: '/profile/rui-santos', meta: 'Drums · Lisbon' },
+        { id: 'sb', name: 'Sam Brennan', initials: 'SB', color: 'bg-stone-700', href: null, meta: 'Mixing engineer · Manchester' },
+        { id: 'cw', name: 'Chloe Wright', initials: 'CW', color: 'bg-orange-700', href: null, meta: 'Singer-songwriter · Bristol' },
+        { id: 'tm', name: 'Tomás Moreira', initials: 'TM', color: 'bg-emerald-700', href: null, meta: 'Bassist · Porto' }
+    ];
+
     const integrations = [
         { name: 'Spotify', connected: true },
         { name: 'YouTube', connected: true }
@@ -44,5 +57,6 @@
     {endorsements}
     {organizations}
     {integrations}
+    {connections}
     isOwner={true}
 />

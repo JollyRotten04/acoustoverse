@@ -18,8 +18,14 @@
     /** @type {Record<string, { app: boolean, email: boolean }>} */
     const remembered = {};
 
+    let saved = $state('');
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let savedTimer;
+
     /** @param {import('#lib/notificationPrefs.svelte.js').NotificationPref} row */
     function toggle(row) {
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(() => (saved = ''), 2500);
         if (row.app || row.email) {
             remembered[row.id] = { app: row.app, email: row.email };
             row.app = false;
@@ -29,6 +35,7 @@
             row.app = was.app;
             row.email = was.email;
         }
+        saved = `${row.label}: ${channelsLabel(row)}. Saved.`;
     }
 
     const linkCls = 'text-xs font-semibold text-orange-700 hover:underline dark:text-orange-400';
@@ -56,7 +63,8 @@
             {/each}
         </ul>
 
-        <p class="m-0 mt-4 text-xs text-stone-500 dark:text-stone-400">Choose in-app or email for each, and your email summary, in settings.</p>
+        <p role="status" aria-live="polite" class="m-0 mt-3 min-h-4 text-xs font-medium text-emerald-700 dark:text-emerald-400">{saved}</p>
+        <p class="m-0 mt-1 text-xs text-stone-500 dark:text-stone-400">Choose in-app or email for each, and your email summary, in settings.</p>
         <a href={settingsHref} class="{linkCls} mt-1 inline-block">All notification settings</a>
     </aside>
 </div>

@@ -120,12 +120,12 @@
     <Header />
 
     <div class="flex-1 overflow-y-auto p-4 px-4 lg:px-16">
-        <form onsubmit={create} novalidate class="mx-auto flex max-w-3xl flex-col gap-4">
-            <nav class="text-xs text-stone-500 dark:text-stone-400" aria-label="Breadcrumb">
+        <form onsubmit={create} novalidate class="mx-auto grid max-w-3xl items-start gap-4 lg:max-w-6xl lg:grid-cols-2">
+            <nav class="text-xs text-stone-500 lg:col-span-2 dark:text-stone-400" aria-label="Breadcrumb">
                 <a href="/projects" class="text-orange-700 hover:underline dark:text-orange-400">Projects</a> / New project
             </nav>
 
-            <div>
+            <div class="lg:col-span-2">
                 <h1 class="text-2xl font-bold text-stone-900 dark:text-stone-100">New project</h1>
                 <p class="text-sm text-stone-500 dark:text-stone-400">Only people you add can see a project. <span class="text-stone-500">* Required</span></p>
             </div>
@@ -164,6 +164,8 @@
                 </div>
             </section>
 
+            <!-- Right column on wide screens -->
+            <div class="flex flex-col gap-4">
             <!-- Owner -->
             <fieldset class={card}>
                 <legend class="float-left w-full text-base font-semibold text-stone-900 dark:text-stone-100">Owner<RequiredMark /></legend>
@@ -226,9 +228,11 @@
                 </div>
             </fieldset>
 
-            <p class="text-xs text-stone-500 dark:text-stone-400">After creating the project you can invite collaborators and upload files from its page.</p>
+            </div>
 
-            <div class="flex justify-end gap-2 pb-4">
+            <p class="text-xs text-stone-500 lg:col-span-2 dark:text-stone-400">After creating the project you can invite collaborators and upload files from its page.</p>
+
+            <div class="flex justify-end gap-2 pb-4 lg:col-span-2">
                 <a href="/projects" class="flex h-9 items-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800">Cancel</a>
                 <button type="submit" disabled={saving} class="h-9 cursor-pointer rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50">Create project</button>
             </div>

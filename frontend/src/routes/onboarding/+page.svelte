@@ -1,6 +1,8 @@
 <script>
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
+    import { page } from '$app/state';
+    import { useAccount, isAccountType } from '#lib/accountType.svelte.js';
     import {
         loadAccount, loadDraft, saveDraft, clearDraft, saveProfile,
         displayNameFromEmail, initials
@@ -12,16 +14,45 @@
     // (any 6-digit code works), and the finished profile is written to localStorage
     // under "acoustoverse.profile" for the dashboard to read.
 
+    // ---- Account type ----
+    // Comes from the sign-up choice (?type=), otherwise the account's current type. This is a
+    // convenience only: the server sets an account's type when it's created and must never
+    // change it from a query parameter.
+    const account = useAccount();
+    const requestedType = page.url.searchParams.get('type');
+    const accountType = isAccountType(requestedType) ? requestedType : account.type;
+    account.type = accountType;
+    const isOrg = accountType === 'organization';
+
     const TOTAL = 5;
     const steps = [
         { n: 1, label: 'Verify email' },
-        { n: 2, label: 'Professional roles' },
-        { n: 3, label: 'Skills & genres' },
+        { n: 2, label: isOrg ? 'Organization type' : 'Professional roles' },
+        { n: 3, label: isOrg ? 'Genres & services' : 'Skills & genres' },
         { n: 4, label: 'Location & availability' },
         { n: 5, label: 'Profile visibility' }
     ];
 
-    const copy = {
+    const orgCopy = {
+        2: {
+            title: 'What kind of organization is this?',
+            sub: 'Pick every type that applies and mark the main one. It decides where you appear in search.'
+        },
+        3: {
+            title: 'What do you offer?',
+            sub: 'Add the genres you work with and the services or facilities you provide.'
+        },
+        4: {
+            title: 'Where are you, and what are you looking for?',
+            sub: 'Used for local search and opportunities. Share only what you’re comfortable with.'
+        },
+        5: {
+            title: 'Who can see this organization?',
+            sub: 'You choose what’s public, connections-only or private. You can change this any time.'
+        }
+    };
+
+    const musicianCopy = {
         1: { title: 'Verify your email' },
         2: {
             title: 'What do you do in music?',
@@ -40,6 +71,8 @@
             sub: 'You choose what’s public, connections-only or private. You can change this any time.'
         }
     };
+    /** @type {Record<number, { title: string, sub?: string }>} */
+    const copy = { ...musicianCopy, ...(isOrg ? orgCopy : {}) };
 
     // ---- Account / hydration ----
     let email = $state('');
@@ -97,16 +130,24 @@
     });
 
     // ---- Step 2: roles ----
-    const roleGroups = [
+    const orgGroups = [
+        { label: 'Artists & ensembles', roles: ['Band', 'Orchestra', 'Choir', 'Collective'] },
+        { label: 'Recording & business', roles: ['Recording studio', 'Record label', 'Publisher', 'Management company', 'Booking agency', 'Distributor'] },
+        { label: 'Live & education', roles: ['Venue', 'Festival', 'Promoter', 'Music school', 'Rehearsal space'] }
+    ];
+    const musicianGroups = [
         { label: 'Performance', roles: ['Guitarist', 'Bassist', 'Drummer', 'Keyboardist', 'Vocalist', 'Session musician', 'DJ', 'Conductor', 'Orchestral player'] },
         { label: 'Creation & production', roles: ['Songwriter', 'Composer', 'Producer', 'Arranger', 'Mixing engineer', 'Mastering engineer', 'Recording engineer', 'Sound designer', 'Beatmaker'] },
         { label: 'Industry & education', roles: ['Music teacher', 'Music director', 'A&R', 'Artist manager', 'Booking agent', 'Promoter', 'Publisher', 'Music researcher', 'Tour manager'] }
     ];
+    const roleGroups = isOrg ? orgGroups : musicianGroups;
     const groupedRoles = roleGroups.flatMap((g) => g.roles);
-    const extraRoles = [
-        'Foley artist', 'Lyricist', 'Live sound engineer', 'Music supervisor', 'Sound editor', 'Vocal coach',
-        'Session drummer', 'Choir director', 'Band leader', 'Music journalist', 'Stage manager', 'Label manager'
-    ];
+    const extraRoles = isOrg
+        ? ['Radio station', 'Music shop', 'Equipment hire', 'Production company', 'Non-profit', 'Community group', 'Event company', 'Media outlet']
+        : [
+            'Foley artist', 'Lyricist', 'Live sound engineer', 'Music supervisor', 'Sound editor', 'Vocal coach',
+            'Session drummer', 'Choir director', 'Band leader', 'Music journalist', 'Stage manager', 'Label manager'
+        ];
 
     let selectedRoles = $state([]);
     let primaryRole = $state('');
@@ -136,7 +177,9 @@
 
     // ---- Step 3: skills & genres ----
     let genreOptions = $state(['Neo-soul', 'R&B', 'Hip-hop', 'Jazz', 'Rock', 'Indie', 'Pop', 'Electronic', 'House', 'Techno', 'Classical', 'Folk', 'Country', 'Metal', 'Punk', 'Reggae', 'Afrobeats', 'Latin', 'Gospel', 'Ambient', 'Lo-fi', 'Soundtrack']);
-    let skillOptions = $state(['Pro Tools', 'Ableton Live', 'Logic Pro', 'FL Studio', 'Cubase', 'Reaper', 'Sight-reading', 'Improvisation', 'Arranging', 'Mixing', 'Mastering', 'Live sound', 'Music theory', 'Teaching', 'Stem delivery']);
+    const orgServices = ['Recording', 'Mixing', 'Mastering', 'Rehearsal space', 'Live performances', 'Artist booking', 'Distribution', 'Publishing', 'Artist management', 'Lessons', 'Equipment hire', 'Events'];
+    let skillOptions = $state(isOrg ? orgServices : ['Pro Tools', 'Ableton Live', 'Logic Pro', 'FL Studio', 'Cubase', 'Reaper', 'Sight-reading', 'Improvisation', 'Arranging', 'Mixing', 'Mastering', 'Live sound', 'Music theory', 'Teaching', 'Stem delivery']);
+    const skillsLabel = isOrg ? 'Services & facilities' : 'Skills, instruments & tools';
     let genres = $state([]);
     let skills = $state([]);
     let genreInput = $state('');
@@ -161,12 +204,15 @@
 
     // ---- Step 4: about you, location & availability ----
     const workModes = ['In person', 'Remote', 'Both'];
-    const availabilityOptions = ['Open to sessions', 'Open to collaborations', 'Open to full-time work', 'Not available right now'];
+    const notLooking = isOrg ? 'Not looking right now' : 'Not available right now';
+    const availabilityOptions = isOrg
+        ? ['Booking artists', 'Hiring', 'Open to partnerships', notLooking]
+        : ['Open to sessions', 'Open to collaborations', 'Open to full-time work', notLooking];
     let name = $state('');
     let city = $state('');
     let country = $state('');
     let workMode = $state('Both');
-    let availability = $state('Open to sessions');
+    let availability = $state(availabilityOptions[0]);
 
     // ---- Step 5: visibility ----
     const visibilityOptions = [
@@ -191,7 +237,10 @@
     // Restore progress on load
     onMount(() => {
         email = loadAccount().email ?? '';
-        const d = loadDraft();
+        const draft = loadDraft();
+        // A draft started for the other account type keeps only the email verification.
+        const d = draft && (draft.accountType ?? 'musician') === accountType ? draft : null;
+        if (draft && !d) verified = !!draft.verified;
         if (d) {
             verified = !!d.verified;
             if (Array.isArray(d.selectedRoles)) selectedRoles = d.selectedRoles;
@@ -204,10 +253,12 @@
             city = d.city ?? '';
             country = d.country ?? '';
             workMode = d.workMode ?? 'Both';
-            availability = d.availability ?? 'Open to sessions';
+            availability = availabilityOptions.includes(d.availability) ? d.availability : availabilityOptions[0];
             visibility = d.visibility ?? 'public';
             const s = Number(d.step);
             step = verified && s >= 2 && s <= TOTAL ? s : 1;
+        } else if (verified) {
+            step = 2;
         }
         hydrated = true;
     });
@@ -217,7 +268,7 @@
         if (!hydrated || done) return;
         saveDraft(
             $state.snapshot({
-                step, verified, selectedRoles, primaryRole, genreOptions, skillOptions,
+                accountType, step, verified, selectedRoles, primaryRole, genreOptions, skillOptions,
                 genres, skills, name, city, country, workMode, availability, visibility
             })
         );
@@ -254,7 +305,8 @@
             ? [primaryRole, ...selectedRoles.filter((r) => r !== primaryRole)]
             : [...selectedRoles];
         return $state.snapshot({
-            name: name.trim() || displayNameFromEmail(email) || 'New member',
+            name: name.trim() || (isOrg ? 'New organization' : displayNameFromEmail(email) || 'New member'),
+            accountType,
             email,
             roles,
             primaryRole,
@@ -361,7 +413,7 @@
                     <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Setup complete</p>
                 </div>
                 <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                    You’re all set, {saved.name.split(' ')[0]}.
+                    {isOrg ? `${saved.name} is set up.` : `You’re all set, ${saved.name.split(' ')[0]}.`}
                 </h1>
                 <p class="mt-2 max-w-xl text-sm text-stone-600 dark:text-stone-400">
                     Your profile is ready. Here’s how it will look to people who can see it.
@@ -372,13 +424,13 @@
                         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange-700 text-sm font-bold text-white">{initials(saved.name)}</div>
                         <div class="min-w-0 flex-1">
                             <p class="font-semibold">{saved.name}</p>
-                            <p class="text-sm leading-snug text-stone-500 dark:text-stone-400">{saved.roles.slice(0, 3).join(' · ') || 'Music professional'}</p>
+                            <p class="text-sm leading-snug text-stone-500 dark:text-stone-400">{saved.roles.slice(0, 3).join(' · ') || (isOrg ? 'Music organization' : 'Music professional')}</p>
                             {#if place(saved)}
                                 <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{place(saved)}</p>
                             {/if}
                         </div>
                         <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold
-                                     {saved.availability === 'Not available right now' ? 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-emerald-50 text-emerald-700'}">
+                                     {saved.availability === notLooking ? 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200' : 'bg-emerald-50 text-emerald-700'}">
                             {saved.availability}
                         </span>
                     </div>
@@ -400,10 +452,14 @@
                             class="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 cursor-pointer">
                         Go to your feed
                     </button>
-                    <p class="text-xs text-stone-500 dark:text-stone-400">Representing a band, studio or venue? Create an organization from your profile menu.</p>
+                    {#if !isOrg}<p class="text-xs text-stone-500 dark:text-stone-400">Representing a band, studio or venue? Create an organization from your profile menu.</p>{/if}
                 </div>
             {:else}
-                <p class="text-xs font-semibold text-orange-700 dark:text-orange-400">Step {step} of {TOTAL}</p>
+                <p class="flex flex-wrap items-center gap-2 text-xs font-semibold text-orange-700 dark:text-orange-400">
+                    Step {step} of {TOTAL}
+                    <span class="rounded-full bg-stone-100 px-2 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">{isOrg ? 'Organization account' : 'Musician account'}</span>
+                    <a href="/auth?mode=signup&type={isOrg ? 'musician' : 'organization'}" class="font-medium text-stone-500 hover:underline dark:text-stone-400">Sign up as {isOrg ? 'a musician' : 'an organization'} instead</a>
+                </p>
                 <h1 class="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">{copy[step].title}</h1>
                 <p class="mt-2 max-w-xl text-sm text-stone-600 dark:text-stone-400">
                     {#if step === 1}
@@ -444,7 +500,7 @@
                     {:else if step === 2}
                         <!-- Role picker -->
                         <div class="{card} space-y-4">
-                            <p class="text-sm font-semibold">Your roles<RequiredMark /> <span class="font-normal text-xs text-stone-500 dark:text-stone-400">· pick at least one</span></p>
+                            <p class="text-sm font-semibold">{isOrg ? 'Organization type' : 'Your roles'}<RequiredMark /> <span class="font-normal text-xs text-stone-500 dark:text-stone-400">· pick at least one</span></p>
                             {#each roleGroups as g}
                                 <div>
                                     <p class="mb-2 text-xs font-semibold text-stone-700 dark:text-stone-300">{g.label}</p>
@@ -459,8 +515,8 @@
                             {/each}
 
                             <div>
-                                <label for="role-search" class="mb-2 block text-xs font-semibold text-stone-700 dark:text-stone-300">Don’t see your role?</label>
-                                <input id="role-search" type="text" placeholder="Search all roles, e.g. “Foley artist”" bind:value={roleQuery}
+                                <label for="role-search" class="mb-2 block text-xs font-semibold text-stone-700 dark:text-stone-300">{isOrg ? 'Don’t see your type?' : 'Don’t see your role?'}</label>
+                                <input id="role-search" type="text" placeholder={isOrg ? 'Search all types, e.g. “Radio station”' : 'Search all roles, e.g. “Foley artist”'} bind:value={roleQuery}
                                        onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (roleMatches[0]) addRole(roleMatches[0]); else if (canAddCustomRole) addRole(roleQuery.trim()); } }}
                                        class={input} />
                                 {#if roleMatches.length || canAddCustomRole}
@@ -486,7 +542,7 @@
                         {#if selectedRoles.length}
                             <fieldset class={card}>
                                 <div class="flex items-center justify-between">
-                                    <legend class="text-base font-semibold">Your primary role<RequiredMark /></legend>
+                                    <legend class="text-base font-semibold">{isOrg ? 'Main type' : 'Your primary role'}<RequiredMark /></legend>
                                     <span class="text-xs text-stone-500">{selectedRoles.length} selected</span>
                                 </div>
                                 <p class="mt-1.5 text-xs text-stone-500 dark:text-stone-400">Shown first on your profile and in search results.</p>
@@ -502,10 +558,12 @@
                             </fieldset>
                         {/if}
 
+                        {#if !isOrg}
                         <div class="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
                             <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-orange-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
                             <p>Representing a band, studio, label or venue? Finish your personal profile first, then create an organization from your profile menu.</p>
                         </div>
+                        {/if}
 
                     {:else if step === 3}
                         <div class="{card} space-y-5">
@@ -525,7 +583,7 @@
                             </div>
 
                             <div>
-                                <p class="mb-2 text-xs font-semibold text-stone-700 dark:text-stone-300">Skills, instruments &amp; tools <span class="font-normal text-stone-500">· {skills.length} selected</span></p>
+                                <p class="mb-2 text-xs font-semibold text-stone-700 dark:text-stone-300">{skillsLabel} <span class="font-normal text-stone-500">· {skills.length} selected</span></p>
                                 <div class="flex flex-wrap gap-2">
                                     {#each skillOptions as s}
                                         <button type="button" aria-pressed={skills.includes(s)} onclick={() => (skills = toggle(skills, s))}
@@ -533,7 +591,7 @@
                                     {/each}
                                 </div>
                                 <div class="mt-3 flex gap-2">
-                                    <input type="text" placeholder="Add another skill or tool" bind:value={skillInput}
+                                    <input type="text" placeholder={isOrg ? 'Add another service' : 'Add another skill or tool'} bind:value={skillInput}
                                            onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } }} class={input} />
                                     <button type="button" onclick={addSkill} class="shrink-0 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700">Add</button>
                                 </div>
@@ -543,8 +601,8 @@
                     {:else if step === 4}
                         <div class="{card} space-y-4">
                             <div>
-                                <label for="name" class={label}>Display name</label>
-                                <input id="name" type="text" autocomplete="name" placeholder="e.g. Mara Reyes" bind:value={name} class={input} />
+                                <label for="name" class={label}>{isOrg ? 'Organization name' : 'Display name'}</label>
+                                <input id="name" type="text" maxlength="80" autocomplete={isOrg ? 'organization' : 'name'} placeholder={isOrg ? 'e.g. Harbour Records' : 'e.g. Mara Reyes'} bind:value={name} class={input} />
                             </div>
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <div>
@@ -619,7 +677,7 @@
                             {:else if step === 1}
                                 Verify email
                             {:else if step === 2}
-                                Continue to skills &amp; genres
+                                {isOrg ? 'Continue to genres & services' : 'Continue to skills & genres'}
                             {:else if step === 3}
                                 Continue to location &amp; availability
                             {:else if step === 4}

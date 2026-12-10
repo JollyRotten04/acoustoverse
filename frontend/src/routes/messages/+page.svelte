@@ -56,6 +56,65 @@
     ];
     const MAX_MESSAGE = 2000;
 
+    // Message requests: people you aren't connected to who sent you a message (sample).
+    // The server decides who lands here (your "Who can message you" setting), never tells the
+    // sender you've read it until you accept, and applies accept / delete / block for the
+    // signed-in user only. Message text is shown as plain text, so links in it aren't clickable.
+    /** @type {any[]} */
+    let requests = $state([
+        {
+            id: 'req-luisa', name: 'Luísa Ferreira', initials: 'LF', color: 'bg-orange-700', href: '/profile/luisa-ferreira',
+            role: 'Recording engineer', location: 'Porto, Portugal', mutual: 6, time: 'Yesterday',
+            messages: [
+                { from: 'them', text: 'Hi Mara! I engineered the Harbour Lights sessions with Ana Lima. I’m booking a live-room week in March — would you be up for session guitar on a couple of tracks?' }
+            ]
+        },
+        {
+            id: 'req-marta', name: 'Marta Figueira', initials: 'MF', color: 'bg-pink-700', href: '/profile/marta-figueira',
+            role: 'Photographer', location: 'Lisbon, Portugal', mutual: 2, time: 'Mon',
+            messages: [
+                { from: 'them', text: 'Hello! I photographed The Velvet Static at Musicbox last month. I’d love to shoot your next studio session for my portfolio — happy to share the photos with you for free.' }
+            ]
+        }
+    ]);
+    /** @type {string | null} */
+    let selectedRequestId = $state(null);
+    let selectedRequest = $derived(requests.find((r) => r.id === selectedRequestId) ?? null);
+    let confirmingBlock = $state(false);
+    let requestNote = $state('');
+
+    /** @param {any} r */
+    function openRequest(r) {
+        composing = false;
+        confirmingBlock = false;
+        requestNote = '';
+        selectedRequestId = r.id;
+        mobilePane = 'chat';
+    }
+
+    /** @param {any} r @param {string} note */
+    function dropRequest(r, note) {
+        requests = requests.filter((x) => x.id !== r.id);
+        selectedRequestId = null;
+        confirmingBlock = false;
+        requestNote = note;
+        mobilePane = 'list';
+    }
+
+    /** @param {any} r */
+    function acceptRequest(r) {
+        conversations.unshift({
+            id: r.id, name: r.name, initials: r.initials, color: r.color, shape: 'rounded-full',
+            subtitle: `${r.role} · Not connected`, time: r.time, unread: false, messages: r.messages
+        });
+        requests = requests.filter((x) => x.id !== r.id);
+        selectedRequestId = null;
+        requestNote = '';
+        tab = 'inbox';
+        selectedId = r.id;
+        mobilePane = 'chat';
+    }
+
     let composing = $state(false);
     // Phones show one pane at a time: the conversation list, or the open conversation / new message.
     // From md up both panes are always visible, so this only affects small screens.
@@ -205,7 +264,7 @@
                 <div class="shrink-0 p-4 pb-3">
 
                     <div class="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-stone-200 p-1 dark:bg-stone-900" role="tablist">
-                        {#each [['inbox', 'Inbox'], ['requests', 'Requests · 2']] as [key, label]}
+                        {#each [['inbox', 'Inbox'], ['requests', requests.length ? `Requests · ${requests.length}` : 'Requests']] as [key, label]}
                             <button type="button" role="tab" aria-selected={tab === key} onclick={() => (tab = key)}
                                     class="rounded-lg py-2 text-sm font-semibold transition cursor-pointer
                                            {tab === key ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white' : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200'}">
@@ -244,7 +303,32 @@
                             <li class="p-6 text-center text-sm text-stone-500 dark:text-stone-400">No conversations match “{query}”.</li>
                         {/each}
                     {:else}
-                        <li class="p-6 text-center text-sm text-stone-500 dark:text-stone-400">You have 2 message requests from people you aren’t connected to yet.</li>
+                        <li class="border-b border-stone-100 bg-stone-50 px-4 py-2.5 text-xs text-stone-500 dark:border-stone-700/60 dark:bg-stone-900/40 dark:text-stone-400">
+                            People you aren’t connected to. They won’t know you’ve read their message until you accept.
+                            <a href="/settings?section=messaging#msg-requests" class="font-semibold text-orange-700 hover:underline dark:text-orange-400">Request settings</a>
+                        </li>
+                        {#if requestNote}
+                            <li role="status" class="border-b border-stone-100 px-4 py-2.5 text-sm text-emerald-700 dark:border-stone-700/60 dark:text-emerald-400">{requestNote}</li>
+                        {/if}
+                        {#each requests.filter((r) => r.name.toLowerCase().includes(query.trim().toLowerCase())) as r (r.id)}
+                            <li class="border-b border-stone-100 dark:border-stone-700/60">
+                                <button type="button" onclick={() => openRequest(r)} aria-current={r.id === selectedRequestId ? 'true' : undefined}
+                                        class="flex w-full items-center gap-3 border-l-[3px] py-3 pr-4 pl-[13px] text-left transition cursor-pointer
+                                               {r.id === selectedRequestId ? 'border-l-transparent hover:bg-stone-50 md:border-l-orange-700 md:bg-orange-50 dark:hover:bg-stone-700/40 dark:md:border-l-orange-600 dark:md:bg-orange-950' : 'border-l-transparent hover:bg-stone-50 dark:hover:bg-stone-700/40'}">
+                                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white {r.color}">{r.initials}</span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-center justify-between gap-2">
+                                            <span class="truncate text-sm font-bold">{r.name}</span>
+                                            <span class="shrink-0 text-xs text-stone-500 dark:text-stone-400">{r.time}</span>
+                                        </span>
+                                        <span class="block truncate text-xs text-stone-500 dark:text-stone-400">{r.role} · {r.mutual} mutual connection{r.mutual === 1 ? '' : 's'}</span>
+                                        <span class="block truncate text-sm text-stone-700 dark:text-stone-300">{r.messages.at(-1)?.text}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        {:else}
+                            <li class="p-6 text-center text-sm text-stone-500 dark:text-stone-400">{query.trim() ? `No requests match “${query}”.` : 'No message requests.'}</li>
+                        {/each}
                     {/if}
                 </ul>
             </section>
@@ -324,6 +408,62 @@
                         </div>
                     </form>
                 </section>
+            {:else if tab === 'requests'}
+                {#if selectedRequest}
+                    {@const r = selectedRequest}
+                    <section class="{mobilePane === 'list' ? 'hidden md:flex' : 'flex'} min-h-0 min-w-0 flex-col bg-stone-50 dark:bg-stone-900/40" aria-label="Message request from {r.name}">
+                        <div class="flex shrink-0 items-center gap-2 border-b border-stone-200 bg-white px-4 py-3 sm:px-5 dark:border-stone-700 dark:bg-stone-800">
+                            <button type="button" onclick={() => (mobilePane = 'list')} aria-label="Back to requests" class="-ml-2 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg text-stone-600 hover:bg-stone-100 md:hidden dark:text-stone-300 dark:hover:bg-stone-700">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                            </button>
+                            <h2 class="m-0 truncate text-sm font-bold">Message request</h2>
+                        </div>
+
+                        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
+                            <!-- Who's asking -->
+                            <div class="flex flex-col items-center rounded-xl border border-stone-200 bg-white p-5 text-center dark:border-stone-700 dark:bg-stone-800">
+                                <span class="grid h-16 w-16 place-items-center rounded-full text-lg font-bold text-white {r.color}" aria-hidden="true">{r.initials}</span>
+                                <p class="m-0 mt-2 text-base font-bold text-stone-900 dark:text-stone-100">{r.name}</p>
+                                <p class="m-0 text-sm text-stone-600 dark:text-stone-300">{r.role}</p>
+                                <p class="m-0 mt-1 flex flex-wrap justify-center gap-x-2 text-xs text-stone-500 dark:text-stone-400">
+                                    <span>{r.location}</span><span aria-hidden="true">·</span><span>{r.mutual} mutual connection{r.mutual === 1 ? '' : 's'}</span><span aria-hidden="true">·</span><span>Not connected</span>
+                                </p>
+                                {#if r.href}
+                                    <a href={r.href} class="mt-3 inline-flex h-8 items-center rounded-lg border border-stone-300 px-3 text-xs font-semibold text-stone-900 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-100 dark:hover:bg-stone-700">View profile</a>
+                                {/if}
+                            </div>
+
+                            <p class="text-center text-xs text-stone-500 dark:text-stone-400">{r.time}</p>
+                            {#each r.messages as m}
+                                <div class="flex justify-start">
+                                    <p class="max-w-[75%] break-words rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm dark:border-stone-700 dark:bg-stone-800">{m.text}</p>
+                                </div>
+                            {/each}
+                        </div>
+
+                        <div class="shrink-0 border-t border-stone-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-800">
+                            {#if confirmingBlock}
+                                <p class="m-0 text-sm text-stone-700 dark:text-stone-200">Block {r.name}? They won’t be able to message you or see your profile. You can unblock them in Settings.</p>
+                                <div class="mt-2 flex flex-wrap justify-end gap-2">
+                                    <button type="button" onclick={() => (confirmingBlock = false)} class="h-9 cursor-pointer rounded-lg border border-stone-300 px-4 text-sm font-semibold hover:bg-stone-50 dark:border-stone-600 dark:hover:bg-stone-700">Cancel</button>
+                                    <button type="button" onclick={() => dropRequest(r, `${r.name} is blocked.`)} class="h-9 cursor-pointer rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800">Block</button>
+                                </div>
+                            {:else}
+                                <p class="m-0 text-xs text-stone-500 dark:text-stone-400">Accept to reply. {r.name.split(' ')[0]} won’t know you’ve read this until you do.</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    <button type="button" onclick={() => (confirmingBlock = true)} class="h-9 cursor-pointer rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">Block</button>
+                                    <button type="button" onclick={() => dropRequest(r, `Request from ${r.name} deleted. They won’t be told.`)} class="ml-auto h-9 cursor-pointer rounded-lg border border-stone-300 px-4 text-sm font-semibold hover:bg-stone-50 dark:border-stone-600 dark:hover:bg-stone-700">Delete</button>
+                                    <button type="button" onclick={() => acceptRequest(r)} class="h-9 cursor-pointer rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">Accept</button>
+                                </div>
+                            {/if}
+                        </div>
+                    </section>
+                {:else}
+                    <section class="hidden min-h-0 min-w-0 flex-col items-center justify-center bg-stone-50 p-6 text-center md:flex dark:bg-stone-900/40" aria-label="Message requests">
+                        <p class="m-0 text-sm font-semibold text-stone-700 dark:text-stone-200">{requests.length ? 'Choose a request to read it' : 'You’re all caught up'}</p>
+                        <p class="m-0 mt-1 max-w-xs text-sm text-stone-500 dark:text-stone-400">Requests come from people you aren’t connected to. Accept one to start a conversation.</p>
+                    </section>
+                {/if}
             {:else if selected}
                 <section class="{mobilePane === 'list' ? 'hidden md:flex' : 'flex'} min-h-0 min-w-0 flex-col bg-stone-50 dark:bg-stone-900/40" aria-label="Conversation with {selected.name}">
                     <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-3 sm:px-5 dark:border-stone-700 dark:bg-stone-800">

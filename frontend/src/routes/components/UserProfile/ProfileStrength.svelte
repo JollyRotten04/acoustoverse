@@ -101,7 +101,7 @@
                         {c.label}<span class="sr-only">{done ? ' — done' : ' — not done yet'}</span>
                     </span>
                     <span class="shrink-0 text-xs tabular-nums {done ? 'text-stone-400 dark:text-stone-500' : 'font-semibold text-stone-600 dark:text-stone-300'}">
-                        {done ? c.points : `${c.earned}/${c.points}`}
+                        {done ? '' : '+'}{c.points} pts
                     </span>
                 </li>
             {/each}

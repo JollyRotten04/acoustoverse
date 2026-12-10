@@ -8,6 +8,8 @@
     import ProfileExperience from './ProfileExperience.svelte';
     import ProfileRecommendations from './ProfileRecommendations.svelte';
     import ProfileVisibility from './ProfileVisibility.svelte';
+    import ProfileConnections from './ProfileConnections.svelte';
+    import { usePrivacyPrefs } from '#lib/privacyPrefs.svelte.js';
     import ProfileStrength from './ProfileStrength.svelte';
     import ProfileOrganizations from './ProfileOrganizations.svelte';
     import ProfileIntegrations from './ProfileIntegrations.svelte';
@@ -25,10 +27,16 @@
         organizations = [],
         integrations = [],
         videoIntro = null,
+        /** Connections the server chose to send for this viewer (empty if they may not see them). */
+        connections = [],
+        /** Someone else's "Who can see my connections" setting. Your own comes from Settings. */
+        connectionsAudience: memberConnectionsAudience = 'connections',
         isOwner = false
     } = $props();
 
-    let visibility = $state('public');
+    // Shared with Settings → Privacy & visibility.
+    const privacy = usePrivacyPrefs();
+    let visibility = $derived(privacy.visibility.profile);
     // Works added in this session (preview until the server saves them). Kept here so they
     // survive switching tabs; newest first.
     /** @type {any[]} */
@@ -46,13 +54,14 @@
         : false;
 
     // Profile strength checklist, worked out from what's on the profile (100 points in total).
+    // Each step is all-or-nothing: done earns its full points, otherwise none.
     // Guidance for the owner only; the server should compute the same score if it's ever stored.
     let strengthChecks = $derived([
         { id: 'about', label: 'Write your About section', action: 'Write your About section', points: 15, earned: hasContent(about) ? 15 : 0, href: '/profile/edit' },
         { id: 'experience', label: 'Add your experience', action: 'Add your experience', points: 15, earned: experience.length ? 15 : 0, href: '/profile/edit#experience' },
-        { id: 'works', label: 'Show 3 or more works', action: allWorks.length ? `Add ${3 - Math.min(3, allWorks.length)} more portfolio work${3 - allWorks.length === 1 ? '' : 's'}` : 'Add your first portfolio work', points: 20, earned: Math.round((Math.min(3, allWorks.length) / 3) * 20) },
+        { id: 'works', label: 'Show 3 or more works', action: allWorks.length ? `Add ${3 - Math.min(3, allWorks.length)} more portfolio work${3 - allWorks.length === 1 ? '' : 's'}` : 'Add your first portfolio work', points: 20, earned: allWorks.length >= 3 ? 20 : 0 },
         { id: 'recommendation', label: 'Get a recommendation', action: 'Ask for a recommendation', points: 15, earned: recommendations.length ? 15 : 0 },
-        { id: 'skills', label: 'Be endorsed for 3 skills', action: 'Get endorsed for more skills', points: 10, earned: Math.round((Math.min(3, endorsements.length) / 3) * 10) },
+        { id: 'skills', label: 'Be endorsed for 3 skills', action: 'Get endorsed for more skills', points: 10, earned: endorsements.length >= 3 ? 10 : 0 },
         { id: 'video', label: 'Add a video introduction', action: 'Add a video introduction', points: 10, earned: videoIntro ? 10 : 0 },
         { id: 'integrations', label: 'Connect a music service', action: 'Connect Spotify, YouTube or SoundCloud', points: 10, earned: integrations.some((/** @type {any} */ i) => i.connected) ? 10 : 0, href: '/settings?section=integrations' },
         { id: 'organization', label: 'Join or create an organization', action: 'Join or create an organization', points: 5, earned: organizations.length ? 5 : 0, href: '/organizations' }
@@ -66,15 +75,30 @@
     let tab = $state('About');
     let connected = $state(false);
 
+    const TABS = ['About', 'Portfolio', 'Experience', 'Posts', 'Endorsements', 'Connections'];
+
+    // Who may see the connections list, following "Who can see your connections" in Settings.
+    // Preview of the rule only: the server must apply it and send nothing to viewers who can't see it.
+    let connectionsAudience = $derived(isOwner ? privacy.visibility.connectionsList : memberConnectionsAudience);
+
+    async function openConnections() {
+        tab = 'Connections';
+        await tick();
+        document.getElementById('connections-title')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
     // "View as visitor": shows your own profile the way other people see it.
     // Purely a preview of the UI; it grants and removes no permissions.
     let previewing = $state(false);
     let ownerView = $derived(isOwner && !previewing);
+    let canSeeConnections = $derived(
+        ownerView || connectionsAudience === 'everyone' || (connectionsAudience === 'connections' && connected)
+    );
 
     const visibilityLabel = /** @type {Record<string, string>} */ ({
         public: 'Everyone',
-        members: 'Acoustoverse members',
-        connections: 'Your connections only'
+        connections: 'Your connections only',
+        private: 'Only you'
     });
 
     // "About" is the overview (every section); the other tabs narrow to one.
@@ -106,6 +130,8 @@
                     {connected}
                     bind:active={tab}
                     onedit={() => goto('/profile/edit')}
+                    tabs={TABS}
+                    onconnections={openConnections}
                     onconnect={() => (connected = !connected)}
                     onviewasvisitor={() => { previewing = true; tab = 'About'; }}
                     onmessage={() => { if (!previewing) goto(`/messages?to=${encodeURIComponent(profile.slug ?? '')}`); }}
@@ -121,6 +147,17 @@
 
                 {#if show('Experience')}
                     <ProfileExperience {experience} isOwner={ownerView} onadd={() => goto('/profile/edit#experience')} />
+                {/if}
+
+                {#if tab === 'Connections'}
+                    <ProfileConnections
+                        connections={canSeeConnections ? connections : []}
+                        total={Number(profile.connections) || connections.length}
+                        firstName={String(profile.name ?? '').split(' ')[0] || 'This member'}
+                        canSee={canSeeConnections}
+                        audience={connectionsAudience}
+                        isOwner={ownerView}
+                    />
                 {/if}
 
                 {#if tab === 'Posts'}
@@ -140,7 +177,7 @@
                 <!-- TODO: wire onupload / onremove to the API -->
                 <ProfileVideoIntro video={videoIntro} isOwner={ownerView} name={profile.name} />
                 {#if ownerView}
-                    <ProfileVisibility bind:visibility />
+                    <ProfileVisibility />
                     <ProfileStrength checks={strengthChecks} />
                 {/if}
                 <ProfileOrganizations {organizations} isOwner={ownerView} oncreate={() => goto('/organizations/new')} />

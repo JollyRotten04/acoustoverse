@@ -3,6 +3,25 @@
     import { goto } from '$app/navigation';
     import { saveAccount } from '#lib/profile';
     import RequiredMark from '#lib/RequiredMark.svelte';
+    import { useAccount, isAccountType } from '#lib/accountType.svelte.js';
+
+    const account = useAccount();
+    // Musician or organization. Only these two values are accepted, from the buttons or the URL.
+    /** @type {'musician' | 'organization' | ''} */
+    let accountType = $state('');
+    let typeMissing = $state(false);
+
+    const ACCOUNT_OPTIONS = [
+        { value: 'musician', title: 'Musician', hint: 'A personal profile for your music, credits and gigs. Includes Jam and Practice.', icon: 'M9 18V6l10-2v12M9 18a2 2 0 11-4 0 2 2 0 014 0zM19 16a2 2 0 11-4 0 2 2 0 014 0z' },
+        { value: 'organization', title: 'Organization', hint: 'A page for a band, studio, label, venue or school.', icon: 'M6 3h12v18H6zM9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-5h4v5' }
+    ];
+
+    /** Open "Create account" with a type already picked. @param {'musician' | 'organization'} type */
+    function signUpAs(type) {
+        accountType = type;
+        typeMissing = false;
+        setMode('signup');
+    }
 
     // 'signin' | 'signup' — can be preset with /Authentication?mode=signup
     let mode = $state('signin');
@@ -15,8 +34,10 @@
     let error = $state('');
 
     onMount(() => {
-        const m = new URLSearchParams(window.location.search).get('mode');
-        if (m === 'signup') mode = 'signup';
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'signup') mode = 'signup';
+        const t = params.get('type');
+        if (isAccountType(t)) { accountType = t; mode = 'signup'; }
     });
 
     const points = [
@@ -33,6 +54,12 @@
     async function submit(e) {
         e.preventDefault();
         error = '';
+        // The account type is always required to sign up (it decides which features you get).
+        if (mode === 'signup' && !accountType) {
+            typeMissing = true;
+            error = 'Choose whether this is a musician or an organization account.';
+            return;
+        }
         // TEMPORARY: validation is disabled so the button always proceeds (with or without input).
         // Re-enable before launch: require email + password, 8+ chars on signup, and acceptTerms.
         loading = true;
@@ -43,8 +70,14 @@
             // Remember the email so onboarding can show it (frontend-only for now).
             saveAccount({ email: email.trim() });
 
-            // New accounts go through the setup flow; returning users go straight in.
-            await goto(mode === 'signup' ? '/onboarding' : '/dashboard');
+            // New accounts go through the setup flow (with their account type); returning users go
+            // straight in. The server must store the type at sign-up and use it from the session.
+            if (mode === 'signup' && accountType) {
+                account.type = accountType;
+                await goto(`/onboarding?type=${accountType}`);
+            } else {
+                await goto('/dashboard');
+            }
         } catch (err) {
             error = 'Something went wrong. Please try again.';
         } finally {
@@ -148,6 +181,23 @@
             <!-- Form -->
             <form onsubmit={submit} class="space-y-4" novalidate>
                 <p class="text-xs text-stone-500 dark:text-stone-400"><span class="font-semibold text-red-600 dark:text-red-400" aria-hidden="true">*</span> Required</p>
+                {#if mode === 'signup'}
+                    <fieldset aria-describedby={typeMissing ? 'account-type-err' : undefined}>
+                        <legend class="mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300">I’m signing up as<RequiredMark /></legend>
+                        <div class="grid grid-cols-2 gap-2">
+                            {#each ACCOUNT_OPTIONS as o}
+                                <label class="flex cursor-pointer flex-col gap-1 rounded-lg border bg-white p-3 text-left transition hover:border-orange-400 has-[:checked]:border-orange-600 has-[:checked]:bg-orange-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-orange-300 dark:bg-stone-800 dark:has-[:checked]:bg-orange-950/40
+                                              {typeMissing ? 'border-red-500' : 'border-stone-300 dark:border-stone-700'}">
+                                    <input type="radio" name="account-type" value={o.value} bind:group={accountType} onchange={() => (typeMissing = false)} class="sr-only" />
+                                    <svg class="h-5 w-5 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={o.icon} /></svg>
+                                    <span class="text-sm font-semibold text-stone-900 dark:text-white">{o.title}</span>
+                                    <span class="text-[11px] leading-snug text-stone-500 dark:text-stone-400">{o.hint}</span>
+                                </label>
+                            {/each}
+                        </div>
+                        {#if typeMissing}<p id="account-type-err" class="mt-1 text-xs text-red-700 dark:text-red-400">Choose one to continue.</p>{/if}
+                    </fieldset>
+                {/if}
                 <div>
                     <label for="email" class="mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300">Email<RequiredMark /></label>
                     <input id="email" type="email" aria-required="true" autocomplete="email" placeholder="you@example.com" bind:value={email}
@@ -202,6 +252,22 @@
                     {/if}
                 </button>
             </form>
+
+            {#if mode === 'signin'}
+                <div class="mt-6 border-t border-stone-300 pt-5 dark:border-stone-700">
+                    <p class="m-0 text-center text-sm text-stone-600 dark:text-stone-400">New to Acoustoverse?</p>
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        <button type="button" onclick={() => signUpAs('musician')}
+                                class="cursor-pointer rounded-lg border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700">
+                            Sign up as a musician
+                        </button>
+                        <button type="button" onclick={() => signUpAs('organization')}
+                                class="cursor-pointer rounded-lg border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700">
+                            Sign up as an organization
+                        </button>
+                    </div>
+                </div>
+            {/if}
         </div>
     </main>
 </div>

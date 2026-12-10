@@ -5,10 +5,14 @@
 	import type { LayoutProps } from './$types';
 	import { provideNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
 	import { provideNotificationInbox } from '#lib/notificationInbox.svelte.js';
+	import { providePrivacyPrefs } from '#lib/privacyPrefs.svelte.js';
+	import { provideAccount } from '#lib/accountType.svelte.js';
 
 	// Per-request/per-app state shared by pages (never a module-level variable; see the file).
 	provideNotificationPrefs();
 	provideNotificationInbox();
+	providePrivacyPrefs();
+	provideAccount();
 
 	let { children }: LayoutProps = $props();
 
@@ -34,8 +38,12 @@
 		'/onboarding': 'Set up your profile',
 		'/events/[slug]': 'Event',
 		'/settings': 'Settings',
-		'/admin': 'Admin',
-		'/analytics': 'Analytics'
+		'/analytics': 'Analytics',
+		'/jam': 'Jam',
+		'/jam/room': 'Jam room',
+		'/practice': 'Practice',
+		'/practice/lesson': 'Lesson',
+		'/practice/gym': 'Practice gym'
 	};
 
 	let pageName = $derived.by(() => {

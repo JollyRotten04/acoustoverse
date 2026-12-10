@@ -8,6 +8,7 @@
     } from '#lib/preferences.js';
     import { faqs, legalDocs } from '#lib/legal.js';
     import { useNotificationPrefs } from '#lib/notificationPrefs.svelte.js';
+    import { usePrivacyPrefs } from '#lib/privacyPrefs.svelte.js';
     import Integrations from '../components/Settings/Integrations.svelte';
     import Subscription from '../components/Settings/Subscription.svelte';
 
@@ -65,22 +66,12 @@
     let deleteText = $state('');
 
     // ---- Visibility (preview) ----
-    let visibility = $state({
-        profile: 'public',
-        searchable: true,
-        connectionsList: 'connections',
-        activeStatus: true,
-        openBadge: true
-    });
+    // Shared with the profile's "Profile visibility" card (via context), so both stay in sync.
+    const privacy = usePrivacyPrefs();
+    let visibility = $derived(privacy.visibility);
 
     // ---- Messaging (preview; enforced by the server when a message is sent) ----
-    let messaging = $state({
-        who: 'connections',
-        requests: 'filtered',
-        readReceipts: true,
-        typing: true,
-        links: 'connections'
-    });
+    let messaging = $derived(privacy.messaging);
 
     // ---- Notifications (preview) ----
     // Shared with the Notifications page side panel (via context), so both stay in sync.
@@ -141,7 +132,7 @@
     const label = 'text-sm font-medium text-stone-900 dark:text-stone-100';
     const field = 'h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 outline-none focus:border-orange-600 sm:w-64 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100';
     const outline = 'h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700';
-    const row = 'flex flex-col gap-2 border-t border-stone-200 py-4 first:border-t-0 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6 dark:border-stone-800';
+    const row = 'flex flex-col gap-2 border-t border-stone-200 py-4 lg:py-3 first:border-t-0 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6 dark:border-stone-800';
     const seg = 'h-9 flex-1 cursor-pointer rounded-md px-3 text-sm font-medium sm:flex-none';
     const segOn = 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-stone-100';
     const segOff = 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100';
@@ -187,9 +178,9 @@
 <div class="flex h-full flex-col">
     <Header />
 
-    <div class="flex-1 p-4 px-4 lg:px-16">
+    <div class="flex-1 p-4 px-4 lg:px-16 lg:pt-3">
         <!-- Page heading: hidden on phones while a section is open (the section has its own back link). -->
-        <div class="{current ? 'hidden lg:block' : ''} mb-4">
+        <div class="{current ? 'hidden lg:block' : ''} mb-4 lg:mb-3">
             <h1 class="m-0 text-2xl leading-9 font-bold text-stone-900 dark:text-stone-100">Settings</h1>
             <p class="m-0 text-sm text-stone-500 dark:text-stone-400">Manage your account, privacy, notifications and how Acoustoverse looks and reads.</p>
         </div>
@@ -232,7 +223,7 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
                     Settings
                 </a>
-                <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div class="mb-4 flex flex-wrap items-end justify-between gap-2 lg:mb-3">
                     <div>
                         <h2 class="m-0 text-xl font-bold text-stone-900 dark:text-stone-100">{currentSection.label}</h2>
                         <p class={sub}>{currentSection.hint}</p>
@@ -240,7 +231,7 @@
                     <p role="status" aria-live="polite" class="m-0 min-h-5 text-sm font-medium text-emerald-700 dark:text-emerald-400">{status}</p>
                 </div>
 
-                <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-4 lg:gap-3">
                 {#if shown === 'account'}
                     <section class={card} aria-labelledby="acc-details">
                         <h3 id="acc-details" class={h2}>Account details</h3>
@@ -320,7 +311,7 @@
                                 { value: 'public', title: 'Public', hint: 'Anyone, including people not signed in' },
                                 { value: 'connections', title: 'Connections only', hint: 'Others see name and primary role' },
                                 { value: 'private', title: 'Private', hint: 'Hidden from search and other members' }
-                            ], visibility.profile, (v) => { visibility.profile = v; saved(); })}
+                            ], visibility.profile, (v) => { visibility.profile = /** @type {any} */ (v); saved(); })}
                         </div>
                     </section>
 
@@ -331,6 +322,14 @@
                             {@render switchRow('Show when I’m active', 'Others see a green dot when you’re online. If off, you won’t see theirs either.', visibility.activeStatus, () => { visibility.activeStatus = !visibility.activeStatus; saved(); })}
                             {@render switchRow('Personalized suggestions', 'Use your activity to suggest people, opportunities and events.', personalizedSuggestions, () => { personalizedSuggestions = !personalizedSuggestions; saved(); })}
                             {@render switchRow('Show my “Open to” badge', 'Displays your availability on your profile and in search.', visibility.openBadge, () => { visibility.openBadge = !visibility.openBadge; saved(); })}
+                            <div class={row}>
+                                <label for="who-contact" class={label}>Who can see your contact details</label>
+                                <select id="who-contact" class={field} bind:value={visibility.contact} onchange={saved}>
+                                    <option value="everyone">Everyone</option>
+                                    <option value="connections">Connections only</option>
+                                    <option value="only-me">Only me</option>
+                                </select>
+                            </div>
                             <div class={row}>
                                 <label for="who-connections" class={label}>Who can see your connections</label>
                                 <select id="who-connections" class={field} bind:value={visibility.connectionsList} onchange={saved}>
@@ -361,7 +360,7 @@
                                 { value: 'everyone', title: 'Everyone', hint: 'Any member can message you directly' },
                                 { value: 'connections', title: 'Connections only', hint: 'Others send a request first' },
                                 { value: 'nobody', title: 'No one', hint: 'Requests only, from anyone' }
-                            ], messaging.who, (v) => { messaging.who = v; saved(); })}
+                            ], messaging.who, (v) => { messaging.who = /** @type {any} */ (v); saved(); })}
                         </div>
                     </section>
                     <section class={card} aria-labelledby="msg-requests">
@@ -406,9 +405,9 @@
                                 <tbody>
                                     {#each notify as n (n.id)}
                                         <tr class="border-t border-stone-200 dark:border-stone-800">
-                                            <th scope="row" class="py-3 pr-2 text-left font-medium text-stone-900 dark:text-stone-100">{n.label}</th>
-                                            <td class="py-3 text-center">{@render toggle(n.app, `${n.label} in app`, () => { n.app = !n.app; saved(); })}</td>
-                                            <td class="py-3 text-center">{@render toggle(n.email, `${n.label} by email`, () => { n.email = !n.email; saved(); })}</td>
+                                            <th scope="row" class="py-3 pr-2 lg:py-2 text-left font-medium text-stone-900 dark:text-stone-100">{n.label}</th>
+                                            <td class="py-3 text-center lg:py-2">{@render toggle(n.app, `${n.label} in app`, () => { n.app = !n.app; saved(); })}</td>
+                                            <td class="py-3 text-center lg:py-2">{@render toggle(n.email, `${n.label} by email`, () => { n.email = !n.email; saved(); })}</td>
                                         </tr>
                                     {/each}
                                 </tbody>

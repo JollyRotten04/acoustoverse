@@ -29,10 +29,17 @@
         </div>
         <dl class="space-y-1.5 border-t border-stone-200 px-4 py-2.5 text-xs dark:border-stone-800">
             {#each stats as stat}
-                <div class="flex justify-between gap-2">
-                    <dt class="text-stone-500 dark:text-stone-400">{stat.label}</dt>
-                    <dd class="font-bold tabular-nums text-stone-900 dark:text-stone-100">{stat.value}</dd>
-                </div>
+                {#if stat.href}
+                    <a href={stat.href} class="group -mx-2 flex justify-between gap-2 rounded-md px-2 py-0.5 hover:bg-stone-50 dark:hover:bg-stone-800">
+                        <dt class="text-stone-500 group-hover:text-stone-800 dark:text-stone-400 dark:group-hover:text-stone-200">{stat.label}</dt>
+                        <dd class="font-bold tabular-nums text-orange-700 group-hover:underline dark:text-orange-400">{stat.value}</dd>
+                    </a>
+                {:else}
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-stone-500 dark:text-stone-400">{stat.label}</dt>
+                        <dd class="font-bold tabular-nums text-stone-900 dark:text-stone-100">{stat.value}</dd>
+                    </div>
+                {/if}
             {/each}
         </dl>
     </section>
